@@ -1,9 +1,3 @@
-import { cookies } from "next/headers";
-
-export const INTERNAL_API_URL = (
-  process.env.INTERNAL_API_URL ?? "http://localhost:8080"
-).replace(/\/$/, "");
-
 export class ApiError extends Error {
   constructor(
     readonly status: number,
@@ -39,30 +33,6 @@ async function parseResponse<T>(res: Response): Promise<T> {
     );
   }
   return data as T;
-}
-
-/** Chamada server-side à API interna do Go, repassando o cookie da requisição. */
-export async function serverApi<T>(
-  path: string,
-  init?: RequestInit,
-): Promise<T> {
-  if (!path.startsWith("/v1/")) {
-    throw new Error(`serverApi: path deve começar com /v1/: ${path}`);
-  }
-  const cookieHeader = (await cookies()).toString();
-  const headers = new Headers(init?.headers);
-  if (cookieHeader) {
-    headers.set("cookie", cookieHeader);
-  }
-  if (init?.body !== undefined && !headers.has("content-type")) {
-    headers.set("content-type", "application/json");
-  }
-  const res = await fetch(`${INTERNAL_API_URL}${path}`, {
-    ...init,
-    headers,
-    cache: "no-store",
-  });
-  return parseResponse<T>(res);
 }
 
 /** Chamada do browser ao proxy same-origin /api/v1 (rewrite do Next para a API Go). */

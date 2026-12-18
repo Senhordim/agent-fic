@@ -25,3 +25,8 @@ web-install:
 
 web-dev:
 	cd apps/web && pnpm dev
+
+.PHONY: e2e
+
+e2e:
+	./scripts/e2e.sh
