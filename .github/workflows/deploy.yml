@@ -1,0 +1,28 @@
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+jobs:
+  deploy:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+      FLY_API_APP: ${{ vars.FLY_API_APP || 'financas-api' }}
+      FLY_WEB_APP: ${{ vars.FLY_WEB_APP || 'financas-web' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - name: Deploy da API (com migrações)
+        working-directory: apps/api
+        run: flyctl deploy --remote-only -a "$FLY_API_APP"
+      - name: Deploy da Web
+        working-directory: apps/web
+        run: flyctl deploy --remote-only -a "$FLY_WEB_APP" --build-arg "INTERNAL_API_URL=http://${FLY_API_APP}.internal:8080"

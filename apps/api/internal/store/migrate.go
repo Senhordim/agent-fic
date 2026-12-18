@@ -16,7 +16,7 @@ func Migrate(ctx context.Context, databaseURL, direction string) error {
 	if err != nil {
 		return fmt.Errorf("abrir banco: %w", err)
 	}
-	defer db.Close()
+	defer func() { _ = db.Close() }()
 
 	goose.SetLogger(goose.NopLogger())
 	goose.SetBaseFS(migrations.FS)

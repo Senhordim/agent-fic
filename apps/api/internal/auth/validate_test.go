@@ -10,15 +10,15 @@ func TestNormalizeEmail(t *testing.T) {
 
 func TestValidateEmail(t *testing.T) {
 	cases := map[string]bool{
-		"a@b.co":      true,
-		"a@b":         false,
-		"a b@c.com":   false,
-		"":            false,
-		"@b.com":      false,
-		"a@.com":      false,
-		"a@b.":        false,
-		"a@@b.com":    false,
-		"a@b@c.com":   false,
+		"a@b.co":       true,
+		"a@b":          false,
+		"a b@c.com":    false,
+		"":             false,
+		"@b.com":       false,
+		"a@.com":       false,
+		"a@b.":         false,
+		"a@@b.com":     false,
+		"a@b@c.com":    false,
 		"ana@casa.com": true,
 	}
 	for in, want := range cases {

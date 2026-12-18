@@ -30,7 +30,7 @@ func CreateHouseholdWithOwner(ctx context.Context, pool *pgxpool.Pool, userID uu
 	if err != nil {
 		return Household{}, err
 	}
-	defer tx.Rollback(ctx)
+	defer func() { _ = tx.Rollback(ctx) }()
 
 	h := Household{ID: uuid.New(), Name: name}
 	if err := tx.QueryRow(ctx,
@@ -106,7 +106,7 @@ func AcceptInvite(ctx context.Context, pool *pgxpool.Pool, userID uuid.UUID, cod
 	if err != nil {
 		return Household{}, err
 	}
-	defer tx.Rollback(ctx)
+	defer func() { _ = tx.Rollback(ctx) }()
 
 	var inviteID, householdID uuid.UUID
 	var expiresAt time.Time

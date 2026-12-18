@@ -30,3 +30,9 @@ web-dev:
 
 e2e:
 	./scripts/e2e.sh
+
+.PHONY: ci
+
+ci: db-up
+	cd apps/api && go vet ./... && TEST_DATABASE_URL=$(TEST_DATABASE_URL) go test -race ./...
+	cd apps/web && pnpm install --frozen-lockfile && pnpm gen:api && pnpm lint && pnpm typecheck && pnpm build

@@ -1,7 +1,6 @@
 package httpapi
 
 import (
-	"context"
 	"errors"
 	"net/http"
 	"strings"
@@ -20,13 +19,6 @@ type authCtx struct {
 	Role        string
 	TokenHash   []byte
 	ExpiresAt   time.Time
-}
-
-type authCtxKey struct{}
-
-func authFromContext(ctx context.Context) (authCtx, bool) {
-	ac, ok := ctx.Value(authCtxKey{}).(authCtx)
-	return ac, ok
 }
 
 const sessionRenewThreshold = 15 * 24 * time.Hour
@@ -114,6 +106,6 @@ func (s *Server) requireAuth(next func(http.ResponseWriter, *http.Request, authC
 			TokenHash:   hash,
 			ExpiresAt:   expiresAt,
 		}
-		next(w, r.WithContext(context.WithValue(r.Context(), authCtxKey{}, ac)), ac)
+		next(w, r, ac)
 	}
 }
