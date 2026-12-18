@@ -16,7 +16,7 @@ jobs:
       FLY_API_APP: ${{ vars.FLY_API_APP || 'financas-api' }}
       FLY_WEB_APP: ${{ vars.FLY_WEB_APP || 'financas-web' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
       - uses: superfly/flyctl-actions/setup-flyctl@master

@@ -45,9 +45,37 @@ func (l *loginLimiter) allow(key string) bool {
 	return len(l.prune(key)) < l.max
 }
 
+const maxLimiterKeys = 4096
+
+// sweepLocked remove todas as chaves sem falhas dentro da janela.
+// Deve ser chamado com l.mu travado.
+func (l *loginLimiter) sweepLocked() {
+	cutoff := l.now().Add(-l.window)
+	for k, ts := range l.failures {
+		alive := false
+		for _, t := range ts {
+			if t.After(cutoff) {
+				alive = true
+				break
+			}
+		}
+		if !alive {
+			delete(l.failures, k)
+		}
+	}
+}
+
 func (l *loginLimiter) recordFailure(key string) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
+	if _, tracked := l.failures[key]; !tracked && len(l.failures) >= maxLimiterKeys {
+		l.sweepLocked()
+		if len(l.failures) >= maxLimiterKeys {
+			// Limite atingido com chaves ativas: não rastreia novas chaves
+			// (o login continua permitido; só perde o rate limit por chave nova).
+			return
+		}
+	}
 	kept := l.prune(key)
 	l.failures[key] = append(kept, l.now())
 }
