@@ -1,0 +1,152 @@
+# Deploy no Fly.io
+
+Arquitetura: dois apps Fly na mesma organização, região `gru`:
+
+- `financas-api` (Go, interno): **sem IP público**, alcançável só pela rede privada
+  em `http://financas-api.internal:8080`. `release_command = "/migrate up"` roda as
+  migrações a cada deploy.
+- `financas-web` (Next.js, público): serve a UI e faz rewrite de `/api/v1/*` para a
+  API interna; check em `/healthz`.
+
+Os nomes `financas-api` e `financas-web` são valores padrão nos `fly.toml`. Nomes de
+app no Fly são globais: se estiverem em uso, crie nomes próprios e ajuste:
+
+1. `apps/api/fly.toml` → `app = "<seu-api>"`
+2. `apps/web/fly.toml` → `app = "<seu-web>"` e `[build.args] INTERNAL_API_URL = "http://<seu-api>.internal:8080"`
+3. Variáveis de repositório do CI: `FLY_API_APP=<seu-api>`, `FLY_WEB_APP=<seu-web>`.
+
+> O `INTERNAL_API_URL` é lido em tempo de **build** do Next (rewrites são gravados
+> no `routes-manifest`); mudar só a env em runtime não altera o proxy.
+
+## Pré-requisitos
+
+- `flyctl` instalado e autenticado: `fly auth login`
+- Repositório remoto no GitHub (para o deploy automático via Actions)
+
+## 1. Banco de dados (Postgres gerenciado em `gru`)
+
+Opção A — Fly Managed Postgres (MPG): crie pelo dashboard do Fly (região `gru`) ou
+`fly mpg --help` para os comandos atuais; anexe ao app da API de forma que
+`DATABASE_URL` chegue como segredo ao `financas-api`.
+
+Opção B — Neon em `gru` (ou outro provedor): crie o projeto e copie a connection
+string com `sslmode=require`.
+
+O banco deve ser acessível pela rede privada do Fly (MPG) ou público com TLS
+(Neon). Em ambos os casos, a única credencial usada é `DATABASE_URL` no app da API.
+
+## 2. Apps
+
+```bash
+fly apps create financas-api
+fly apps create financas-web
+```
+
+## 3. Segredos
+
+```bash
+fly secrets set -a financas-api 'DATABASE_URL=postgres://USUARIO:SENHA@HOST:5432/BANCO?sslmode=require'
+# fase 4 (agente): fly secrets set -a financas-web OPENROUTER_API_KEY=... OPENROUTER_MODEL=...
+```
+
+Segredos nunca vão para o repositório. `COOKIE_NAME=__Host-fd_session`,
+`COOKIE_SECURE=true` e `APP_ENV=production` já estão no `fly.toml` da API.
+
+## 4. Deploy da API (primeiro)
+
+```bash
+cd apps/api
+fly deploy --remote-only
+```
+
+- O `release_command` executa `/migrate up` antes de liberar a nova versão.
+- Acompanhe: `fly logs -a financas-api` e `fly status -a financas-api`.
+- **Confirme que a API não tem IP público:**
+
+```bash
+fly ips list -a financas-api   # deve listar nenhum IP
+```
+
+A imagem é distroless (sem shell): não há `fly ssh console`. Diagnóstico é por
+`fly logs` e pelo endpoint interno de health.
+
+## 5. Deploy da Web e IPs públicos
+
+```bash
+cd apps/web
+fly deploy --remote-only
+fly ips list -a financas-web
+fly ips allocate-v4 --shared -a financas-web   # se ainda não houver IPv4
+fly ips allocate-v6 -a financas-web             # se ainda não houver IPv6
+```
+
+- Check do app web: `GET /healthz` na porta 3000.
+- TLS é gerenciado pelo Fly no domínio `*.fly.dev`; para domínio próprio:
+  `fly certs add seu.dominio.com -a financas-web`.
+
+## 6. Smoke test em produção
+
+```bash
+curl -s https://financas-web.fly.dev/healthz
+# {"status":"ok"}
+
+curl -s -i https://financas-web.fly.dev/api/v1/me
+# HTTP/2 401 + {"error":{"code":"unauthenticated","message":"sessão inválida ou expirada"}}
+
+curl -s -i -X POST https://financas-web.fly.dev/api/v1/auth/register \
+  -H 'content-type: application/json' \
+  -d '{"email":"smoke@example.com","name":"Smoke","password":"segredo123"}'
+# HTTP/2 201 + Set-Cookie: __Host-fd_session=...
+```
+
+Health da API pela rede privada:
+
+```bash
+fly proxy 8080:8080 -a financas-api &
+curl -s http://localhost:8080/readyz
+# {"status":"ok"}
+kill %1
+```
+
+Fluxo funcional: criar conta → criar casa → gerar convite → segunda conta aceita →
+membros listados → remover membro → sair/login.
+
+## 7. Migrações
+
+- Automáticas: `release_command = "/migrate up"` no `fly.toml` da API.
+- Status/manual (quando precisar inspecionar): exponha o Postgres localmente
+  (`fly mpg proxy ...` para MPG ou o proxy do seu provedor) e rode:
+
+```bash
+cd apps/api
+DATABASE_URL='postgres://...localhost...' go run ./cmd/migrate status
+```
+
+## 8. Deploy contínuo (GitHub Actions)
+
+Configure no repositório:
+
+- Secret: `FLY_API_TOKEN` (token de deploy do Fly: `fly tokens create deploy -x 999999h`)
+- Variables: `FLY_API_APP` (ex.: `financas-api`) e `FLY_WEB_APP` (ex.: `financas-web`)
+
+O workflow `deploy.yml` roda após o CI ficar verde na `main`: deploya primeiro a
+API (com migrações) e depois a Web, passando
+`--build-arg INTERNAL_API_URL=http://<FLY_API_APP>.internal:8080` para a Web.
+
+## 9. Rollback e diagnóstico
+
+```bash
+fly releases -a financas-api
+fly releases -a financas-web
+fly logs -a financas-api
+fly logs -a financas-web
+```
+
+Para voltar: faça checkout do commit anterior e `fly deploy --remote-only`, ou
+`fly deploy --image <imagem-da-release-anterior>` a partir da pasta do app.
+
+## Notas de custo e região
+
+- Dois apps em `gru`, uma máquina cada (`shared-cpu-1x`), `min_machines_running = 1`
+  e `auto_stop_machines = false` para evitar cold start em login/chat.
+- Postgres gerenciado com backup automático do provedor.
