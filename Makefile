@@ -1,7 +1,16 @@
-DATABASE_URL ?= postgres://financas:financas@localhost:5432/financas?sslmode=disable
+DATABASE_URL ?= postgres://financas:financas@localhost:55432/financas?sslmode=disable
 TEST_DATABASE_URL ?= $(DATABASE_URL)
 
-.PHONY: run-api test-api
+.PHONY: db-up db-down migrate-up run-api test-api
+
+db-up:
+	docker compose up -d --wait db
+
+db-down:
+	docker compose down
+
+migrate-up:
+	cd apps/api && DATABASE_URL=$(DATABASE_URL) go run ./cmd/migrate up
 
 run-api:
 	cd apps/api && DATABASE_URL=$(DATABASE_URL) go run ./cmd/api
