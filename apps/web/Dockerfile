@@ -1,5 +1,5 @@
 FROM node:22-alpine AS builder
-ARG INTERNAL_API_URL=http://financas-api.internal:8080
+ARG INTERNAL_API_URL=http://financas-domestica-api.internal:8080
 WORKDIR /app
 RUN npm install -g pnpm@10.27.0
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./

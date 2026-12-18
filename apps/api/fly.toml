@@ -1,4 +1,4 @@
-app = "financas-api"
+app = "financas-domestica-api"
 primary_region = "gru"
 
 [build]

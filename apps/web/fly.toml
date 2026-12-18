@@ -1,10 +1,10 @@
-app = "financas-web"
+app = "financas-domestica-web"
 primary_region = "gru"
 
 [build]
   dockerfile = "Dockerfile"
   [build.args]
-    INTERNAL_API_URL = "http://financas-api.internal:8080"
+    INTERNAL_API_URL = "http://financas-domestica-api.internal:8080"
 
 [env]
   NODE_ENV = "production"
