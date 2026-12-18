@@ -1,0 +1,390 @@
+openapi: 3.1.0
+info:
+  title: Finanças Domésticas API
+  version: "1.0.0"
+  description: API de domínio do sistema financeiro doméstico (Fase 1 — auth, casa e convites).
+servers:
+  - url: /
+security:
+  - cookieAuth: []
+  - bearerAuth: []
+paths:
+  /v1/auth/register:
+    post:
+      operationId: register
+      summary: Cria uma conta e inicia sessão
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterRequest"
+      responses:
+        "201":
+          description: Conta criada; cookie de sessão definido
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          description: E-mail já cadastrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "413":
+          $ref: "#/components/responses/TooLarge"
+  /v1/auth/login:
+    post:
+      operationId: login
+      summary: Inicia sessão
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Sessão iniciada; cookie de sessão definido
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          description: Muitas tentativas
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /v1/auth/logout:
+    post:
+      operationId: logout
+      summary: Encerra a sessão atual
+      security: []
+      responses:
+        "204":
+          description: Sessão encerrada e cookie limpo
+  /v1/me:
+    get:
+      operationId: getMe
+      summary: Usuário autenticado e casa atual
+      responses:
+        "200":
+          description: Usuário e casa (ou null)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MeResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /v1/households:
+    post:
+      operationId: createHousehold
+      summary: Cria a casa do usuário (owner)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateHouseholdRequest"
+      responses:
+        "201":
+          description: Casa criada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreateHouseholdResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "409":
+          description: Usuário já pertence a uma casa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    delete:
+      operationId: deleteHousehold
+      summary: Apaga a casa (owner)
+      responses:
+        "204":
+          description: Casa apagada em cascata
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/households/current:
+    get:
+      operationId: getCurrentHousehold
+      summary: Casa atual e membros
+      responses:
+        "200":
+          description: Casa e membros
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CurrentHouseholdResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/households/invites:
+    post:
+      operationId: createInvite
+      summary: Gera código de convite (owner)
+      responses:
+        "201":
+          description: Código de convite
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InviteResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/invites/accept:
+    post:
+      operationId: acceptInvite
+      summary: Aceita um convite e entra na casa como membro
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AcceptInviteRequest"
+      responses:
+        "200":
+          description: Convite aceito
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreateHouseholdResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          description: Código de convite inválido
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: Usuário já pertence a uma casa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "410":
+          description: Convite expirado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /v1/households/members/{userId}:
+    delete:
+      operationId: removeMember
+      summary: Remove um membro da casa (owner)
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Membro removido
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: fd_session
+    bearerAuth:
+      type: http
+      scheme: bearer
+  responses:
+    BadRequest:
+      description: Requisição inválida
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Unauthorized:
+      description: Não autenticado
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Forbidden:
+      description: Sem permissão
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    NotFound:
+      description: Não encontrado
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    TooLarge:
+      description: Corpo muito grande
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+    User:
+      type: object
+      required: [id, email, name]
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        name:
+          type: string
+    HouseholdRef:
+      type: object
+      required: [id, name, role]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        role:
+          type: string
+          enum: [owner, member]
+    Member:
+      type: object
+      required: [id, name, email, role, joined_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        role:
+          type: string
+          enum: [owner, member]
+        joined_at:
+          type: string
+          format: date-time
+    RegisterRequest:
+      type: object
+      required: [email, name, password]
+      properties:
+        email:
+          type: string
+          format: email
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        password:
+          type: string
+          minLength: 8
+          maxLength: 128
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+    AuthResponse:
+      type: object
+      required: [user]
+      properties:
+        user:
+          $ref: "#/components/schemas/User"
+    MeResponse:
+      type: object
+      required: [user, household]
+      properties:
+        user:
+          $ref: "#/components/schemas/User"
+        household:
+          anyOf:
+            - $ref: "#/components/schemas/HouseholdRef"
+            - type: "null"
+    CreateHouseholdRequest:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+    CreateHouseholdResponse:
+      type: object
+      required: [household]
+      properties:
+        household:
+          $ref: "#/components/schemas/HouseholdRef"
+    CurrentHouseholdResponse:
+      type: object
+      required: [household, members]
+      properties:
+        household:
+          $ref: "#/components/schemas/HouseholdRef"
+        members:
+          type: array
+          items:
+            $ref: "#/components/schemas/Member"
+    InviteResponse:
+      type: object
+      required: [code, expires_at]
+      properties:
+        code:
+          type: string
+        expires_at:
+          type: string
+          format: date-time
+    AcceptInviteRequest:
+      type: object
+      required: [code]
+      properties:
+        code:
+          type: string

@@ -17,3 +17,11 @@ run-api:
 
 test-api:
 	cd apps/api && TEST_DATABASE_URL=$(TEST_DATABASE_URL) go test ./...
+
+.PHONY: web-install web-dev
+
+web-install:
+	cd apps/web && pnpm install
+
+web-dev:
+	cd apps/web && pnpm dev
