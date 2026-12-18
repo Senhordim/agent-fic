@@ -34,5 +34,11 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /v1/auth/login", s.handleLogin)
 	mux.HandleFunc("POST /v1/auth/logout", s.handleLogout)
 	mux.HandleFunc("GET /v1/me", s.requireAuth(s.handleMe))
+	mux.HandleFunc("POST /v1/households", s.requireAuth(s.handleCreateHousehold))
+	mux.HandleFunc("GET /v1/households/current", s.requireAuth(s.handleCurrentHousehold))
+	mux.HandleFunc("POST /v1/households/invites", s.requireAuth(s.handleCreateInvite))
+	mux.HandleFunc("POST /v1/invites/accept", s.requireAuth(s.handleAcceptInvite))
+	mux.HandleFunc("DELETE /v1/households/members/{userId}", s.requireAuth(s.handleRemoveMember))
+	mux.HandleFunc("DELETE /v1/households", s.requireAuth(s.handleDeleteHousehold))
 	return mux
 }
