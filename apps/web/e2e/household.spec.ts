@@ -28,6 +28,8 @@ async function setupHouseholdWithInvite(browser: Browser): Promise<{
   await pageA.getByLabel("Nome da casa").fill("Casa da Ana");
   await pageA.getByRole("button", { name: "Criar minha casa" }).click();
   await expect(pageA).toHaveURL(/\/inicio$/);
+  await pageA.goto("/mais/casa");
+  await expect(pageA).toHaveURL(/\/mais\/casa$/);
 
   await pageA.getByRole("button", { name: "Gerar código de convite" }).click();
   const code = (await pageA.getByTestId("invite-code").innerText()).trim();
@@ -38,6 +40,8 @@ async function setupHouseholdWithInvite(browser: Browser): Promise<{
   await pageB.getByLabel("Código do convite").fill(code);
   await pageB.getByRole("button", { name: "Entrar com convite" }).click();
   await expect(pageB).toHaveURL(/\/inicio$/);
+  await pageB.goto("/mais/casa");
+  await expect(pageB).toHaveURL(/\/mais\/casa$/);
 
   return { ctxA, ctxB, pageA, pageB, emailA, emailB, code };
 }
@@ -54,6 +58,7 @@ test("dono cria casa, convida e membro entra", async ({ browser }) => {
   await pageA.getByLabel("Nome da casa").fill("Casa da Ana");
   await pageA.getByRole("button", { name: "Criar minha casa" }).click();
   await expect(pageA).toHaveURL(/\/inicio$/);
+  await pageA.goto("/mais/casa");
   await expect(pageA.getByRole("heading", { name: "Casa da Ana" })).toBeVisible();
   await expect(pageA.getByTestId("my-role")).toHaveText("Dono(a)");
 
@@ -67,6 +72,7 @@ test("dono cria casa, convida e membro entra", async ({ browser }) => {
   await pageB.getByLabel("Código do convite").fill(code);
   await pageB.getByRole("button", { name: "Entrar com convite" }).click();
   await expect(pageB).toHaveURL(/\/inicio$/);
+  await pageB.goto("/mais/casa");
   await expect(pageB.getByRole("heading", { name: "Casa da Ana" })).toBeVisible();
   await expect(pageB.getByTestId("my-role")).toHaveText("Membro");
   await expect(pageB.getByText(emailA)).toBeVisible();
@@ -89,7 +95,7 @@ test("dono remove membro", async ({ browser }) => {
   await expect(pageA.getByText(emailB)).toHaveCount(0);
   await expect(pageA.getByText(emailA)).toBeVisible();
 
-  await pageB.reload();
+  await pageB.goto("/mais/casa");
   await expect(pageB).toHaveURL(/\/onboarding$/);
 
   await ctxA.close();

@@ -1,0 +1,42 @@
+import Link from "next/link";
+import {
+  ChevronRight,
+  Users,
+  Landmark,
+  CreditCard,
+  CalendarClock,
+  ReceiptText,
+  Tags,
+  type LucideIcon,
+} from "lucide-react";
+
+const links: { href: string; label: string; description: string; icon: LucideIcon }[] = [
+  { href: "/mais/casa", label: "Casa", description: "Membros e convite", icon: Users },
+  { href: "/mais/contas", label: "Contas bancárias", description: "Saldos e contas", icon: Landmark },
+  { href: "/mais/cartoes", label: "Cartões de crédito", description: "Limites e faturas", icon: CreditCard },
+  { href: "/mais/entradas-futuras", label: "Entradas futuras", description: "Receitas previstas", icon: CalendarClock },
+  { href: "/mais/dividas", label: "Dívidas", description: "Saldos e pagamentos", icon: ReceiptText },
+  { href: "/mais/categorias", label: "Categorias", description: "Receitas e despesas", icon: Tags },
+];
+
+export default function MaisPage() {
+  return (
+    <div className="space-y-4 px-4 py-5">
+      <h1 className="text-lg font-semibold">Mais</h1>
+      <ul className="divide-y overflow-hidden rounded-xl border bg-card">
+        {links.map(({ href, label, description, icon: Icon }) => (
+          <li key={href}>
+            <Link href={href} className="flex items-center gap-3 px-4 py-3.5 active:bg-muted">
+              <Icon className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+              <span className="flex-1">
+                <span className="block text-sm font-medium">{label}</span>
+                <span className="block text-xs text-muted-foreground">{description}</span>
+              </span>
+              <ChevronRight className="size-4 text-muted-foreground" aria-hidden="true" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

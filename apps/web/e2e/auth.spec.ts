@@ -48,6 +48,7 @@ test.describe("autenticação", () => {
     await expect(page.getByText("Olá, Ana")).toBeVisible();
     await expect(page.getByText("Casa Teste")).toBeVisible();
 
+    await page.goto("/mais/casa");
     await page.getByRole("button", { name: "Sair" }).click();
     await expect(page).toHaveURL(/\/entrar$/);
 

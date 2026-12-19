@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 
 export const dynamic = "force-dynamic";
 
-export default async function InicioPage() {
+export default async function CasaPage() {
   let me: MeResponse;
   try {
     me = await serverApi<MeResponse>("/v1/me");
@@ -35,19 +35,14 @@ export default async function InicioPage() {
     throw err;
   }
 
-  const role = current.household.role;
-  const isOwner = role === "owner";
+  const isOwner = current.household.role === "owner";
 
   return (
-    <main className="mx-auto w-full max-w-sm space-y-6 px-4 py-8">
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="text-xl font-semibold">Olá, {me.user.name}</h1>
-        <LogoutButton />
-      </div>
-
+    <div className="space-y-4 px-4 py-5">
+      <h1 className="text-lg font-semibold">Casa</h1>
       <Card>
         <CardHeader className="space-y-1">
-          <h2 className="text-lg font-semibold">{current.household.name}</h2>
+          <h2 className="text-base font-semibold">{current.household.name}</h2>
           <p className="text-sm text-muted-foreground">
             Você é{" "}
             <span data-testid="my-role" className="font-medium text-foreground">
@@ -58,14 +53,13 @@ export default async function InicioPage() {
         </CardHeader>
         <CardContent />
       </Card>
-
       <MembersCard
         members={current.members}
         canRemove={isOwner}
         currentUserId={me.user.id}
       />
-
       {isOwner && <InviteCard />}
-    </main>
+      <LogoutButton />
+    </div>
   );
 }
