@@ -1632,6 +1632,69 @@ paths:
         "403":
           $ref: "#/components/responses/Forbidden"
 
+  /v1/ofx/preview:
+    post:
+      operationId: previewOFX
+      summary: Lê extrato OFX e devolve prévia conciliada
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [bank_account_id, file]
+              properties:
+                bank_account_id: { type: string, format: uuid }
+                file: { type: string, format: binary }
+      responses:
+        "200":
+          description: Prévia do extrato
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OFXPreviewResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "413":
+          description: Arquivo maior que 2 MiB
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /v1/ofx/import:
+    post:
+      operationId: importOFX
+      summary: Grava importação OFX conciliada (idempotente por FITID)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OFXImportRequest"
+      responses:
+        "200":
+          description: Resultado da importação
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OFXImportResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          description: Lançamento vinculado não pode ser excluído
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
 components:
   parameters:
     Id:
@@ -2638,3 +2701,135 @@ components:
         llm_usage:
           type: array
           items: { type: object, additionalProperties: true }
+
+    OFXFileMeta:
+      type: object
+      required: [name, bank_id, account_id, account_type, period_start, period_end]
+      properties:
+        name: { type: string }
+        bank_id: { type: string }
+        account_id: { type: string }
+        account_type: { type: string }
+        period_start: { type: string, format: date }
+        period_end: { type: string, format: date }
+    OFXPreviewSummary:
+      type: object
+      required: [total, new, matched_existing, already_imported, unmatched_existing]
+      properties:
+        total: { type: integer }
+        new: { type: integer }
+        matched_existing: { type: integer }
+        already_imported: { type: integer }
+        unmatched_existing: { type: integer }
+    OFXEntryPreview:
+      type: object
+      required: [index, fitid, trntype, occurred_on, amount_cents, kind, description, memo, name, status, matched_transaction_id, suggested_category_id, suggestion_source]
+      properties:
+        index: { type: integer }
+        fitid: { type: string }
+        trntype: { type: string }
+        occurred_on: { type: string, format: date }
+        amount_cents: { type: integer, format: int64 }
+        kind:
+          type: string
+          enum: [income, expense]
+        description: { type: string }
+        memo: { type: string }
+        name: { type: string }
+        status:
+          type: string
+          enum: [new, matched_existing, already_imported]
+        matched_transaction_id: { type: [string, "null"], format: uuid }
+        suggested_category_id: { type: [string, "null"], format: uuid }
+        suggestion_source:
+          type: string
+          enum: [history, default, ai]
+    OFXUnmatchedExisting:
+      type: object
+      required: [id, occurred_on, kind, amount_cents, description, category, can_delete, delete_block_reason]
+      properties:
+        id: { type: string, format: uuid }
+        occurred_on: { type: string, format: date }
+        kind:
+          type: string
+          enum: [income, expense]
+        amount_cents: { type: integer, format: int64 }
+        description: { type: string }
+        category:
+          anyOf:
+            - $ref: "#/components/schemas/Category"
+            - type: "null"
+        can_delete: { type: boolean }
+        delete_block_reason: { type: [string, "null"] }
+    OFXPreviewResponse:
+      type: object
+      required: [file, summary, entries, unmatched_existing]
+      properties:
+        file:
+          $ref: "#/components/schemas/OFXFileMeta"
+        summary:
+          $ref: "#/components/schemas/OFXPreviewSummary"
+        entries:
+          type: array
+          items:
+            $ref: "#/components/schemas/OFXEntryPreview"
+        unmatched_existing:
+          type: array
+          items:
+            $ref: "#/components/schemas/OFXUnmatchedExisting"
+    OFXImportEntryInput:
+      type: object
+      required: [fitid, occurred_on, kind, amount_cents, description, category_id]
+      properties:
+        fitid: { type: string, maxLength: 200 }
+        occurred_on: { type: string, format: date }
+        kind:
+          type: string
+          enum: [income, expense]
+        amount_cents: { type: integer, format: int64, minimum: 1 }
+        description: { type: string, minLength: 1, maxLength: 120 }
+        category_id: { type: string, format: uuid }
+    OFXMatchedExistingInput:
+      type: object
+      required: [fitid, transaction_id]
+      properties:
+        fitid: { type: string, maxLength: 200 }
+        transaction_id: { type: string, format: uuid }
+    OFXExistingDecisionInput:
+      type: object
+      required: [transaction_id, action]
+      properties:
+        transaction_id: { type: string, format: uuid }
+        action:
+          type: string
+          enum: [keep, delete, ignore]
+    OFXImportRequest:
+      type: object
+      required: [bank_account_id, entries, matched_existing, existing_decisions]
+      properties:
+        bank_account_id: { type: string, format: uuid }
+        file_name: { type: string }
+        period_start: { type: string, format: date }
+        period_end: { type: string, format: date }
+        entries:
+          type: array
+          items:
+            $ref: "#/components/schemas/OFXImportEntryInput"
+        matched_existing:
+          type: array
+          items:
+            $ref: "#/components/schemas/OFXMatchedExistingInput"
+        existing_decisions:
+          type: array
+          items:
+            $ref: "#/components/schemas/OFXExistingDecisionInput"
+    OFXImportResponse:
+      type: object
+      required: [imported, already_existing, matched, deleted, ignored, kept]
+      properties:
+        imported: { type: integer }
+        already_existing: { type: integer }
+        matched: { type: integer }
+        deleted: { type: integer }
+        ignored: { type: integer }
+        kept: { type: integer }

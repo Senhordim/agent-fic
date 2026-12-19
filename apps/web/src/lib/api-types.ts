@@ -842,6 +842,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/ofx/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Lê extrato OFX e devolve prévia conciliada */
+        post: operations["previewOFX"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/ofx/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Grava importação OFX conciliada (idempotente por FITID) */
+        post: operations["importOFX"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1692,6 +1726,108 @@ export interface components {
             llm_usage: {
                 [key: string]: unknown;
             }[];
+        };
+        OFXFileMeta: {
+            name: string;
+            bank_id: string;
+            account_id: string;
+            account_type: string;
+            /** Format: date */
+            period_start: string;
+            /** Format: date */
+            period_end: string;
+        };
+        OFXPreviewSummary: {
+            total: number;
+            new: number;
+            matched_existing: number;
+            already_imported: number;
+            unmatched_existing: number;
+        };
+        OFXEntryPreview: {
+            index: number;
+            fitid: string;
+            trntype: string;
+            /** Format: date */
+            occurred_on: string;
+            /** Format: int64 */
+            amount_cents: number;
+            /** @enum {string} */
+            kind: "income" | "expense";
+            description: string;
+            memo: string;
+            name: string;
+            /** @enum {string} */
+            status: "new" | "matched_existing" | "already_imported";
+            /** Format: uuid */
+            matched_transaction_id: string | null;
+            /** Format: uuid */
+            suggested_category_id: string | null;
+            /** @enum {string} */
+            suggestion_source: "history" | "default" | "ai";
+        };
+        OFXUnmatchedExisting: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            occurred_on: string;
+            /** @enum {string} */
+            kind: "income" | "expense";
+            /** Format: int64 */
+            amount_cents: number;
+            description: string;
+            category: components["schemas"]["Category"] | null;
+            can_delete: boolean;
+            delete_block_reason: string | null;
+        };
+        OFXPreviewResponse: {
+            file: components["schemas"]["OFXFileMeta"];
+            summary: components["schemas"]["OFXPreviewSummary"];
+            entries: components["schemas"]["OFXEntryPreview"][];
+            unmatched_existing: components["schemas"]["OFXUnmatchedExisting"][];
+        };
+        OFXImportEntryInput: {
+            fitid: string;
+            /** Format: date */
+            occurred_on: string;
+            /** @enum {string} */
+            kind: "income" | "expense";
+            /** Format: int64 */
+            amount_cents: number;
+            description: string;
+            /** Format: uuid */
+            category_id: string;
+        };
+        OFXMatchedExistingInput: {
+            fitid: string;
+            /** Format: uuid */
+            transaction_id: string;
+        };
+        OFXExistingDecisionInput: {
+            /** Format: uuid */
+            transaction_id: string;
+            /** @enum {string} */
+            action: "keep" | "delete" | "ignore";
+        };
+        OFXImportRequest: {
+            /** Format: uuid */
+            bank_account_id: string;
+            file_name?: string;
+            /** Format: date */
+            period_start?: string;
+            /** Format: date */
+            period_end?: string;
+            entries: components["schemas"]["OFXImportEntryInput"][];
+            matched_existing: components["schemas"]["OFXMatchedExistingInput"][];
+            existing_decisions: components["schemas"]["OFXExistingDecisionInput"][];
+        };
+        OFXImportResponse: {
+            imported: number;
+            already_existing: number;
+            matched: number;
+            deleted: number;
+            ignored: number;
+            kept: number;
         };
     };
     responses: {
@@ -3681,6 +3817,83 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+        };
+    };
+    previewOFX: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: uuid */
+                    bank_account_id: string;
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Prévia do extrato */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OFXPreviewResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            /** @description Arquivo maior que 2 MiB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    importOFX: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OFXImportRequest"];
+            };
+        };
+        responses: {
+            /** @description Resultado da importação */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OFXImportResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            /** @description Lançamento vinculado não pode ser excluído */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
         };
     };
 }

@@ -100,5 +100,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /v1/llm-usage/summary", s.requireAuth(s.requireHousehold(s.handleLLMUsageSummary)))
 	mux.HandleFunc("GET /v1/chat/rate-limit", s.requireAuth(s.requireHousehold(s.handleChatRateLimit)))
 	mux.HandleFunc("GET /v1/spending-by-category", s.requireAuth(s.requireHousehold(s.handleSpendingByCategory)))
+	mux.HandleFunc("POST /v1/ofx/preview", s.requireAuth(s.requireHousehold(s.handleOFXPreview)))
+	mux.HandleFunc("POST /v1/ofx/import", s.requireAuth(s.requireHousehold(s.handleOFXImport)))
 	return mux
 }

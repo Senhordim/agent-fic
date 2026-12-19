@@ -43,3 +43,9 @@ export type LLMUsageToday = Schemas["LLMUsageToday"];
 export type HouseholdExportResponse = Schemas["HouseholdExportResponse"];
 export type SpendingCategoryItem = Schemas["SpendingCategoryItem"];
 export type SpendingByCategoryResponse = Schemas["SpendingByCategoryResponse"];
+
+export type OFXPreviewResponse = Schemas["OFXPreviewResponse"];
+export type OFXEntryPreview = Schemas["OFXEntryPreview"];
+export type OFXUnmatchedExisting = Schemas["OFXUnmatchedExisting"];
+export type OFXImportRequest = Schemas["OFXImportRequest"];
+export type OFXImportResponse = Schemas["OFXImportResponse"];
