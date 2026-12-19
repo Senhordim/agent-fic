@@ -13,4 +13,5 @@ var (
 	ErrConflict           = errors.New("conflict")
 	ErrLinked             = errors.New("linked")
 	ErrInvalidAmount      = errors.New("invalid amount")
+	ErrBadCursor          = errors.New("bad cursor")
 )
