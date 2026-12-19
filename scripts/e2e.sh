@@ -5,15 +5,18 @@ DB_URL="${TEST_DATABASE_URL:-postgres://financas:financas@localhost:55432/financ
 TRUNC='TRUNCATE households, users, sessions, invites, household_members RESTART IDENTITY CASCADE'
 if [[ "${E2E_EXTERNAL_DB:-0}" != "1" ]]; then
   docker compose -f "$ROOT/docker-compose.yml" up -d --wait db
-  docker compose -f "$ROOT/docker-compose.yml" exec -T db psql -U financas -d financas -c "$TRUNC" >/dev/null
-else
-  psql "$DB_URL" -c "$TRUNC" >/dev/null
 fi
 TMP="$(mktemp -d)"
 trap 'kill "${API_PID:-}" "${WEB_PID:-}" 2>/dev/null || true; rm -rf "$TMP"' EXIT
 
 (cd "$ROOT/apps/api" && go build -o "$TMP/api" ./cmd/api && go build -o "$TMP/migrate" ./cmd/migrate)
 DATABASE_URL="$DB_URL" "$TMP/migrate" up
+# O truncate roda depois das migrações: em CI o Postgres começa vazio.
+if [[ "${E2E_EXTERNAL_DB:-0}" != "1" ]]; then
+  docker compose -f "$ROOT/docker-compose.yml" exec -T db psql -U financas -d financas -c "$TRUNC" >/dev/null
+else
+  psql "$DB_URL" -c "$TRUNC" >/dev/null
+fi
 DATABASE_URL="$DB_URL" PORT=8080 "$TMP/api" &
 API_PID=$!
 
