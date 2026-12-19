@@ -262,8 +262,8 @@ export function DebtDetailView({
             aria-label={`Status da dívida: ${isActive ? "Ativa" : "Quitada"}`}
             className={
               isActive
-                ? "rounded-full bg-amber-soft px-2.5 py-1 text-[11px] font-semibold text-amber-foreground"
-                : "rounded-full bg-brand-soft px-2.5 py-1 text-[11px] font-semibold text-brand-text"
+                ? "rounded-full bg-amber-soft px-2.5 py-1 text-xs font-semibold text-amber-foreground"
+                : "rounded-full bg-brand-soft px-2.5 py-1 text-xs font-semibold text-brand-text"
             }
           >
             {isActive ? "Ativa" : "Quitada"}

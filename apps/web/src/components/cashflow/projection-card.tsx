@@ -100,7 +100,7 @@ export function ProjectionCard({
           </span>
           <h2 className="min-w-0 font-display text-base font-bold">Próximos {cashflow.days} dias</h2>
         </div>
-        <p className="mt-0.5 pl-11 text-[11px] text-muted-foreground">
+        <p className="mt-0.5 pl-11 text-xs text-muted-foreground">
           compromissos conhecidos
         </p>
       </div>
@@ -121,7 +121,7 @@ export function ProjectionCard({
           </p>
           <Link
             href="/mais/entradas-futuras"
-            className={buttonVariants({ variant: "brand", size: "default" })}
+            className={buttonVariants({ variant: "default", size: "default" })}
           >
             Cadastrar entradas futuras
           </Link>
@@ -130,13 +130,13 @@ export function ProjectionCard({
         <>
           <div className="grid grid-cols-2 gap-3">
             <div className="min-w-0 rounded-md bg-muted/60 p-3">
-              <p className="text-[11px] text-muted-foreground">Saldo inicial</p>
+              <p className="text-xs text-muted-foreground">Saldo inicial</p>
               <p className="break-words text-xs font-semibold tabular-nums sm:text-sm">
                 {formatBRL(cashflow.starting_balance_cents)}
               </p>
             </div>
             <div className="min-w-0 rounded-md bg-muted/60 p-3">
-              <p className="text-[11px] text-muted-foreground">Saldo final</p>
+              <p className="text-xs text-muted-foreground">Saldo final</p>
               <p className="break-words text-xs font-semibold tabular-nums sm:text-sm">
                 {formatBRL(cashflow.ending_balance_cents)}
               </p>
@@ -159,13 +159,6 @@ export function ProjectionCard({
                 strokeWidth="1"
                 strokeDasharray="4 4"
               />
-              <text
-                x={PAD_X}
-                y={Math.max(9, Math.min(HEIGHT - 4, zeroY - 4))}
-                className="fill-muted-foreground text-[8px]"
-              >
-                R$ 0
-              </text>
 
               {points.length > 1 && (
                 <path
@@ -226,7 +219,7 @@ export function ProjectionCard({
             {active && (
               <div
                 role="tooltip"
-                className="pointer-events-none absolute z-10 w-max max-w-[220px] -translate-x-1/2 -translate-y-full rounded-md border bg-popover px-2.5 py-1.5 text-[11px] text-popover-foreground shadow-card"
+                className="pointer-events-none absolute z-10 w-max max-w-[220px] -translate-x-1/2 -translate-y-full rounded-md border bg-popover px-2.5 py-1.5 text-xs text-popover-foreground shadow-card"
                 style={{
                   left: `${Math.min(78, Math.max(22, (active.x / WIDTH) * 100))}%`,
                   top: `${Math.max(30, (active.y / HEIGHT) * 100)}%`,
@@ -247,7 +240,7 @@ export function ProjectionCard({
             )}
 
             {axisIndexes.length > 0 && (
-              <div className="flex justify-between px-1 text-[10px] text-muted-foreground">
+              <div className="flex justify-between px-1 text-xs text-muted-foreground">
                 {axisIndexes.map((index, i) => (
                   <span key={`${index}-${i}`}>{formatDateShort(buckets[index].date)}</span>
                 ))}
@@ -255,7 +248,7 @@ export function ProjectionCard({
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
             <span className="inline-flex items-center gap-1.5">
               <span className="size-2 rounded-full bg-brand" aria-hidden="true" /> Entrada
             </span>

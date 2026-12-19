@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { KeyRound, RotateCcw, ShieldAlert, Trash2, UserCircle } from "lucide-react";
+import { Eye, EyeOff, KeyRound, RotateCcw, ShieldAlert, Trash2, UserCircle } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -24,6 +24,96 @@ import { formatDateBR } from "@/lib/format";
 import type { MeResponse, User } from "@/lib/types";
 
 type DangerAction = "reset" | "delete" | null;
+
+function passwordStrength(password: string): { score: number; label: string } {
+  if (!password) return { score: 0, label: "" };
+  let points = 0;
+  if (password.length >= 8) points++;
+  if (password.length >= 12) points++;
+  if (/[a-z]/.test(password) && /[A-Z]/.test(password)) points++;
+  if (/\d/.test(password)) points++;
+  if (/[^A-Za-z0-9]/.test(password)) points++;
+  const labels = ["Muito fraca", "Fraca", "Razoável", "Boa", "Forte"];
+  const idx = Math.max(0, Math.min(4, points - 1));
+  return { score: idx + 1, label: labels[idx] };
+}
+
+function PasswordField({
+  id,
+  label,
+  value,
+  onChange,
+  autoComplete,
+  minLength,
+  maxLength,
+  strengthMeter = false,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  autoComplete: string;
+  minLength?: number;
+  maxLength?: number;
+  strengthMeter?: boolean;
+}) {
+  const [visible, setVisible] = useState(false);
+  const strength = strengthMeter ? passwordStrength(value) : null;
+  return (
+    <div className="space-y-1.5">
+      <Label htmlFor={id}>{label}</Label>
+      <div className="relative">
+        <Input
+          id={id}
+          type={visible ? "text" : "password"}
+          autoComplete={autoComplete}
+          required
+          minLength={minLength}
+          maxLength={maxLength}
+          className="h-11 pr-11"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+        />
+        <button
+          type="button"
+          onClick={() => setVisible((v) => !v)}
+          aria-label={visible ? "Ocultar senha" : "Mostrar senha"}
+          title={visible ? "Ocultar senha" : "Mostrar senha"}
+          className="absolute top-0 right-0 flex size-11 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        >
+          {visible ? (
+            <EyeOff className="size-4" aria-hidden="true" />
+          ) : (
+            <Eye className="size-4" aria-hidden="true" />
+          )}
+        </button>
+      </div>
+      {strength && value && (
+        <div className="space-y-1" data-testid="password-strength">
+          <div className="flex gap-1" aria-hidden="true">
+            {[1, 2, 3, 4].map((i) => (
+              <span
+                key={i}
+                className={`h-1.5 flex-1 rounded-full ${
+                  i <= strength.score
+                    ? strength.score <= 1
+                      ? "bg-destructive"
+                      : strength.score === 2
+                        ? "bg-amber"
+                        : "bg-brand"
+                    : "bg-muted"
+                }`}
+              />
+            ))}
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Força da senha: <span className="font-medium text-foreground">{strength.label}</span>
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
 
 function roleLabel(role: string | undefined): string {
   if (role === "owner") return "Dono(a)";
@@ -49,6 +139,7 @@ export function ProfileView({
   const [changing, setChanging] = useState(false);
 
   const [dialog, setDialog] = useState<DangerAction>(null);
+  const [confirmText, setConfirmText] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -165,7 +256,7 @@ export function ProfileView({
           <p className="mt-3 text-xs text-muted-foreground">
             Para exportar os dados da casa ou excluir a casa, acesse{" "}
             <Link href="/mais/casa" className="font-medium text-foreground underline underline-offset-2">
-              Mais → Casa
+              Configurações → Casa
             </Link>
             . Veja também a{" "}
             <Link href="/privacidade" className="font-medium text-foreground underline underline-offset-2">
@@ -185,47 +276,33 @@ export function ProfileView({
         </CardHeader>
         <CardContent>
           <form onSubmit={changePassword} className="space-y-3">
-            <div className="space-y-1.5">
-              <Label htmlFor="current-password">Senha atual</Label>
-              <Input
-                id="current-password"
-                type="password"
-                autoComplete="current-password"
-                required
-                className="h-11"
-                value={currentPassword}
-                onChange={(e) => setCurrentPassword(e.target.value)}
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="new-password">Nova senha</Label>
-              <Input
-                id="new-password"
-                type="password"
-                autoComplete="new-password"
-                required
-                minLength={8}
-                maxLength={128}
-                className="h-11"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-              />
-              <p className="text-xs text-muted-foreground">Mínimo de 8 caracteres.</p>
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="confirm-password">Confirmar nova senha</Label>
-              <Input
-                id="confirm-password"
-                type="password"
-                autoComplete="new-password"
-                required
-                minLength={8}
-                maxLength={128}
-                className="h-11"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-              />
-            </div>
+            <PasswordField
+              id="current-password"
+              label="Senha atual"
+              value={currentPassword}
+              onChange={setCurrentPassword}
+              autoComplete="current-password"
+            />
+            <PasswordField
+              id="new-password"
+              label="Nova senha"
+              value={newPassword}
+              onChange={setNewPassword}
+              autoComplete="new-password"
+              minLength={8}
+              maxLength={128}
+              strengthMeter
+            />
+            <p className="text-xs text-muted-foreground">Mínimo de 8 caracteres.</p>
+            <PasswordField
+              id="confirm-password"
+              label="Confirmar nova senha"
+              value={confirmPassword}
+              onChange={setConfirmPassword}
+              autoComplete="new-password"
+              minLength={8}
+              maxLength={128}
+            />
             <p aria-live="polite" role="alert" className="min-h-5 text-sm text-destructive">
               {passwordError}
             </p>
@@ -242,7 +319,18 @@ export function ProfileView({
         </CardContent>
       </Card>
 
-      <Card data-testid="reset-account-card" className="md:col-span-1">
+      <section
+        data-testid="danger-zone"
+        className="space-y-3 rounded-lg border border-destructive/30 bg-destructive/5 p-4 md:col-span-2"
+      >
+        <div className="space-y-1">
+          <h2 className="font-display text-base font-bold text-destructive">Zona de perigo</h2>
+          <p className="text-xs text-muted-foreground">
+            Ações irreversíveis sobre os dados da casa e da sua conta.
+          </p>
+        </div>
+        <div className="grid gap-4 md:grid-cols-2">
+      <Card data-testid="reset-account-card" className="h-full">
         <CardHeader className="space-y-1">
           <CardTitle className="flex items-center gap-2">
             <RotateCcw className="size-4 text-muted-foreground" aria-hidden="true" />
@@ -263,7 +351,10 @@ export function ProfileView({
           <Button
             variant="destructive"
             className="h-11 w-full"
-            onClick={() => setDialog("reset")}
+            onClick={() => {
+              setConfirmText("");
+              setDialog("reset");
+            }}
             disabled={!isOwner || busy}
           >
             <RotateCcw className="size-4" aria-hidden="true" />
@@ -272,7 +363,7 @@ export function ProfileView({
         </CardContent>
       </Card>
 
-      <Card className="md:col-span-1">
+      <Card className="h-full">
         <CardHeader className="space-y-1">
           <CardTitle className="flex items-center gap-2">
             <ShieldAlert className="size-4 text-muted-foreground" aria-hidden="true" />
@@ -287,7 +378,10 @@ export function ProfileView({
           <Button
             variant="destructive"
             className="h-11 w-full"
-            onClick={() => setDialog("delete")}
+            onClick={() => {
+              setConfirmText("");
+              setDialog("delete");
+            }}
             disabled={busy}
           >
             <Trash2 className="size-4" aria-hidden="true" />
@@ -295,6 +389,9 @@ export function ProfileView({
           </Button>
         </CardContent>
       </Card>
+
+        </div>
+      </section>
 
       <p aria-live="polite" role="status" className="min-h-5 text-sm text-brand-text md:col-span-2">
         {message}
@@ -306,7 +403,10 @@ export function ProfileView({
       <AlertDialog
         open={dialog !== null}
         onOpenChange={(open) => {
-          if (!open && !busy) setDialog(null);
+          if (!open && !busy) {
+            setDialog(null);
+            setConfirmText("");
+          }
         }}
       >
         <AlertDialogContent>
@@ -321,9 +421,29 @@ export function ProfileView({
                   Não é possível desfazer.
                 </AlertDialogDescription>
               </AlertDialogHeader>
+                            <div className="space-y-1.5 py-2">
+                <Label htmlFor="danger-confirm">
+                  Digite o nome da casa para confirmar:{" "}
+                  <strong className="text-foreground">{household?.name}</strong>
+                </Label>
+                <Input
+                  id="danger-confirm"
+                  value={confirmText}
+                  onChange={(e) => setConfirmText(e.target.value)}
+                  autoComplete="off"
+                  className="h-11"
+                  placeholder={household?.name ?? ""}
+                />
+              </div>
               <AlertDialogFooter>
                 <AlertDialogCancel disabled={busy}>Cancelar</AlertDialogCancel>
-                <AlertDialogAction onClick={resetAccount} disabled={busy}>
+                <AlertDialogAction
+                  onClick={resetAccount}
+                  disabled={
+                    busy ||
+                    confirmText.trim().toLowerCase() !== (household?.name ?? "").trim().toLowerCase()
+                  }
+                >
                   {busy ? "Resetando..." : "Resetar conta definitivamente"}
                 </AlertDialogAction>
               </AlertDialogFooter>
@@ -340,9 +460,29 @@ export function ProfileView({
                   Não é possível desfazer.
                 </AlertDialogDescription>
               </AlertDialogHeader>
+                            <div className="space-y-1.5 py-2">
+                <Label htmlFor="danger-confirm">
+                  Digite o nome da casa para confirmar:{" "}
+                  <strong className="text-foreground">{household?.name}</strong>
+                </Label>
+                <Input
+                  id="danger-confirm"
+                  value={confirmText}
+                  onChange={(e) => setConfirmText(e.target.value)}
+                  autoComplete="off"
+                  className="h-11"
+                  placeholder={household?.name ?? ""}
+                />
+              </div>
               <AlertDialogFooter>
                 <AlertDialogCancel disabled={busy}>Cancelar</AlertDialogCancel>
-                <AlertDialogAction onClick={deleteAccount} disabled={busy}>
+                <AlertDialogAction
+                  onClick={deleteAccount}
+                  disabled={
+                    busy ||
+                    confirmText.trim().toLowerCase() !== (household?.name ?? "").trim().toLowerCase()
+                  }
+                >
                   {busy ? "Excluindo..." : "Excluir conta definitivamente"}
                 </AlertDialogAction>
               </AlertDialogFooter>

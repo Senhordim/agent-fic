@@ -1317,6 +1317,10 @@ paths:
             type: string
             format: uuid
         - $ref: "#/components/parameters/Search"
+        - name: uncategorized
+          in: query
+          schema:
+            type: string
         - $ref: "#/components/parameters/Limit"
         - $ref: "#/components/parameters/Cursor"
       responses:
@@ -1326,7 +1330,7 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [items, next_cursor]
+                required: [items, next_cursor, summary]
                 properties:
                   items:
                     type: array
@@ -1334,6 +1338,8 @@ paths:
                       $ref: "#/components/schemas/Movement"
                   next_cursor:
                     type: [string, "null"]
+                  summary:
+                    $ref: "#/components/schemas/MovementSummary"
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
@@ -1731,6 +1737,24 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+  /v1/ofx/last-import:
+    get:
+      operationId: getOFXLastImport
+      summary: Data do último extrato importado
+      responses:
+        "200":
+          description: Último extrato importado
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [last_imported_at]
+                properties:
+                  last_imported_at: { type: [string, "null"], format: date-time }
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
   /v1/ofx/import:
     post:
       operationId: importOFX
@@ -2374,6 +2398,13 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/Transaction"
+    MovementSummary:
+      type: object
+      required: [income_cents, expense_cents, net_cents]
+      properties:
+        income_cents: { type: integer, format: int64 }
+        expense_cents: { type: integer, format: int64 }
+        net_cents: { type: integer, format: int64 }
     Movement:
       type: object
       required: [entry_type, id, kind, classification, description, amount_cents, occurred_on, category, bank_account_id, bank_account_name, credit_card_id, credit_card_name, transfer_group_id, card_payment_id, future_income_id, debt_id, created_at]
@@ -2383,6 +2414,8 @@ components:
         kind: { type: string, enum: [income, expense] }
         classification: { type: string, enum: [income, expense, investment, transfer] }
         description: { type: string }
+        display_title: { type: string }
+        display_subtitle: { type: string }
         amount_cents: { type: integer, format: int64 }
         occurred_on: { type: string, format: date }
         category:
@@ -2828,6 +2861,8 @@ components:
           type: string
           enum: [income, expense]
         description: { type: string }
+        display_title: { type: string }
+        display_subtitle: { type: string }
         memo: { type: string }
         name: { type: string }
         status:

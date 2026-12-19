@@ -166,15 +166,15 @@ export function CardDetailView({
       <section className="rounded-lg border bg-card shadow-card dark:shadow-none p-4">
         <div className="grid grid-cols-3 gap-2 text-center">
           <div>
-            <p className="text-[11px] text-muted-foreground">Limite</p>
+            <p className="text-xs text-muted-foreground">Limite</p>
             <p className="text-sm font-semibold tabular-nums">{formatBRL(card.limit_cents)}</p>
           </div>
           <div>
-            <p className="text-[11px] text-muted-foreground">Usado</p>
+            <p className="text-xs text-muted-foreground">Usado</p>
             <p className="text-sm font-semibold tabular-nums">{formatBRL(card.used_cents)}</p>
           </div>
           <div>
-            <p className="text-[11px] text-muted-foreground">Disponível</p>
+            <p className="text-xs text-muted-foreground">Disponível</p>
             <p className="text-sm font-semibold tabular-nums">{formatBRL(card.available_cents)}</p>
           </div>
         </div>
@@ -201,7 +201,7 @@ export function CardDetailView({
                   </div>
                   <span
                     aria-label={`Status da fatura: ${st.label}`}
-                    className={cn("rounded-full px-2 py-0.5 text-[11px] font-semibold", st.cls)}
+                    className={cn("rounded-full px-2 py-0.5 text-xs font-semibold", st.cls)}
                   >
                     {st.label}
                   </span>

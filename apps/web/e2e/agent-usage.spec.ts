@@ -35,6 +35,8 @@ test("uso do assistente: link no hub, chamada registrada e custo/tokens visívei
   await page.waitForLoadState("networkidle");
   await expect(page.getByTestId("usage-calls")).toHaveText("1");
   await expect(page.getByTestId("usage-today-calls")).toHaveText("1");
+  await expect(page.getByTestId("usage-rate-limit")).toContainText("de 20 mensagens");
+  await page.getByTestId("usage-admin").locator("summary").click();
   for (const id of [
     "usage-input-tokens",
     "usage-output-tokens",

@@ -18,6 +18,7 @@ import { CriticalAlertBanner } from "@/components/alerts/critical-alert-banner";
 import { ProjectionCard } from "@/components/cashflow/projection-card";
 import { InstallPrompt } from "@/components/pwa/install-prompt";
 import { QuickActions } from "@/components/dashboard/quick-actions";
+import { Money } from "@/components/ui/money";
 import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -72,7 +73,6 @@ export default async function InicioPage() {
     ? "rounded-lg border border-destructive/20 bg-card p-4"
     : "rounded-lg bg-ink/20 p-4";
   const summaryLabel = negativeBalance ? "text-muted-foreground" : "text-white/85";
-  const summaryValue = negativeBalance ? "text-foreground" : "text-white";
 
   return (
     <div className="min-w-0 px-4 py-5 md:px-6 md:py-8 lg:px-8">
@@ -102,15 +102,12 @@ export default async function InicioPage() {
         <div className="relative grid min-w-0 gap-5 lg:grid-cols-2 lg:items-center">
           <div className="min-w-0">
             <p className={cn("text-xs font-medium", heroMuted)}>Saldo total</p>
-            <p
-              className={cn(
-                "mt-1 text-3xl font-bold tracking-[-0.02em] break-words tabular-nums md:text-display",
-                negativeBalance ? "text-destructive" : "text-white",
-              )}
+            <Money
+              value={d.balance_total_cents}
+              tone={negativeBalance ? "negative" : "inherit"}
+              className="mt-1 block break-words text-3xl font-bold tracking-[-0.02em] md:text-display"
               data-testid="balance-total"
-            >
-              {formatBRL(d.balance_total_cents)}
-            </p>
+            />
             <p className={cn("mt-2 text-xs", heroMeta)}>
               Saldo consolidado das contas da casa · {accountLine}
               {d.cards_used_total_cents > 0
@@ -123,41 +120,28 @@ export default async function InicioPage() {
             <p className={cn("text-xs font-semibold", summaryLabel)}>Resumo do mês</p>
             <dl className="mt-2 grid grid-cols-3 gap-2">
               <div className="min-w-0">
-                <dt className={cn("text-[11px]", summaryLabel)}>Receitas</dt>
-                <dd
-                  className={cn(
-                    "break-words text-sm font-bold tabular-nums leading-tight sm:text-base",
-                    negativeBalance ? "text-brand-text" : summaryValue,
-                  )}
-                >
-                  {formatBRL(income)}
-                </dd>
+                <dt className={cn("text-xs", summaryLabel)}>Receitas</dt>
+                <Money
+                  value={income}
+                  tone={negativeBalance ? "positive" : "inherit"}
+                  className="block break-words text-sm font-bold leading-tight sm:text-base"
+                />
               </div>
               <div className="min-w-0">
-                <dt className={cn("text-[11px]", summaryLabel)}>Despesas</dt>
-                <dd
-                  className={cn(
-                    "break-words text-sm font-bold tabular-nums leading-tight sm:text-base",
-                    negativeBalance ? "text-destructive" : summaryValue,
-                  )}
-                >
-                  {formatBRL(expense)}
-                </dd>
+                <dt className={cn("text-xs", summaryLabel)}>Despesas</dt>
+                <Money
+                  value={expense}
+                  tone={negativeBalance ? "negative" : "inherit"}
+                  className="block break-words text-sm font-bold leading-tight sm:text-base"
+                />
               </div>
               <div className="min-w-0">
-                <dt className={cn("text-[11px]", summaryLabel)}>Sobra</dt>
-                <dd
-                  className={cn(
-                    "break-words text-sm font-bold tabular-nums leading-tight sm:text-base",
-                    negativeBalance
-                      ? net >= 0
-                        ? "text-brand-text"
-                        : "text-destructive"
-                      : summaryValue,
-                  )}
-                >
-                  {formatBRL(net)}
-                </dd>
+                <dt className={cn("text-xs", summaryLabel)}>Sobra</dt>
+                <Money
+                  value={net}
+                  tone={negativeBalance ? (net >= 0 ? "positive" : "negative") : "inherit"}
+                  className="block break-words text-sm font-bold leading-tight sm:text-base"
+                />
               </div>
             </dl>
 
@@ -205,16 +189,20 @@ export default async function InicioPage() {
           <span className="inline-flex min-w-0 items-center gap-1.5">
             <CreditCard className="size-4 shrink-0" aria-hidden="true" />
             Faturas em aberto
-            <strong className={cn("font-semibold", negativeBalance ? "text-foreground" : "text-white")}>
-              {formatBRL(d.cards_used_total_cents)}
-            </strong>
+            <Money
+              value={d.cards_used_total_cents}
+              tone={negativeBalance ? "neutral" : "inherit"}
+              className="font-semibold"
+            />
           </span>
           <span className="inline-flex min-w-0 items-center gap-1.5">
             <ReceiptText className="size-4 shrink-0" aria-hidden="true" />
             Dívidas ativas
-            <strong className={cn("font-semibold", negativeBalance ? "text-foreground" : "text-white")}>
-              {formatBRL(d.debts_active_total_cents)}
-            </strong>
+            <Money
+              value={d.debts_active_total_cents}
+              tone={negativeBalance ? "neutral" : "inherit"}
+              className="font-semibold"
+            />
           </span>
         </div>
       </section>
@@ -225,12 +213,21 @@ export default async function InicioPage() {
         </div>
       )}
 
-      <div className="mt-5">
-        <QuickActions />
-      </div>
-
-      {d.uncategorized_movements_count > 0 && (
-        <div className="mt-4">
+      {(d.uncategorized_movements_count > 0 || otherAlerts.length > 0) && (
+        <section className="mt-5 min-w-0 space-y-3">
+          <div className="flex min-w-0 items-center justify-between gap-2">
+            <h2 className="min-w-0 font-display text-base font-bold">Pendências</h2>
+            {otherAlerts.length > 0 && (
+              <Link
+                href="/mais/alertas"
+                className="inline-flex shrink-0 items-center gap-0.5 text-xs font-medium text-brand-text hover:underline"
+              >
+                Ver alertas <ChevronRight className="size-3" aria-hidden="true" />
+              </Link>
+            )}
+          </div>
+          {d.uncategorized_movements_count > 0 && (
+            <div>
           <Link
             href="/movimentos/categorizar"
             data-testid="uncategorized-card"
@@ -248,161 +245,165 @@ export default async function InicioPage() {
               Revisar <ChevronRight className="size-3.5" aria-hidden="true" />
             </span>
           </Link>
-        </div>
+            </div>
+          )}
+
+
+          {otherAlerts.length > 0 && (
+              <ul className="divide-y overflow-hidden rounded-lg border bg-card shadow-card dark:shadow-none">
+            {otherAlerts.map((a) => (
+              <li key={a.id} className="min-w-0">
+                <AlertItem alert={a} />
+              </li>
+            ))}
+          </ul>
+          )}
+        </section>
       )}
+
+      <div className="mt-5">
+        <QuickActions />
+      </div>
+
+      <div className="mt-5">
+            <div id="projecao" className="scroll-mt-4">
+          <ProjectionCard cashflow={cashflow} suppressNegativeNotice={hasNegativeAlert} />
+        </div>
+
+
+      </div>
 
       <div className="mt-5">
         <HealthCard health={health} />
       </div>
 
-      <div className="mt-5 grid min-w-0 gap-5 xl:grid-cols-12 xl:items-start">
-        <div className="min-w-0 space-y-5 xl:col-span-8">
-          <div id="projecao" className="scroll-mt-4">
-            <ProjectionCard cashflow={cashflow} suppressNegativeNotice={hasNegativeAlert} />
+      <div className="mt-5">
+            <section className="min-w-0 space-y-2">
+          <div className="flex min-w-0 items-center justify-between gap-2">
+            <h2 className="min-w-0 font-display text-base font-bold">Últimos movimentos</h2>
+            <Link
+              href="/movimentos"
+              className="inline-flex shrink-0 items-center gap-0.5 text-xs font-medium text-brand-text hover:underline"
+            >
+              Ver todos <ChevronRight className="size-3" aria-hidden="true" />
+            </Link>
           </div>
+          {d.recent_movements.length === 0 ? (
+            <p className="rounded-lg border border-dashed p-5 text-sm text-muted-foreground">
+              Nenhum movimento ainda. Use o botão “Novo lançamento” para registrar.
+            </p>
+          ) : (
+            <div className="space-y-3">
+              {groupMovementsByDay(d.recent_movements).map((group) => (
+                <section key={group.date} className="min-w-0 space-y-1">
+                  <h3 className="px-1 text-xs font-semibold text-muted-foreground">
+                    {group.label}
+                  </h3>
+                  <ul className="divide-y overflow-hidden rounded-lg border bg-card shadow-card dark:shadow-none">
+                    {group.items.map((m) => (
+                      <li key={`${m.entry_type}-${m.id}`} className="min-w-0">
+                        <MovementRow movement={m} />
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
+            </div>
+          )}
+        </section>
 
+
+      </div>
+
+      <div className="mt-5 grid min-w-0 gap-5 xl:grid-cols-2 xl:items-start">
+            {d.accounts.length !== 1 && (
           <section className="min-w-0 space-y-2">
             <div className="flex min-w-0 items-center justify-between gap-2">
-              <h2 className="min-w-0 font-display text-base font-bold">Últimos movimentos</h2>
+              <h2 className="min-w-0 font-display text-base font-bold">Contas</h2>
               <Link
-                href="/movimentos"
-                className="inline-flex shrink-0 items-center gap-0.5 text-xs font-medium text-brand-text hover:underline"
+                href="/mais/contas"
+                className="shrink-0 text-xs font-medium text-brand-text hover:underline"
               >
-                Ver todos <ChevronRight className="size-3" aria-hidden="true" />
+                Gerenciar
               </Link>
             </div>
-            {d.recent_movements.length === 0 ? (
+            {d.accounts.length === 0 ? (
               <p className="rounded-lg border border-dashed p-5 text-sm text-muted-foreground">
-                Nenhum movimento ainda. Use o botão “Novo lançamento” para registrar.
+                Nenhuma conta ainda.{" "}
+                <Link href="/mais/contas" className="font-medium text-brand-text underline">
+                  Cadastre uma conta
+                </Link>
+                .
               </p>
             ) : (
-              <div className="space-y-3">
-                {groupMovementsByDay(d.recent_movements).map((group) => (
-                  <section key={group.date} className="min-w-0 space-y-1">
-                    <h3 className="px-1 text-xs font-semibold text-muted-foreground">
-                      {group.label}
-                    </h3>
-                    <ul className="divide-y overflow-hidden rounded-lg border bg-card shadow-card dark:shadow-none">
-                      {group.items.map((m) => (
-                        <li key={`${m.entry_type}-${m.id}`} className="min-w-0">
-                          <MovementRow movement={m} />
-                        </li>
-                      ))}
-                    </ul>
-                  </section>
-                ))}
-              </div>
-            )}
-          </section>
-
-          {d.accounts.length !== 1 && (
-            <section className="min-w-0 space-y-2">
-              <div className="flex min-w-0 items-center justify-between gap-2">
-                <h2 className="min-w-0 font-display text-base font-bold">Contas</h2>
-                <Link
-                  href="/mais/contas"
-                  className="shrink-0 text-xs font-medium text-brand-text hover:underline"
-                >
-                  Gerenciar
-                </Link>
-              </div>
-              {d.accounts.length === 0 ? (
-                <p className="rounded-lg border border-dashed p-5 text-sm text-muted-foreground">
-                  Nenhuma conta ainda.{" "}
-                  <Link href="/mais/contas" className="font-medium text-brand-text underline">
-                    Cadastre uma conta
-                  </Link>
-                  .
-                </p>
-              ) : (
-                <ul className="divide-y overflow-hidden rounded-lg border bg-card shadow-card dark:shadow-none">
-                  {d.accounts.map((a) => (
-                    <li key={a.id} className="flex min-w-0 items-center gap-3 px-4 py-3">
-                      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand-text">
-                        <Landmark className="size-5" aria-hidden="true" />
-                      </span>
-                      <span className="min-w-0 flex-1 truncate text-sm font-medium">
-                        {a.name}
-                      </span>
-                      <span className="shrink-0 text-sm font-semibold tabular-nums whitespace-nowrap">
-                        {formatBRL(a.balance_cents)}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-          )}
-        </div>
-
-        <div className="min-w-0 space-y-5 xl:col-span-4">
-          {otherAlerts.length > 0 && (
-            <section className="min-w-0 space-y-2">
-              <div className="flex min-w-0 items-center justify-between gap-2">
-                <h2 className="min-w-0 font-display text-base font-bold">Alertas</h2>
-                <Link
-                  href="/mais/alertas"
-                  className="inline-flex shrink-0 items-center gap-0.5 text-xs font-medium text-brand-text hover:underline"
-                >
-                  Ver todos <ChevronRight className="size-3" aria-hidden="true" />
-                </Link>
-              </div>
               <ul className="divide-y overflow-hidden rounded-lg border bg-card shadow-card dark:shadow-none">
-                {otherAlerts.map((a) => (
-                  <li key={a.id} className="min-w-0">
-                    <AlertItem alert={a} />
+                {d.accounts.map((a) => (
+                  <li key={a.id} className="flex min-w-0 items-center gap-3 px-4 py-3">
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand-text">
+                      <Landmark className="size-5" aria-hidden="true" />
+                    </span>
+                    <span className="min-w-0 flex-1 truncate text-sm font-medium">
+                      {a.name}
+                    </span>
+                    <Money
+                      value={a.balance_cents}
+                      tone="auto"
+                      className="shrink-0 text-sm font-semibold"
+                    />
                   </li>
                 ))}
               </ul>
-            </section>
-          )}
+            )}
+          </section>
+        )}
 
-          {d.cards.length > 0 && (
-            <section className="min-w-0 space-y-2">
-              <div className="flex min-w-0 items-center justify-between gap-2">
-                <h2 className="min-w-0 font-display text-base font-bold">Cartões</h2>
-                <Link
-                  href="/mais/cartoes"
-                  className="shrink-0 text-xs font-medium text-brand-text hover:underline"
-                >
-                  Gerenciar
-                </Link>
-              </div>
-              <ul className="space-y-2">
-                {d.cards.map((c) => {
-                  const pct =
-                    c.limit_cents > 0
-                      ? Math.min(100, Math.round((c.used_cents / c.limit_cents) * 100))
-                      : 0;
-                  return (
-                    <li
-                      key={c.id}
-                      className="min-w-0 rounded-lg border bg-card p-4 shadow-card dark:shadow-none"
-                    >
-                      <div className="flex min-w-0 items-center justify-between gap-2">
-                        <Link
-                          href={`/mais/cartoes/${c.id}`}
-                          className="min-w-0 flex-1 truncate text-sm font-semibold underline-offset-2 hover:underline"
-                        >
-                          {c.name}
-                        </Link>
-                        <span className="shrink-0 text-xs text-muted-foreground tabular-nums whitespace-nowrap">
-                          {formatBRL(c.used_cents)} de {formatBRL(c.limit_cents)}
-                        </span>
-                      </div>
-                      <Progress value={pct} className="mt-2" />
-                      <p className="mt-2 break-words text-xs text-muted-foreground">
-                        Fecha {formatDateBR(c.current_invoice.closing_date)} · vence{" "}
-                        {formatDateBR(c.current_invoice.due_date)} ·{" "}
-                        {formatBRL(c.current_invoice.total_cents)}
-                      </p>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          )}
-        </div>
+            {d.cards.length > 0 && (
+          <section className="min-w-0 space-y-2">
+            <div className="flex min-w-0 items-center justify-between gap-2">
+              <h2 className="min-w-0 font-display text-base font-bold">Cartões</h2>
+              <Link
+                href="/mais/cartoes"
+                className="shrink-0 text-xs font-medium text-brand-text hover:underline"
+              >
+                Gerenciar
+              </Link>
+            </div>
+            <ul className="space-y-2">
+              {d.cards.map((c) => {
+                const pct =
+                  c.limit_cents > 0
+                    ? Math.min(100, Math.round((c.used_cents / c.limit_cents) * 100))
+                    : 0;
+                return (
+                  <li
+                    key={c.id}
+                    className="min-w-0 rounded-lg border bg-card p-4 shadow-card dark:shadow-none"
+                  >
+                    <div className="flex min-w-0 items-center justify-between gap-2">
+                      <Link
+                        href={`/mais/cartoes/${c.id}`}
+                        className="min-w-0 flex-1 truncate text-sm font-semibold underline-offset-2 hover:underline"
+                      >
+                        {c.name}
+                      </Link>
+                      <span className="shrink-0 text-xs text-muted-foreground">
+                        <Money value={c.used_cents} tone="inherit" /> de{" "}
+                        <Money value={c.limit_cents} tone="inherit" />
+                      </span>
+                    </div>
+                    <Progress value={pct} className="mt-2" />
+                    <p className="mt-2 break-words text-xs text-muted-foreground">
+                      Fecha {formatDateBR(c.current_invoice.closing_date)} · vence{" "}
+                      {formatDateBR(c.current_invoice.due_date)} ·{" "}
+                      <Money value={c.current_invoice.total_cents} tone="inherit" />
+                    </p>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
+
       </div>
     </div>
   );

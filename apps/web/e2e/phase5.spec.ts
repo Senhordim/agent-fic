@@ -61,14 +61,13 @@ function contrastScript() {
   };
 }
 
-test("navegação: Configurações e Importar extrato padronizados", async ({ page }) => {
+test("navegação: Configurações no desktop, Mais no mobile e Importar extrato na sidebar", async ({ page }) => {
   await apiRegisterAndHousehold(page, { name: "Ana", household: "Casa Nav" });
   await page.goto("/inicio");
   await page.waitForLoadState("networkidle");
 
   const mobileNav = page.getByTestId("mobile-bottom-nav");
-  await expect(mobileNav.getByRole("link", { name: "Configurações" })).toBeVisible();
-  await expect(mobileNav.getByRole("link", { name: "Mais" })).toHaveCount(0);
+  await expect(mobileNav.getByRole("link", { name: "Mais" })).toBeVisible();
 
   await page.setViewportSize({ width: 1280, height: 900 });
   const sidebar = page.getByTestId("desktop-sidebar");
@@ -80,10 +79,8 @@ test("navegação: Configurações e Importar extrato padronizados", async ({ pa
   await expect(page).toHaveURL(/\/mais$/);
   await expect(page.getByRole("heading", { name: "Configurações" })).toBeVisible();
   const main = page.getByRole("main");
-  await expect(main.getByRole("link", { name: /Importar extrato/ })).toBeVisible();
-  await main.getByRole("link", { name: /Importar extrato/ }).click();
-  await expect(page).toHaveURL(/\/mais\/importar-ofx$/);
-  await expect(page.getByRole("heading", { name: "Importar extrato" })).toBeVisible();
+  await expect(main.getByRole("link", { name: "Perfil" })).toBeVisible();
+  await expect(main.getByRole("link", { name: /Importar extrato/ })).toHaveCount(0);
 });
 
 test("contraste AA nos textos auxiliares e badges acessíveis", async ({ page }) => {

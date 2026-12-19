@@ -188,3 +188,37 @@ func TestDashboardComposesWithoutData(t *testing.T) {
 		t.Errorf("dashboard vazio = %+v", d)
 	}
 }
+
+func TestMovementsSummaryExcludesTransfersAndInvestments(t *testing.T) {
+	pool := testutil.NewTestPool(t)
+	h := NewServer(testCfg(), pool).Handler()
+	cookie, _ := registerUser(t, h, "ana@example.com")
+	createHousehold(t, h, cookie, "Casa A")
+	accA := createAccountAPI(t, h, cookie, map[string]any{"name": "Nubank", "type": "checking"})
+	accB := createAccountAPI(t, h, cookie, map[string]any{"name": "Itaú", "type": "savings"})
+	salario := categoryIDByName(t, h, cookie, "Salário", "income")
+	mercado := categoryIDByName(t, h, cookie, "Mercado", "expense")
+	createTxAPI(t, h, cookie, map[string]any{"kind": "income", "amount_cents": 100000, "occurred_on": "2026-12-01", "description": "Salário", "category_id": salario, "bank_account_id": accA.ID})
+	createTxAPI(t, h, cookie, map[string]any{"kind": "expense", "amount_cents": 30000, "occurred_on": "2026-12-02", "description": "Mercado", "category_id": mercado, "bank_account_id": accA.ID})
+	do(t, h, http.MethodPost, "/v1/transfers", map[string]any{"from_account_id": accA.ID, "to_account_id": accB.ID, "amount_cents": 20000, "occurred_on": "2026-12-03"}, cookie)
+	createTxAPI(t, h, cookie, map[string]any{"kind": "expense", "amount_cents": 50000, "occurred_on": "2026-12-04", "description": "Aplicacao: CDB", "category_id": mercado, "bank_account_id": accA.ID})
+	createTxAPI(t, h, cookie, map[string]any{"kind": "income", "amount_cents": 40000, "occurred_on": "2026-12-05", "description": "Resgate CDB", "category_id": salario, "bank_account_id": accA.ID})
+
+	rec, _ := do(t, h, http.MethodGet, "/v1/movements?from=2026-12-01&to=2026-12-31", nil, cookie)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("movements = %d %s", rec.Code, rec.Body.String())
+	}
+	var out struct {
+		Summary struct {
+			IncomeCents  int64 `json:"income_cents"`
+			ExpenseCents int64 `json:"expense_cents"`
+			NetCents     int64 `json:"net_cents"`
+		} `json:"summary"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &out); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
+	if out.Summary.IncomeCents != 100000 || out.Summary.ExpenseCents != 30000 || out.Summary.NetCents != 70000 {
+		t.Errorf("summary = %+v, want income=100000 expense=30000 net=70000", out.Summary)
+	}
+}

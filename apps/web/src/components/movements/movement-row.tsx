@@ -1,5 +1,6 @@
 import type { Movement } from "@/lib/types";
-import { formatBRL, formatDateShort } from "@/lib/format";
+import { formatDateShort } from "@/lib/format";
+import { Money } from "@/components/ui/money";
 import { parseMovementDescription } from "@/lib/movement-display";
 import { cn } from "@/lib/utils";
 import { CategoryIcon } from "@/components/movements/category-icon";
@@ -8,16 +9,25 @@ export function MovementRow({
   movement,
   onClick,
   showDate = false,
+  selected,
+  onToggleSelect,
+  onEditCategory,
 }: {
   movement: Movement;
   onClick?: () => void;
   showDate?: boolean;
+  selected?: boolean;
+  onToggleSelect?: () => void;
+  onEditCategory?: () => void;
 }) {
   const isIncome = movement.kind === "income";
   const parsed = parseMovementDescription(movement.description);
   const subtitle = [
     parsed.subtitle,
-    movement.category?.name,
+    movement.category?.name &&
+    !(movement.category.name.toLowerCase() === "outros" || movement.category.name.toLowerCase() === "outros ganhos")
+      ? movement.category.name
+      : null,
     movement.credit_card_id
       ? `Cartão ${movement.credit_card_name}`
       : movement.bank_account_name,
@@ -59,29 +69,50 @@ export function MovementRow({
         </span>
         <span className="block truncate text-xs text-muted-foreground">{subtitle}</span>
       </span>
-      <span
-        data-testid="movement-amount"
-        className={cn(
-          "shrink-0 text-sm font-semibold tabular-nums whitespace-nowrap",
-          isIncome ? "text-brand-text" : "text-destructive",
-        )}
-      >
-        {isIncome ? "+ " : "- "}
-        {formatBRL(movement.amount_cents)}
-      </span>
     </>
   );
 
-  if (onClick) {
-    return (
-      <button
-        type="button"
-        onClick={onClick}
-        className="flex w-full min-w-0 items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-accent active:bg-muted"
-      >
-        {content}
-      </button>
-    );
-  }
-  return <div className="flex min-w-0 items-center gap-3 px-4 py-3">{content}</div>;
+  return (
+    <div className="flex w-full min-w-0 items-center gap-2 px-4 py-3">
+      {onToggleSelect && (
+        <input
+          type="checkbox"
+          checked={selected ?? false}
+          onChange={onToggleSelect}
+          aria-label={`Selecionar ${parsed.title}`}
+          className="size-4 shrink-0 accent-[var(--brand)]"
+        />
+      )}
+      {onClick ? (
+        <button
+          type="button"
+          onClick={onClick}
+          className="flex min-w-0 flex-1 items-center gap-3 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        >
+          {content}
+        </button>
+      ) : (
+        <div className="flex min-w-0 flex-1 items-center gap-3">{content}</div>
+      )}
+      <div className="flex shrink-0 flex-col items-end gap-1">
+        <Money
+          value={isIncome ? movement.amount_cents : -movement.amount_cents}
+          sign="always"
+          tone={isIncome ? "positive" : "negative"}
+          data-testid="movement-amount"
+          className="text-sm font-semibold"
+        />
+        {onEditCategory && (
+          <button
+            type="button"
+            onClick={onEditCategory}
+            aria-label={`Categorizar ${parsed.title}`}
+            className="inline-flex min-h-11 items-center rounded-full bg-amber-soft px-2.5 py-0.5 text-xs font-semibold text-amber-foreground transition-[filter] hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          >
+            Sem categoria
+          </button>
+        )}
+      </div>
+    </div>
+  );
 }

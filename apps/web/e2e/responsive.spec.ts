@@ -38,9 +38,9 @@ test("desktop: sidebar, conteúdo amplo, dashboard em colunas e hub em grade", a
   await page.getByTestId("sidebar-toggle").click();
   await expect(page.getByTestId("desktop-sidebar")).toHaveAttribute("data-collapsed", "false");
 
-  const health = await page.getByTestId("health-score").boundingBox();
   const projection = await page.getByTestId("projection-card").boundingBox();
-  expect(health?.y ?? 0).toBeLessThan(projection?.y ?? 0);
+  const health = await page.getByTestId("health-score").boundingBox();
+  expect(projection?.y ?? 0).toBeLessThan(health?.y ?? 0);
 
   await page.getByRole("button", { name: "Novo lançamento" }).click();
   await expect(page.getByRole("heading", { name: "O que você quer registrar?" })).toBeVisible();

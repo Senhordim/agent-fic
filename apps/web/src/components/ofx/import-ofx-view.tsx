@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { ApiError, browserApi } from "@/lib/api";
-import { formatBRL, formatDateBR } from "@/lib/format";
+import { formatBRL, formatDateBR, formatDateTimeBR } from "@/lib/format";
 import type {
   BankAccount,
   Category,
@@ -111,12 +111,51 @@ function ResultCard({
   );
 }
 
+const MAX_OFX_BYTES = 2 * 1024 * 1024;
+
+function validateOfxFile(file: File): string | null {
+  if (!/\.ofx$/i.test(file.name)) return "Envie um arquivo com extensão .ofx.";
+  if (file.size === 0) return "O arquivo de extrato está vazio.";
+  if (file.size > MAX_OFX_BYTES) return "Arquivo OFX muito grande (máximo 2 MiB).";
+  return null;
+}
+
+function ImportStepper({ step }: { step: 0 | 1 | 2 }) {
+  const steps = ["Enviar", "Revisar", "Confirmar"];
+  return (
+    <ol className="grid grid-cols-3 gap-2" aria-label="Etapas da importação">
+      {steps.map((label, index) => (
+        <li
+          key={label}
+          aria-current={index === step ? "step" : undefined}
+          className="flex min-w-0 items-center gap-2 rounded-md border border-border bg-card px-2.5 py-2 text-xs"
+        >
+          <span
+            className={
+              index <= step
+                ? "flex size-6 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand-text font-bold"
+                : "flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground font-bold"
+            }
+          >
+            {index + 1}
+          </span>
+          <span className={index === step ? "truncate font-semibold text-foreground" : "truncate text-muted-foreground"}>
+            {label}
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 export function ImportOfxView({
   accounts,
   categories,
+  lastImportedAt = null,
 }: {
   accounts: BankAccount[];
   categories: Category[];
+  lastImportedAt?: string | null;
 }) {
   const activeAccounts = accounts.filter((a) => !a.archived_at);
   const activeCategories = categories.filter((c) => !c.archived_at);
@@ -127,6 +166,7 @@ export function ImportOfxView({
   const [fileInputKey, setFileInputKey] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [dragging, setDragging] = useState(false);
 
   const [preview, setPreview] = useState<OFXPreviewResponse | null>(null);
   const [newRows, setNewRows] = useState<NewRow[]>([]);
@@ -159,16 +199,30 @@ export function ImportOfxView({
     return "Não foi possível analisar o extrato. Tente novamente.";
   }
 
+  function selectFile(next: File | null) {
+    if (!next) {
+      setFile(null);
+      return;
+    }
+    const validation = validateOfxFile(next);
+    if (validation) {
+      setError(validation);
+      setFile(null);
+      return;
+    }
+    setError(null);
+    setFile(next);
+  }
+
   async function analyze(e: FormEvent) {
     e.preventDefault();
-    setError(null);
     setResult(null);
     if (!accountId) {
       setError("Selecione uma conta bancária.");
       return;
     }
     if (!file) {
-      setError("Selecione um arquivo de extrato (OFX).");
+      setError((prev) => prev ?? "Selecione um arquivo de extrato (OFX).");
       return;
     }
     setLoading(true);
@@ -287,7 +341,12 @@ export function ImportOfxView({
   }
 
   if (result) {
-    return <ResultCard result={result} onReset={resetAll} />;
+    return (
+      <div className="space-y-4">
+        <ImportStepper step={2} />
+        <ResultCard result={result} onReset={resetAll} />
+      </div>
+    );
   }
 
   const existingEntries = preview
@@ -298,6 +357,7 @@ export function ImportOfxView({
 
   return (
     <div className="space-y-4">
+      <ImportStepper step={result ? 2 : preview ? 1 : 0} />
       {!preview && (
         <Card>
           <CardHeader className="space-y-1">
@@ -307,6 +367,11 @@ export function ImportOfxView({
             </CardTitle>
           </CardHeader>
           <CardContent>
+            {lastImportedAt && (
+              <p className="mb-3 text-xs text-muted-foreground" data-testid="ofx-last-import">
+                Último extrato importado em {formatDateTimeBR(lastImportedAt)}
+              </p>
+            )}
             <form onSubmit={analyze} className="space-y-3">
               <div className="space-y-1.5">
                 <Label htmlFor="ofx-account">Conta bancária</Label>
@@ -325,19 +390,44 @@ export function ImportOfxView({
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="ofx-file">Arquivo de extrato (OFX)</Label>
-                <input
-                  key={fileInputKey}
-                  ref={fileInputRef}
-                  id="ofx-file"
-                  type="file"
-                  accept=".ofx,application/x-ofx,text/plain"
-                  onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-                  className="block w-full rounded-lg border border-input bg-background px-2.5 py-2 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-2 file:py-1 file:text-xs file:font-medium"
-                />
-                <p className="text-xs text-muted-foreground">
-                  Extrato de conta bancária em OFX (até 2 MiB). Nada é gravado antes de você
-                  revisar e confirmar.
-                </p>
+                <div
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setDragging(true);
+                  }}
+                  onDragLeave={() => setDragging(false)}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    setDragging(false);
+                    selectFile(e.dataTransfer.files?.[0] ?? null);
+                  }}
+                  className={
+                    dragging
+                      ? "rounded-lg border-2 border-dashed border-brand bg-brand-soft p-4"
+                      : "rounded-lg border-2 border-dashed border-border bg-background p-4"
+                  }
+                >
+                  <p className="text-sm font-medium text-foreground">
+                    Arraste o arquivo .ofx aqui ou selecione abaixo
+                  </p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Máximo 2 MiB. Nada é gravado antes de você revisar e confirmar.
+                  </p>
+                  <input
+                    key={fileInputKey}
+                    ref={fileInputRef}
+                    id="ofx-file"
+                    type="file"
+                    accept=".ofx,application/x-ofx,text/plain"
+                    onChange={(e) => selectFile(e.target.files?.[0] ?? null)}
+                    className="mt-3 block w-full rounded-lg border border-input bg-background px-2.5 py-2 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-2 file:py-1 file:text-xs file:font-medium"
+                  />
+                  {file && (
+                    <p className="mt-2 text-xs font-medium text-brand-text" data-testid="ofx-selected-file">
+                      {file.name} ({(file.size / 1024).toFixed(1)} KiB)
+                    </p>
+                  )}
+                </div>
               </div>
               <p role="alert" data-testid="ofx-error" className="min-h-5 text-sm text-destructive">
                 {error}
@@ -426,7 +516,7 @@ export function ImportOfxView({
                         <p className="text-sm font-semibold tabular-nums">
                           {signedAmount(row.entry.kind, row.entry.amount_cents)}
                         </p>
-                        <p className="text-[11px] text-muted-foreground">
+                        <p className="text-xs text-muted-foreground">
                           {sourceLabel(row.entry.suggestion_source)}
                         </p>
                       </div>
@@ -470,7 +560,7 @@ export function ImportOfxView({
                   <li key={entry.fitid} className="flex items-start justify-between gap-3 px-3 py-2.5">
                     <div className="min-w-0">
                       <p className="truncate text-sm">{entry.description}</p>
-                      <p className="text-[11px] text-muted-foreground">
+                      <p className="text-xs text-muted-foreground">
                         {formatDateBR(entry.occurred_on)} · {kindLabel(entry.kind)}
                       </p>
                     </div>
@@ -478,7 +568,7 @@ export function ImportOfxView({
                       <p className="text-sm font-medium tabular-nums">
                         {signedAmount(entry.kind, entry.amount_cents)}
                       </p>
-                      <p className="text-[11px] text-muted-foreground">{existingBadge(entry.status)}</p>
+                      <p className="text-xs text-muted-foreground">{existingBadge(entry.status)}</p>
                     </div>
                   </li>
                 ))}
@@ -508,7 +598,7 @@ export function ImportOfxView({
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
                           <p className="truncate text-sm font-medium">{u.description}</p>
-                          <p className="text-[11px] text-muted-foreground">
+                          <p className="text-xs text-muted-foreground">
                             {formatDateBR(u.occurred_on)} · {u.category?.name ?? "Sem categoria"}
                           </p>
                         </div>
@@ -545,7 +635,7 @@ export function ImportOfxView({
                         ))}
                       </div>
                       {!u.can_delete && u.delete_block_reason && (
-                        <p className="text-[11px] text-muted-foreground">{u.delete_block_reason}</p>
+                        <p className="text-xs text-muted-foreground">{u.delete_block_reason}</p>
                       )}
                     </li>
                   );

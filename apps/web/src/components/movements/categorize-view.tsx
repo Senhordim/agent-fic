@@ -296,7 +296,7 @@ export function CategorizeView({
             </p>
           </div>
           <Button
-            variant="brand"
+            variant="default"
             onClick={save}
             disabled={saving || selectedCount === 0}
           >
@@ -367,7 +367,7 @@ export function CategorizeView({
           <span>{suggestError}</span>
           <Button
             variant="outline"
-            className="h-9 px-3 text-xs"
+            className="h-11 px-3 text-xs"
             onClick={retrySuggestions}
             disabled={suggesting}
           >

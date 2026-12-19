@@ -105,5 +105,6 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /v1/spending-by-category", s.requireAuth(s.requireHousehold(s.handleSpendingByCategory)))
 	mux.HandleFunc("POST /v1/ofx/preview", s.requireAuth(s.requireHousehold(s.handleOFXPreview)))
 	mux.HandleFunc("POST /v1/ofx/import", s.requireAuth(s.requireHousehold(s.handleOFXImport)))
+	mux.HandleFunc("GET /v1/ofx/last-import", s.requireAuth(s.requireHousehold(s.handleOFXLastImport)))
 	return mux
 }

@@ -166,3 +166,58 @@ func ListMovements(ctx context.Context, pool *pgxpool.Pool, householdID uuid.UUI
 	}
 	return out, next, nil
 }
+
+type MovementSummary struct {
+	IncomeCents  int64
+	ExpenseCents int64
+	NetCents     int64
+}
+
+// MovementTotals soma receitas e despesas de todos os movimentos que casam com
+// o filtro (sem paginação), excluindo transferências e investimentos.
+func MovementTotals(ctx context.Context, pool *pgxpool.Pool, householdID uuid.UUID, f MovementFilter) (MovementSummary, error) {
+	var out MovementSummary
+	where := []string{"TRUE"}
+	args := []any{householdID}
+	add := func(cond string, v any) {
+		args = append(args, v)
+		where = append(where, fmt.Sprintf(cond, len(args)))
+	}
+	if f.From != nil {
+		add("m.occurred_on >= $%d::date", *f.From)
+	}
+	if f.To != nil {
+		add("m.occurred_on <= $%d::date", *f.To)
+	}
+	if f.Kind != "" {
+		add("m.kind = $%d", f.Kind)
+	}
+	if f.CategoryID != nil {
+		add("m.category_id = $%d", *f.CategoryID)
+	}
+	if f.BankAccountID != nil {
+		add("m.bank_account_id = $%d", *f.BankAccountID)
+	}
+	if f.CreditCardID != nil {
+		add("m.credit_card_id = $%d", *f.CreditCardID)
+	}
+	if f.Search != "" {
+		add(`m.description ILIKE $%d ESCAPE '\'`, "%"+escapeLike(f.Search)+"%")
+	}
+	if f.Uncategorized {
+		where = append(where, `m.transfer_group_id IS NULL AND m.card_payment_id IS NULL
+		  AND m.future_income_id IS NULL AND m.debt_id IS NULL
+		  AND (m.category_id IS NULL OR lower(trim(m.cat_name)) IN ('outros', 'outros ganhos'))
+		  AND NOT (translate(lower(m.description), 'áàâãäéèêëíìîïóòôõöúùûüç', 'aaaaaeeeeiiiiooooouuuuc') ~ '`+finance.InvestmentSQLPattern+`')`)
+	}
+	flow := NonFlowCondition("m")
+	q := `SELECT
+	  COALESCE(SUM(CASE WHEN m.kind = 'income' AND ` + flow + ` THEN m.amount_cents ELSE 0 END), 0),
+	  COALESCE(SUM(CASE WHEN m.kind = 'expense' AND ` + flow + ` THEN m.amount_cents ELSE 0 END), 0)
+	  FROM ` + movementUnion + ` m WHERE ` + strings.Join(where, " AND ")
+	if err := pool.QueryRow(ctx, q, args...).Scan(&out.IncomeCents, &out.ExpenseCents); err != nil {
+		return out, err
+	}
+	out.NetCents = out.IncomeCents - out.ExpenseCents
+	return out, nil
+}

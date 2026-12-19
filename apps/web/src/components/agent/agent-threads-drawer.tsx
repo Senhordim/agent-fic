@@ -83,7 +83,7 @@ export function AgentThreadsDrawer({
                     />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-medium">{t.title}</span>
-                      <span className="block text-[11px] text-muted-foreground">
+                      <span className="block text-xs text-muted-foreground">
                         {formatChatDate(t.updated_at)}
                       </span>
                     </span>
