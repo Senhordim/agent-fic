@@ -78,5 +78,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("DELETE /v1/debts/{id}", s.requireAuth(s.requireHousehold(s.handleDeleteDebt)))
 	mux.HandleFunc("POST /v1/debts/{id}/payments", s.requireAuth(s.requireHousehold(s.idempotent(s.handlePayDebt))))
 	mux.HandleFunc("POST /v1/debts/{id}/balance-updates", s.requireAuth(s.requireHousehold(s.idempotent(s.handleUpdateDebtBalance))))
+	mux.HandleFunc("GET /v1/movements", s.requireAuth(s.requireHousehold(s.handleListMovements)))
+	mux.HandleFunc("GET /v1/dashboard", s.requireAuth(s.requireHousehold(s.handleGetDashboard)))
 	return mux
 }
