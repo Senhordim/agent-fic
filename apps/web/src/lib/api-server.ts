@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { ApiError } from "@/lib/api";
 
 export { ApiError };
@@ -49,4 +50,17 @@ export async function serverApi<T>(
     );
   }
   return data as T;
+}
+
+/** Como serverApi, mas em páginas do app redireciona: 401 → /entrar, 403 (sem casa) → /onboarding. */
+export async function appApi<T>(path: string, init?: RequestInit): Promise<T> {
+  try {
+    return await serverApi<T>(path, init);
+  } catch (err) {
+    if (err instanceof ApiError) {
+      if (err.status === 401) redirect("/entrar");
+      if (err.status === 403) redirect("/onboarding");
+    }
+    throw err;
+  }
 }

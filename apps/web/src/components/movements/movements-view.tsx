@@ -150,13 +150,17 @@ export function MovementsView({
   }
 
   function onDeleted(m: Movement) {
+    // Remove o item localmente; numa transferência, remove também a linha irmã do grupo.
     setData((prev) =>
       prev && prev.key === queryKey
         ? {
             ...prev,
-            items: prev.items.filter(
-              (it) => !(it.entry_type === m.entry_type && it.id === m.id),
-            ),
+            items: prev.items.filter((it) => {
+              if (m.transfer_group_id && it.transfer_group_id === m.transfer_group_id) {
+                return false;
+              }
+              return !(it.entry_type === m.entry_type && it.id === m.id);
+            }),
           }
         : prev,
     );

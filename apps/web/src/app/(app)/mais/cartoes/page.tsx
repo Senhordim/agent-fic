@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { serverApi } from "@/lib/api-server";
+import { appApi } from "@/lib/api-server";
 import type { BankAccount, CreditCard } from "@/lib/types";
 import { formatBRL } from "@/lib/format";
 import { CreateCardButton } from "@/components/cards/create-card-button";
@@ -8,8 +8,8 @@ export const dynamic = "force-dynamic";
 
 export default async function CartoesPage() {
   const [cards, accounts] = await Promise.all([
-    serverApi<{ items: CreditCard[] }>("/v1/credit-cards"),
-    serverApi<{ items: BankAccount[] }>("/v1/bank-accounts"),
+    appApi<{ items: CreditCard[] }>("/v1/credit-cards"),
+    appApi<{ items: BankAccount[] }>("/v1/bank-accounts"),
   ]);
 
   return (

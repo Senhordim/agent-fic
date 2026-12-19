@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { ApiError, serverApi } from "@/lib/api-server";
+import { ApiError, appApi } from "@/lib/api-server";
 import type { BankAccount, DebtDetailResponse } from "@/lib/types";
 import { DebtDetailView } from "@/components/debts/debt-detail-view";
 
@@ -15,8 +15,8 @@ export default async function DividaDetailPage({
   let accounts: { items: BankAccount[] };
   try {
     [detail, accounts] = await Promise.all([
-      serverApi<DebtDetailResponse>(`/v1/debts/${id}`),
-      serverApi<{ items: BankAccount[] }>("/v1/bank-accounts"),
+      appApi<DebtDetailResponse>(`/v1/debts/${id}`),
+      appApi<{ items: BankAccount[] }>("/v1/bank-accounts"),
     ]);
   } catch (err) {
     if (err instanceof ApiError && err.status === 404) {

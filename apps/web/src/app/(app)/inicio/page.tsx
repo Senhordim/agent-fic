@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { serverApi } from "@/lib/api-server";
+import { appApi } from "@/lib/api-server";
 import type { Dashboard } from "@/lib/types";
 import { formatBRL, formatDateBR } from "@/lib/format";
 import { MovementRow } from "@/components/movements/movement-row";
@@ -9,7 +9,7 @@ import { Progress } from "@/components/ui/progress";
 export const dynamic = "force-dynamic";
 
 export default async function InicioPage() {
-  const d = await serverApi<Dashboard>("/v1/dashboard");
+  const d = await appApi<Dashboard>("/v1/dashboard");
 
   return (
     <div className="space-y-5 px-4 py-5">

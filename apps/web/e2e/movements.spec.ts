@@ -54,3 +54,23 @@ test("movimentos: lista unificada, abas, busca e exclusão", async ({ page }) =>
   await expect(page.getByText("Feira")).toHaveCount(0);
   await expect(page.getByText("Notebook")).toBeVisible();
 });
+
+test("excluir transferência remove as duas linhas", async ({ page }) => {
+  await apiRegisterAndHousehold(page, { name: "Ana", household: "Casa da Ana" });
+  const accA = await apiAccount(page, "Nubank", 0);
+  const accB = await apiAccount(page, "Itaú", 0);
+  await apiCall(page, "POST", "/transfers", {
+    from_account_id: accA.id, to_account_id: accB.id, amount_cents: 1000, occurred_on: "2026-12-10",
+  });
+
+  await page.goto("/movimentos");
+  await page.waitForLoadState("networkidle");
+  await expect(page.getByText("Transferência para Itaú")).toBeVisible();
+  await expect(page.getByText("Transferência de Nubank")).toBeVisible();
+
+  await page.getByRole("button", { name: /Transferência para Itaú/ }).click();
+  await page.getByRole("button", { name: "Excluir", exact: true }).click();
+  await page.getByRole("button", { name: "Confirmar exclusão" }).click();
+  await expect(page.getByText("Transferência para Itaú")).toHaveCount(0);
+  await expect(page.getByText("Transferência de Nubank")).toHaveCount(0);
+});

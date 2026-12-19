@@ -1,4 +1,4 @@
-import { serverApi } from "@/lib/api-server";
+import { appApi } from "@/lib/api-server";
 import type { BankAccount, Category, FutureIncome } from "@/lib/types";
 import { FutureIncomesView } from "@/components/future-incomes/future-incomes-view";
 
@@ -6,9 +6,9 @@ export const dynamic = "force-dynamic";
 
 export default async function EntradasFuturasPage() {
   const [incomes, cats, accs] = await Promise.all([
-    serverApi<{ items: FutureIncome[] }>("/v1/future-incomes"),
-    serverApi<{ items: Category[] }>("/v1/categories?kind=income"),
-    serverApi<{ items: BankAccount[] }>("/v1/bank-accounts"),
+    appApi<{ items: FutureIncome[] }>("/v1/future-incomes"),
+    appApi<{ items: Category[] }>("/v1/categories?kind=income"),
+    appApi<{ items: BankAccount[] }>("/v1/bank-accounts"),
   ]);
   return (
     <FutureIncomesView
