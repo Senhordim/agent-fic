@@ -86,5 +86,14 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /v1/alerts", s.requireAuth(s.requireHousehold(s.handleListAlerts)))
 	mux.HandleFunc("POST /v1/alerts/read-all", s.requireAuth(s.requireHousehold(s.handleReadAllAlerts)))
 	mux.HandleFunc("POST /v1/alerts/{id}/read", s.requireAuth(s.requireHousehold(s.handleReadAlert)))
+	mux.HandleFunc("GET /v1/chat/threads", s.requireAuth(s.requireHousehold(s.handleListChatThreads)))
+	mux.HandleFunc("POST /v1/chat/threads", s.requireAuth(s.requireHousehold(s.handleCreateChatThread)))
+	mux.HandleFunc("GET /v1/chat/threads/{id}", s.requireAuth(s.requireHousehold(s.handleGetChatThread)))
+	mux.HandleFunc("PATCH /v1/chat/threads/{id}", s.requireAuth(s.requireHousehold(s.handleUpdateChatThread)))
+	mux.HandleFunc("DELETE /v1/chat/threads/{id}", s.requireAuth(s.requireHousehold(s.handleDeleteChatThread)))
+	mux.HandleFunc("PUT /v1/chat/threads/{id}/messages", s.requireAuth(s.requireHousehold(s.handlePutChatMessages)))
+	mux.HandleFunc("POST /v1/llm-usage", s.requireAuth(s.requireHousehold(s.handleCreateLLMUsage)))
+	mux.HandleFunc("GET /v1/llm-usage/summary", s.requireAuth(s.requireHousehold(s.handleLLMUsageSummary)))
+	mux.HandleFunc("GET /v1/chat/rate-limit", s.requireAuth(s.requireHousehold(s.handleChatRateLimit)))
 	return mux
 }
