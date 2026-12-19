@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { Download, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -9,12 +9,28 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
 }
 
+const MOBILE_MEDIA_QUERY = "(max-width: 767px)";
+
+function subscribeMobile(callback: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  const mq = window.matchMedia(MOBILE_MEDIA_QUERY);
+  mq.addEventListener("change", callback);
+  return () => mq.removeEventListener("change", callback);
+}
+
+function getIsMobile(): boolean {
+  if (typeof window === "undefined") return false;
+  return window.matchMedia(MOBILE_MEDIA_QUERY).matches;
+}
+
 export function InstallPrompt() {
+  const isMobile = useSyncExternalStore(subscribeMobile, getIsMobile, () => false);
   const [promptEvent, setPromptEvent] = useState<BeforeInstallPromptEvent | null>(null);
   const [visible, setVisible] = useState(false);
   const [installing, setInstalling] = useState(false);
 
   useEffect(() => {
+    if (!isMobile) return;
     const standalone =
       window.matchMedia?.("(display-mode: standalone)").matches ||
       (navigator as unknown as { standalone?: boolean }).standalone === true;
@@ -35,7 +51,7 @@ export function InstallPrompt() {
       window.removeEventListener("beforeinstallprompt", onBeforeInstall);
       window.removeEventListener("appinstalled", onInstalled);
     };
-  }, []);
+  }, [isMobile]);
 
   async function install() {
     if (!promptEvent) return;
@@ -57,12 +73,12 @@ export function InstallPrompt() {
     setPromptEvent(null);
   }
 
-  if (!visible) return null;
+  if (!visible || !isMobile) return null;
 
   return (
     <section
       data-testid="install-prompt"
-      className="flex items-start gap-3 rounded-xl border bg-card p-3"
+      className="flex items-start gap-3 rounded-xl border bg-card p-3 md:hidden"
     >
       <Download className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
       <div className="min-w-0 flex-1 space-y-2">

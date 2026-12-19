@@ -90,3 +90,23 @@ test("PWA: prompt de instalação aparece com beforeinstallprompt", async ({ pag
     .toBe(true);
   await expect(prompt).toHaveCount(0);
 });
+
+test("PWA: prompt de instalação não aparece no desktop", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await apiRegisterAndHousehold(page, { name: "Ana", household: "Casa PWA Desktop" });
+  await page.goto("/inicio");
+  await page.waitForLoadState("networkidle");
+
+  await page.evaluate(() => {
+    const ev = new Event("beforeinstallprompt") as Event & {
+      prompt?: () => Promise<void>;
+      userChoice?: Promise<{ outcome: string }>;
+    };
+    ev.preventDefault = () => {};
+    ev.prompt = () => Promise.resolve();
+    ev.userChoice = Promise.resolve({ outcome: "accepted" });
+    window.dispatchEvent(ev);
+  });
+  await page.waitForTimeout(300);
+  await expect(page.getByTestId("install-prompt")).toHaveCount(0);
+});
