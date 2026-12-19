@@ -44,5 +44,9 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /v1/categories", s.requireAuth(s.requireHousehold(s.handleCreateCategory)))
 	mux.HandleFunc("PATCH /v1/categories/{id}", s.requireAuth(s.requireHousehold(s.handleUpdateCategory)))
 	mux.HandleFunc("DELETE /v1/categories/{id}", s.requireAuth(s.requireHousehold(s.handleDeleteCategory)))
+	mux.HandleFunc("GET /v1/bank-accounts", s.requireAuth(s.requireHousehold(s.handleListBankAccounts)))
+	mux.HandleFunc("POST /v1/bank-accounts", s.requireAuth(s.requireHousehold(s.handleCreateBankAccount)))
+	mux.HandleFunc("GET /v1/bank-accounts/{id}", s.requireAuth(s.requireHousehold(s.handleGetBankAccount)))
+	mux.HandleFunc("PATCH /v1/bank-accounts/{id}", s.requireAuth(s.requireHousehold(s.handleUpdateBankAccount)))
 	return mux
 }
