@@ -58,7 +58,7 @@ export function AgentThreadsDrawer({
           <SheetDescription>Seu histórico com o assistente</SheetDescription>
         </SheetHeader>
         <div className="space-y-3 px-4 pb-6">
-          <Button className="h-10 w-full" onClick={newThread} disabled={creating}>
+          <Button className="h-11 w-full" onClick={newThread} disabled={creating}>
             <Plus className="size-4" aria-hidden="true" />
             {creating ? "Criando..." : "Nova conversa"}
           </Button>

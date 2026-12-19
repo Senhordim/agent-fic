@@ -136,7 +136,7 @@ export function AgentChat({
           <h1 className="min-w-0 flex-1 truncate text-sm font-semibold">{thread.title}</h1>
           <Button
             variant="outline"
-            size="sm"
+            className="h-11"
             onClick={() => setDrawerOpen(true)}
             aria-label="Conversas"
           >
@@ -145,7 +145,8 @@ export function AgentChat({
           </Button>
           <Button
             variant="outline"
-            size="icon-sm"
+            size="icon"
+            className="size-11 shrink-0"
             onClick={newThread}
             disabled={creating}
             aria-label="Nova conversa"
@@ -197,12 +198,13 @@ export function AgentChat({
           <ComposerPrimitive.Root className="flex items-end gap-2 border-t bg-background px-3 py-2.5">
             <ComposerPrimitive.Input
               rows={1}
+              aria-label="Mensagem para o assistente"
               placeholder="Pergunte sobre suas finanças..."
               className="max-h-32 min-h-9 flex-1 resize-none rounded-xl border border-border bg-background px-3 py-2 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40"
             />
             <ComposerPrimitive.Send
               aria-label="Enviar mensagem"
-              className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition active:scale-95 disabled:opacity-40"
+              className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition active:scale-95 disabled:opacity-40"
             >
               <SendHorizontal className="size-4" aria-hidden="true" />
               <span className="sr-only">Enviar</span>

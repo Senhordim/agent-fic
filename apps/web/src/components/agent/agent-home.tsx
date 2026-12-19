@@ -53,14 +53,14 @@ export function AgentHome({ threads }: { threads: ChatThread[] }) {
               dívidas.
             </p>
           </div>
-          <Button className="h-10 w-full" onClick={newThread} disabled={creating}>
+          <Button className="h-11 w-full" onClick={newThread} disabled={creating}>
             <Plus className="size-4" aria-hidden="true" />
             {creating ? "Criando..." : "Nova conversa"}
           </Button>
         </div>
       ) : (
         <>
-          <Button className="h-10 w-full" onClick={newThread} disabled={creating}>
+          <Button className="h-11 w-full" onClick={newThread} disabled={creating}>
             <Plus className="size-4" aria-hidden="true" />
             {creating ? "Criando..." : "Nova conversa"}
           </Button>

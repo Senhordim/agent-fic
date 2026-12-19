@@ -48,13 +48,21 @@ export function AppShell({
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col bg-background">
+      <a
+        href="#conteudo"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-background focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:shadow-lg"
+      >
+        Pular para o conteúdo
+      </a>
       <header className="sticky top-0 z-20 flex items-center justify-between border-b bg-background/95 px-4 py-2.5 backdrop-blur">
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold leading-tight">Olá, {userName}</p>
           <p className="truncate text-xs text-muted-foreground">{householdName}</p>
         </div>
       </header>
-      <main className="flex-1 pb-24">{children}</main>
+      <main id="conteudo" tabIndex={-1} className="flex-1 pb-24 focus:outline-none">
+        {children}
+      </main>
       <nav
         aria-label="Navegação principal"
         className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 backdrop-blur"

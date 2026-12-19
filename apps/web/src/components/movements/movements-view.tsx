@@ -215,7 +215,7 @@ export function MovementsView({
               onChange={(e) => setSearchInput(e.target.value)}
             />
           </div>
-          <Button type="submit" variant="outline" className="h-10 shrink-0">
+          <Button type="submit" variant="outline" className="h-11 shrink-0">
             Buscar
           </Button>
         </form>
