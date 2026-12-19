@@ -14,3 +14,4 @@ test-results/
 # Arquivos reais de extrato (não versionar dados financeiros)
 *.ofx
 docs/Extrato-*
+!apps/web/e2e/fixtures/*.ofx

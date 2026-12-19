@@ -56,6 +56,58 @@ function readBody(req) {
   });
 }
 
+
+function findOFXPayload(messages) {
+  for (const m of messages) {
+    const content =
+      typeof m?.content === "string"
+        ? m.content
+        : Array.isArray(m?.content)
+          ? m.content.map((p) => (typeof p === "string" ? p : p?.text || "")).join("")
+          : "";
+    const idx = content.indexOf("OFX_CATEGORIZE");
+    if (idx >= 0) {
+      const rest = content.slice(idx + "OFX_CATEGORIZE".length).trim();
+      try {
+        return JSON.parse(rest);
+      } catch {
+        return null;
+      }
+    }
+  }
+  return null;
+}
+
+function ofxSuggestions(payload) {
+  const cats = Array.isArray(payload?.categories) ? payload.categories : [];
+  const entries = Array.isArray(payload?.entries) ? payload.entries : [];
+  const norm = (s) =>
+    String(s || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase();
+  const rules = [
+    [/supermercado|mercado|secos|hortifruti/, "Mercado"],
+    [/uber|99|transporte|posto|combust/, "Transporte"],
+    [/cine|cinema|restaurante|palato|lanche|ifood/, "Lazer"],
+    [/salario|folha|pagamento/, "Salário"],
+  ];
+  const suggestions = [];
+  for (const e of entries) {
+    const desc = norm(e.description);
+    let cat = null;
+    for (const [re, name] of rules) {
+      if (re.test(desc)) {
+        cat = cats.find((c) => c.kind === e.kind && norm(c.name) === norm(name));
+        if (cat) break;
+      }
+    }
+    if (!cat) cat = cats.find((c) => c.kind === e.kind);
+    if (cat) suggestions.push({ fitid: e.fitid, category_id: cat.id });
+  }
+  return { suggestions };
+}
+
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url ?? "/", "http://127.0.0.1");
 
@@ -71,6 +123,7 @@ const server = http.createServer(async (req, res) => {
   if (req.method === "POST" && /\/chat\/completions$/.test(url.pathname)) {
     const body = await readBody(req);
     const messages = Array.isArray(body.messages) ? body.messages : [];
+    const ofxPayload = findOFXPayload(messages);
     const hasToolResult = messages.some((m) => m && m.role === "tool");
     const id = `chatcmpl-fake-${Date.now()}`;
     const usage = {
@@ -80,6 +133,27 @@ const server = http.createServer(async (req, res) => {
       cost: 0.0001,
       cost_details: { upstream_inference_cost: 0.00008 },
     };
+
+    if (ofxPayload) {
+      const content = JSON.stringify(ofxSuggestions(ofxPayload));
+      if (!body.stream) {
+        sendJson(res, 200, {
+          id,
+          object: "chat.completion",
+          created: Math.floor(Date.now() / 1000),
+          model: MODEL,
+          choices: [{ index: 0, message: { role: "assistant", content }, finish_reason: "stop" }],
+          usage,
+        });
+        return;
+      }
+      sse(res, [
+        chunk(id, [{ index: 0, delta: { role: "assistant", content }, finish_reason: null }]),
+        chunk(id, [{ index: 0, delta: {}, finish_reason: "stop" }]),
+        chunk(id, [], usage),
+      ]);
+      return;
+    }
 
     if (!body.stream) {
       const message = hasToolResult

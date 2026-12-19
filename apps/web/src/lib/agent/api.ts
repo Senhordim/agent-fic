@@ -18,7 +18,8 @@ export async function goFetch<T = unknown>(
   if (cookie) {
     headers.set("cookie", cookie);
   }
-  if (init?.body !== undefined && !headers.has("content-type")) {
+  const isFormData = typeof FormData !== "undefined" && init?.body instanceof FormData;
+  if (init?.body !== undefined && !isFormData && !headers.has("content-type")) {
     headers.set("content-type", "application/json");
   }
   try {
