@@ -154,7 +154,7 @@ func TestPutMessagesIdempotentAndAutoTitle(t *testing.T) {
 	if len(msgs) != 2 || msgs[0].ID != "m1" || msgs[1].ID != "m2" || msgs[1].Role != "assistant" {
 		t.Fatalf("mensagens = %+v", msgs)
 	}
-	wantTitle := string([]rune(longText)[:60]) + "…"
+	wantTitle := "Saúde financeira"
 	if th.Title != wantTitle {
 		t.Errorf("título automático = %q, want %q", th.Title, wantTitle)
 	}

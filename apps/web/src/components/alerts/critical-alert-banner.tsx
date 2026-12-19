@@ -1,18 +1,10 @@
 import Link from "next/link";
 import { AlertTriangle, ArrowRight } from "lucide-react";
 import type { Alert } from "@/lib/types";
-
-const ACTIONS: Record<string, { href: string; label: string }> = {
-  negative_cashflow: { href: "#projecao", label: "Ver projeção" },
-  debt_overdue: { href: "/mais/dividas", label: "Ver dívidas" },
-  income_commitment_critical: { href: "/mais/dividas", label: "Ver dívidas" },
-  invoice_overdue: { href: "/mais/cartoes", label: "Ver cartões" },
-  future_income_overdue: { href: "/mais/entradas-futuras", label: "Ver entradas futuras" },
-  uncategorized_movements: { href: "/movimentos/categorizar", label: "Categorizar" },
-};
+import { alertAction } from "@/components/alerts/alert-action";
 
 export function CriticalAlertBanner({ alert }: { alert: Alert }) {
-  const action = ACTIONS[alert.type] ?? { href: "/mais/alertas", label: "Ver alertas" };
+  const action = alertAction(alert.type);
   return (
     <section
       role="alert"

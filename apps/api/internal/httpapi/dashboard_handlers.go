@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"agentfic/api/internal/finance"
+	"agentfic/api/internal/intel"
 	"agentfic/api/internal/store"
 )
 
@@ -20,6 +21,22 @@ func (s *Server) handleGetDashboard(w http.ResponseWriter, r *http.Request, ac a
 		first, last, err = finance.ParseMonth(month)
 		if err != nil {
 			writeError(w, http.StatusBadRequest, codeValidation, "mês inválido; use YYYY-MM")
+			return
+		}
+	}
+	var flow store.FlowBreakdown
+	if month == "" {
+		snapshot, snapErr := intel.SnapshotFor(r.Context(), s.pool, *ac.HouseholdID, s.now())
+		if snapErr != nil {
+			s.internalError(w, r, snapErr)
+			return
+		}
+		flow = snapshot.MonthFlow
+	} else {
+		var flowErr error
+		flow, flowErr = intel.MonthFlow(r.Context(), s.pool, *ac.HouseholdID, first, last)
+		if flowErr != nil {
+			s.internalError(w, r, flowErr)
 			return
 		}
 	}
@@ -50,12 +67,13 @@ func (s *Server) handleGetDashboard(w http.ResponseWriter, r *http.Request, ac a
 		"cards":                    cards,
 		"debts_active_total_cents": d.DebtsActiveTotalCents,
 		"month_summary": map[string]any{
-			"from":          finance.FormatDate(d.MonthSummary.From),
-			"to":            finance.FormatDate(d.MonthSummary.To),
-			"income_cents":  d.MonthSummary.IncomeCents,
-			"expense_cents": d.MonthSummary.ExpenseCents,
-			"net_cents":     d.MonthSummary.NetCents,
+			"from":          finance.FormatDate(first),
+			"to":            finance.FormatDate(last),
+			"income_cents":  flow.IncomeCents,
+			"expense_cents": flow.TotalExpenseCents(),
+			"net_cents":     flow.IncomeCents - flow.TotalExpenseCents(),
 		},
+		"computed_at":                   s.now().UTC().Format(time.RFC3339),
 		"uncategorized_movements_count": d.UncategorizedMovementsCount,
 		"recent_movements":              movementsToJSON(d.RecentMovements),
 	})

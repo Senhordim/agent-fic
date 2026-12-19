@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import { appApi } from "@/lib/api-server";
 import type { AlertsResponse, Cashflow, Dashboard, HealthScore, MeResponse } from "@/lib/types";
-import { formatBRL, formatDateBR, formatPercent } from "@/lib/format";
+import { formatBRL, formatDateBR, formatDateTimeBR, formatPercent } from "@/lib/format";
 import { groupMovementsByDay } from "@/lib/movement-display";
 import { MovementRow } from "@/components/movements/movement-row";
 import { Progress } from "@/components/ui/progress";
@@ -80,6 +80,9 @@ export default async function InicioPage() {
         <h1 className="font-display text-2xl font-bold tracking-[-0.015em] text-foreground md:text-3xl">
           {greetingNow()}, {firstName(me.user.name)}
         </h1>
+        <p className="mt-1 text-xs text-muted-foreground">
+          Calculado em {formatDateTimeBR(d.computed_at)}
+        </p>
       </header>
 
       <InstallPrompt />

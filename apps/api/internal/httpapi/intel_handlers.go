@@ -58,6 +58,7 @@ func (s *Server) handleCashflow(w http.ResponseWriter, r *http.Request, ac authC
 		firstNeg = finance.FormatDate(*res.FirstNegativeDate)
 	}
 	writeJSON(w, http.StatusOK, map[string]any{
+		"computed_at":            s.now().UTC().Format(time.RFC3339),
 		"days":                   res.Days,
 		"from":                   finance.FormatDate(res.From),
 		"to":                     finance.FormatDate(res.To),
@@ -132,7 +133,11 @@ func (s *Server) handleListAlerts(w http.ResponseWriter, r *http.Request, ac aut
 	for _, a := range items {
 		out = append(out, alertToJSON(a))
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"items": out, "unread_count": unread})
+	writeJSON(w, http.StatusOK, map[string]any{
+		"items":        out,
+		"unread_count": unread,
+		"computed_at":  s.now().UTC().Format(time.RFC3339),
+	})
 }
 
 func (s *Server) handleReadAlert(w http.ResponseWriter, r *http.Request, ac authCtx) {
@@ -203,6 +208,10 @@ func (s *Server) handleSpendingByCategory(w http.ResponseWriter, r *http.Request
 		})
 	}
 	writeJSON(w, http.StatusOK, map[string]any{
-		"from": finance.FormatDate(from), "to": finance.FormatDate(to), "total_cents": total, "items": out,
+		"from":        finance.FormatDate(from),
+		"to":          finance.FormatDate(to),
+		"total_cents": total,
+		"items":       out,
+		"computed_at": s.now().UTC().Format(time.RFC3339),
 	})
 }

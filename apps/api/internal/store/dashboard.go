@@ -41,7 +41,6 @@ type Dashboard struct {
 	CardsUsedTotalCents         int64
 	Cards                       []DashboardCard
 	DebtsActiveTotalCents       int64
-	MonthSummary                MonthSummary
 	UncategorizedMovementsCount int
 	RecentMovements             []Movement
 }
@@ -93,17 +92,6 @@ func GetDashboard(ctx context.Context, pool *pgxpool.Pool, householdID uuid.UUID
 	).Scan(&d.DebtsActiveTotalCents); err != nil {
 		return Dashboard{}, err
 	}
-
-	flow, err := FlowBetween(ctx, pool, householdID, monthFirst, monthLast)
-	if err != nil {
-		return Dashboard{}, err
-	}
-	d.MonthSummary = MonthSummary{
-		From: monthFirst, To: monthLast,
-		IncomeCents:  flow.IncomeCents,
-		ExpenseCents: flow.TotalExpenseCents(),
-	}
-	d.MonthSummary.NetCents = d.MonthSummary.IncomeCents - d.MonthSummary.ExpenseCents
 
 	uncategorized, err := CountUncategorizedMovements(ctx, pool, householdID, monthFirst, monthLast)
 	if err != nil {

@@ -18,9 +18,9 @@ function negativeNotice(cashflow: Cashflow): string | null {
   const first = cashflow.first_negative_date;
   if (!first) return null;
   if (cashflow.starting_balance_cents < 0 || first <= cashflow.from) {
-    return "Sua conta está negativa";
+    return "Seu saldo está negativo";
   }
-  return `Saldo pode ficar negativo em ${formatDateBR(first)}`;
+  return `Seu saldo pode ficar negativo em ${formatDateBR(first)}`;
 }
 
 export function ProjectionCard({

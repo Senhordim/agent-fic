@@ -125,7 +125,14 @@ export async function POST(req: NextRequest): Promise<Response> {
 
   try {
     const model = chatModel();
-    const entriesForAi = newEntries.slice(0, MAX_AI_ENTRIES);
+    const ruleSuggested = newEntries.filter((e) => e.suggestion_source === "rule");
+    const entriesForAi = newEntries
+      .filter((e) => e.suggestion_source !== "rule")
+      .slice(0, MAX_AI_ENTRIES);
+    if (entriesForAi.length === 0) {
+      void ruleSuggested;
+      return Response.json(preview);
+    }
     const categoriesForAi = activeCategories.map((c) => ({
       id: c.id,
       name: c.name,

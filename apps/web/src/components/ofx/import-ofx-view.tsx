@@ -38,6 +38,7 @@ function signedAmount(kind: string, cents: number): string {
 function sourceLabel(source: string): string {
   if (source === "ai") return "Sugerida pela IA";
   if (source === "history") return "Sugerida pelo histórico";
+  if (source === "rule") return "Sugerida pela regra do favorecido";
   return "Categoria padrão";
 }
 

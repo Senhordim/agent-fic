@@ -18,6 +18,20 @@ export function formatPercent(value: number, digits = 1): string {
   return `${formatNumber(value, digits)}%`;
 }
 
+/** Data/hora ISO → "dd/mm/aaaa, hh:mm" em America/Sao_Paulo. */
+export function formatDateTimeBR(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return new Intl.DateTimeFormat("pt-BR", {
+    timeZone: "America/Sao_Paulo",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(d);
+}
+
 /** Data civil YYYY-MM-DD → dd/mm/aaaa. */
 export function formatDateBR(iso: string): string {
   const [y, m, d] = iso.slice(0, 10).split("-");

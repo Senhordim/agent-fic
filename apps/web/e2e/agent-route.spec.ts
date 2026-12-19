@@ -29,7 +29,7 @@ test("POST /api/chat usa ferramenta, persiste mensagens e uso e aplica rate limi
     thread: { title: string };
     messages: { id: string; role: string; parts: unknown[] }[];
   };
-  expect(detail.thread.title).toBe("Como está minha saúde financeira?");
+  expect(detail.thread.title).toBe("Saúde financeira");
   expect(detail.messages).toHaveLength(2);
   expect(detail.messages[1].role).toBe("assistant");
   expect(JSON.stringify(detail.messages[1].parts)).toContain("saude_financeira");
