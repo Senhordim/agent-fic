@@ -1065,6 +1065,10 @@ export interface components {
             transfer_group_id: string | null;
             /** Format: uuid */
             card_payment_id: string | null;
+            /** Format: uuid */
+            future_income_id: string | null;
+            /** Format: uuid */
+            debt_id: string | null;
             /** Format: date-time */
             created_at: string;
         };

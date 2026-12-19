@@ -25,6 +25,8 @@ type Movement struct {
 	CreditCardName  string
 	TransferGroupID *uuid.UUID
 	CardPaymentID   *uuid.UUID
+	FutureIncomeID  *uuid.UUID
+	DebtID          *uuid.UUID
 	CreatedAt       time.Time
 }
 
@@ -45,7 +47,7 @@ const movementUnion = `(
          c.archived_at AS cat_archived_at, c.created_at AS cat_created_at,
          t.bank_account_id, a.name AS bank_account_name,
          NULL::uuid AS credit_card_id, ''::text AS credit_card_name,
-         t.transfer_group_id, t.card_payment_id, t.created_at
+         t.transfer_group_id, t.card_payment_id, t.future_income_id, t.debt_id, t.created_at
     FROM transactions t
     JOIN bank_accounts a ON a.id = t.bank_account_id
     LEFT JOIN categories c ON c.id = t.category_id
@@ -55,7 +57,7 @@ const movementUnion = `(
          p.category_id, c.name, c.kind, c.color, c.icon, c.archived_at, c.created_at,
          NULL::uuid, ''::text,
          p.credit_card_id, cc.name,
-         NULL::uuid, NULL::uuid, p.created_at
+         NULL::uuid, NULL::uuid, NULL::uuid, NULL::uuid, p.created_at
     FROM purchases p
     JOIN credit_cards cc ON cc.id = p.credit_card_id
     JOIN categories c ON c.id = p.category_id
@@ -70,7 +72,7 @@ func scanMovement(row pgx.Row, householdID uuid.UUID) (Movement, error) {
 	err := row.Scan(&m.EntryType, &m.ID, &m.Kind, &m.Description, &m.AmountCents, &m.OccurredOn,
 		&catID, &cName, &cKind, &cColor, &cIcon, &cArchived, &cCreated,
 		&m.BankAccountID, &m.BankAccountName, &m.CreditCardID, &m.CreditCardName,
-		&m.TransferGroupID, &m.CardPaymentID, &m.CreatedAt)
+		&m.TransferGroupID, &m.CardPaymentID, &m.FutureIncomeID, &m.DebtID, &m.CreatedAt)
 	if err != nil {
 		return Movement{}, err
 	}

@@ -29,6 +29,8 @@ func movementToJSON(m store.Movement) map[string]any {
 		"credit_card_name":  m.CreditCardName,
 		"transfer_group_id": uuidPtrStr(m.TransferGroupID),
 		"card_payment_id":   uuidPtrStr(m.CardPaymentID),
+		"future_income_id":  uuidPtrStr(m.FutureIncomeID),
+		"debt_id":           uuidPtrStr(m.DebtID),
 		"created_at":        m.CreatedAt.UTC().Format(time.RFC3339),
 	}
 }

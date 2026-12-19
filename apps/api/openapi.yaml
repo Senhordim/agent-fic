@@ -1835,7 +1835,7 @@ components:
             $ref: "#/components/schemas/Transaction"
     Movement:
       type: object
-      required: [entry_type, id, kind, description, amount_cents, occurred_on, category, bank_account_id, bank_account_name, credit_card_id, credit_card_name, transfer_group_id, card_payment_id, created_at]
+      required: [entry_type, id, kind, description, amount_cents, occurred_on, category, bank_account_id, bank_account_name, credit_card_id, credit_card_name, transfer_group_id, card_payment_id, future_income_id, debt_id, created_at]
       properties:
         entry_type: { type: string, enum: [transaction, purchase] }
         id: { type: string, format: uuid }
@@ -1853,6 +1853,8 @@ components:
         credit_card_name: { type: string }
         transfer_group_id: { type: [string, "null"], format: uuid }
         card_payment_id: { type: [string, "null"], format: uuid }
+        future_income_id: { type: [string, "null"], format: uuid }
+        debt_id: { type: [string, "null"], format: uuid }
         created_at: { type: string, format: date-time }
     DashboardAccount:
       type: object
