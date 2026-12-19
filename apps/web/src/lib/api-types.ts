@@ -66,7 +66,8 @@ export interface paths {
         get: operations["getMe"];
         put?: never;
         post?: never;
-        delete?: never;
+        /** Exclui a conta do usuário (se dono, apaga a casa em cascata) */
+        delete: operations["deleteMe"];
         options?: never;
         head?: never;
         patch?: never;
@@ -99,6 +100,23 @@ export interface paths {
         };
         /** Casa atual e membros */
         get: operations["getCurrentHousehold"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/households/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Exporta todos os dados da casa em JSON (LGPD) */
+        get: operations["exportHousehold"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1542,12 +1560,21 @@ export interface components {
             cost_usd?: number;
             latency_ms?: number;
         };
+        LLMUsageToday: {
+            /** Format: date */
+            date: string;
+            calls: number;
+            input_tokens: number;
+            output_tokens: number;
+            cost_usd: number;
+        };
         LLMUsageSummary: {
             month: string;
             calls: number;
             input_tokens: number;
             output_tokens: number;
             cost_usd: number;
+            today: components["schemas"]["LLMUsageToday"];
         };
         RateLimitResponse: {
             allowed: boolean;
@@ -1572,6 +1599,59 @@ export interface components {
             /** Format: int64 */
             total_cents: number;
             items: components["schemas"]["SpendingCategoryItem"][];
+        };
+        HouseholdExportResponse: {
+            version: number;
+            /** Format: date-time */
+            exported_at: string;
+            household: {
+                [key: string]: unknown;
+            };
+            members: {
+                [key: string]: unknown;
+            }[];
+            categories: {
+                [key: string]: unknown;
+            }[];
+            bank_accounts: {
+                [key: string]: unknown;
+            }[];
+            transactions: {
+                [key: string]: unknown;
+            }[];
+            credit_cards: {
+                [key: string]: unknown;
+            }[];
+            purchases: {
+                [key: string]: unknown;
+            }[];
+            card_payments: {
+                [key: string]: unknown;
+            }[];
+            future_incomes: {
+                [key: string]: unknown;
+            }[];
+            debts: {
+                [key: string]: unknown;
+            }[];
+            debt_balance_updates: {
+                [key: string]: unknown;
+            }[];
+            alerts: {
+                [key: string]: unknown;
+            }[];
+            health_score_snapshots: {
+                [key: string]: unknown;
+            }[];
+            chat_threads: {
+                [key: string]: unknown;
+            }[];
+            chat_messages: {
+                [key: string]: unknown;
+            }[];
+            llm_usage: {
+                [key: string]: unknown;
+            }[];
         };
     };
     responses: {
@@ -1754,6 +1834,25 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
         };
     };
+    deleteMe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Conta excluída e cookie limpo */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+        };
+    };
     createHousehold: {
         parameters: {
             query?: never;
@@ -1829,6 +1928,28 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             404: components["responses"]["NotFound"];
+        };
+    };
+    exportHousehold: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Dados da casa */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HouseholdExportResponse"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     createInvite: {

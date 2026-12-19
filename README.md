@@ -211,6 +211,14 @@ completo em `apps/api/openapi.yaml`. Listagens paginadas retornam
 O job `cmd/jobs` (`/jobs` na imagem da API) roda as mesmas regras para todas as casas e
 atualiza os snapshots mensais do score — agende com `fly machine run <imagem> /jobs --schedule hourly ...` (ver `docs/deploy.md`).
 
+### Fase 5 — polimento, LGPD e PWA
+
+| Método | Rota | Descrição |
+|---|---|---|
+| `GET` | `/v1/households/export` | exporta todos os dados da casa em JSON (LGPD), sem hashes/segredos |
+| `DELETE` | `/v1/me` | exclui a conta em cascata; se dono, apaga também a casa |
+| `GET` | `/v1/llm-usage/summary` | resumo mensal + bloco `today` (dia de São Paulo) de chamadas/tokens/custo |
+
 ### Fase 4 — agente especialista
 
 | Método | Rota | Descrição |

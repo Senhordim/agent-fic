@@ -239,9 +239,19 @@ func (s *Server) handleLLMUsageSummary(w http.ResponseWriter, r *http.Request, a
 		s.internalError(w, r, err)
 		return
 	}
+	dayStart := time.Date(today.Year(), today.Month(), today.Day(), 0, 0, 0, 0, finance.Location())
+	tCalls, tIn, tOut, tCost, err := store.LLMUsageSummary(r.Context(), s.pool, *ac.HouseholdID, dayStart.UTC(), dayStart.AddDate(0, 0, 1).UTC())
+	if err != nil {
+		s.internalError(w, r, err)
+		return
+	}
 	writeJSON(w, http.StatusOK, map[string]any{
 		"month": finance.FormatDate(first)[:7], "calls": calls,
 		"input_tokens": inTok, "output_tokens": outTok, "cost_usd": cost,
+		"today": map[string]any{
+			"date": finance.FormatDate(today), "calls": tCalls,
+			"input_tokens": tIn, "output_tokens": tOut, "cost_usd": tCost,
+		},
 	})
 }
 

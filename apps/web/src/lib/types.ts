@@ -39,5 +39,7 @@ export type ChatMessage = Schemas["ChatMessage"];
 export type ChatThreadsResponse = Schemas["ChatThreadsResponse"];
 export type ChatThreadDetail = Schemas["ChatThreadDetail"];
 export type LLMUsageSummary = Schemas["LLMUsageSummary"];
+export type LLMUsageToday = Schemas["LLMUsageToday"];
+export type HouseholdExportResponse = Schemas["HouseholdExportResponse"];
 export type SpendingCategoryItem = Schemas["SpendingCategoryItem"];
 export type SpendingByCategoryResponse = Schemas["SpendingByCategoryResponse"];

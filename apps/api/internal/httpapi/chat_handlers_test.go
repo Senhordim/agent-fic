@@ -202,7 +202,8 @@ func TestPutMessagesIdempotentAndAutoTitle(t *testing.T) {
 func TestLLMUsageAndSummary(t *testing.T) {
 	pool := testutil.NewTestPool(t)
 	s := NewServer(testCfg(), pool)
-	s.now = fixedNow
+	now := fixedNow()
+	s.now = func() time.Time { return now }
 	h := s.Handler()
 	cookieA, _ := registerUser(t, h, "ana@example.com")
 	createHousehold(t, h, cookieA, "Casa A")
@@ -223,17 +224,52 @@ func TestLLMUsageAndSummary(t *testing.T) {
 	if rec.Code != http.StatusOK {
 		t.Fatalf("summary = %d %s", rec.Code, rec.Body.String())
 	}
-	var sum struct {
-		Month        string  `json:"month"`
+	type todayDTO struct {
+		Date         string  `json:"date"`
 		Calls        int     `json:"calls"`
 		InputTokens  int     `json:"input_tokens"`
 		OutputTokens int     `json:"output_tokens"`
 		CostUSD      float64 `json:"cost_usd"`
 	}
+	var sum struct {
+		Month        string   `json:"month"`
+		Calls        int      `json:"calls"`
+		InputTokens  int      `json:"input_tokens"`
+		OutputTokens int      `json:"output_tokens"`
+		CostUSD      float64  `json:"cost_usd"`
+		Today        todayDTO `json:"today"`
+	}
 	_ = json.Unmarshal(rec.Body.Bytes(), &sum)
 	if sum.Month != "2026-12" || sum.Calls != 2 || sum.InputTokens != 40 || sum.OutputTokens != 60 || math.Abs(sum.CostUSD-0.003) > 1e-9 {
 		t.Errorf("summary = %+v", sum)
 	}
+	if sum.Today.Date != "2026-12-19" || sum.Today.Calls != 2 || sum.Today.InputTokens != 40 || sum.Today.OutputTokens != 60 || math.Abs(sum.Today.CostUSD-0.003) > 1e-9 {
+		t.Errorf("today = %+v", sum.Today)
+	}
+
+	// Uso de outro dia (23h de 16/12 em SP = 02h UTC de 17/12) não entra em "hoje".
+	now = time.Date(2026, 12, 17, 2, 0, 0, 0, time.UTC)
+	if rec, _ := do(t, h, http.MethodPost, "/v1/llm-usage", map[string]any{"model": "fake/model", "input_tokens": 100, "output_tokens": 50, "cost_usd": 0.005}, cookieA); rec.Code != http.StatusCreated {
+		t.Fatalf("POST usage antigo = %d %s", rec.Code, rec.Body.String())
+	}
+	now = fixedNow()
+	recOld, _ := do(t, h, http.MethodGet, "/v1/llm-usage/summary", nil, cookieA)
+	_ = json.Unmarshal(recOld.Body.Bytes(), &sum)
+	if sum.Today.Calls != 2 || sum.Today.Date != "2026-12-19" || sum.Calls != 3 {
+		t.Errorf("após uso antigo: today=%+v monthCalls=%d", sum.Today, sum.Calls)
+	}
+
+	// Fronteira do dia em SP: 02:30Z de 19/12 ainda é 18/12 23:30 em São Paulo.
+	now = time.Date(2026, 12, 19, 2, 30, 0, 0, time.UTC)
+	if rec, _ := do(t, h, http.MethodPost, "/v1/llm-usage", map[string]any{"model": "fake/model", "input_tokens": 7, "output_tokens": 3, "cost_usd": 0.0005}, cookieA); rec.Code != http.StatusCreated {
+		t.Fatalf("POST usage fronteira = %d %s", rec.Code, rec.Body.String())
+	}
+	recBrd, _ := do(t, h, http.MethodGet, "/v1/llm-usage/summary", nil, cookieA)
+	_ = json.Unmarshal(recBrd.Body.Bytes(), &sum)
+	if sum.Today.Date != "2026-12-18" || sum.Today.Calls != 1 || sum.Today.InputTokens != 7 || sum.Today.OutputTokens != 3 || math.Abs(sum.Today.CostUSD-0.0005) > 1e-9 {
+		t.Errorf("today fronteira SP = %+v", sum.Today)
+	}
+	now = fixedNow()
 
 	prev, _ := do(t, h, http.MethodGet, "/v1/llm-usage/summary?month=2026-11", nil, cookieA)
 	_ = json.Unmarshal(prev.Body.Bytes(), &sum)
