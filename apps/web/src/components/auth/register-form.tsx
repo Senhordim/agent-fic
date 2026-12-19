@@ -14,6 +14,7 @@ export function RegisterForm() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [acceptedPrivacy, setAcceptedPrivacy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -81,6 +82,27 @@ export function RegisterForm() {
           onChange={(e) => setPassword(e.target.value)}
         />
         <p className="text-xs text-muted-foreground">Mínimo de 8 caracteres.</p>
+      </div>
+      <div className="flex items-start gap-2">
+        <input
+          id="accept-privacy"
+          name="accept-privacy"
+          type="checkbox"
+          required
+          checked={acceptedPrivacy}
+          onChange={(e) => setAcceptedPrivacy(e.target.checked)}
+          className="mt-0.5 size-4 shrink-0 accent-primary"
+        />
+        <label htmlFor="accept-privacy" className="text-xs text-muted-foreground">
+          Li e aceito a{" "}
+          <Link
+            href="/privacidade"
+            className="font-medium text-foreground underline underline-offset-2"
+          >
+            Política de Privacidade
+          </Link>
+          .
+        </label>
       </div>
       <p aria-live="polite" className="min-h-5 text-sm text-destructive">
         {error}

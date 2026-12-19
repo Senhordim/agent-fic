@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { LoginForm } from "@/components/auth/login-form";
 
@@ -13,6 +14,11 @@ export default function EntrarPage() {
           <LoginForm />
         </CardContent>
       </Card>
+      <p className="mt-4 text-center text-xs text-muted-foreground">
+        <Link href="/privacidade" className="underline underline-offset-2">
+          Política de privacidade
+        </Link>
+      </p>
     </main>
   );
 }

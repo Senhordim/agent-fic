@@ -11,6 +11,7 @@ test("fluxo completo da Fase 2 no mobile (somente UI)", async ({ page }) => {
   await page.getByLabel("Nome").fill("Ana");
   await page.getByLabel("E-mail").fill(email);
   await page.getByLabel("Senha").fill("segredo123");
+  await page.getByRole("checkbox", { name: /Li e aceito a Política de Privacidade/ }).check();
   await page.getByRole("button", { name: "Criar conta" }).click();
   await expect(page).toHaveURL(/\/onboarding$/);
   await page.getByLabel("Nome da casa").fill("Casa Fluxo");

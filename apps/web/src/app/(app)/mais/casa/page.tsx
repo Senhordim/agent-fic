@@ -4,6 +4,7 @@ import type { CurrentHouseholdResponse, MeResponse } from "@/lib/types";
 import { LogoutButton } from "@/components/auth/logout-button";
 import { InviteCard } from "@/components/household/invite-card";
 import { MembersCard } from "@/components/household/members-card";
+import { PrivacyDataCard } from "@/components/household/privacy-data-card";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 
 export const dynamic = "force-dynamic";
@@ -59,6 +60,7 @@ export default async function CasaPage() {
         currentUserId={me.user.id}
       />
       {isOwner && <InviteCard />}
+      <PrivacyDataCard isOwner={isOwner} householdName={current.household.name} />
       <LogoutButton />
     </div>
   );
