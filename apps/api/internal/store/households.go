@@ -27,6 +27,76 @@ type Member struct {
 	JoinedAt time.Time
 }
 
+// ResetHousehold apaga todos os dados da casa (contas, cartões, lançamentos,
+// dívidas, alertas, conversas, uso etc.), preserva id/nome/criada_em e os
+// membros com seus papéis, e recria as categorias padrão.
+func ResetHousehold(ctx context.Context, pool *pgxpool.Pool, householdID uuid.UUID) error {
+	tx, err := pool.Begin(ctx)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+
+	var name string
+	var createdAt time.Time
+	err = tx.QueryRow(ctx, `SELECT name, created_at FROM households WHERE id = $1 FOR UPDATE`, householdID).
+		Scan(&name, &createdAt)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return ErrNotFound
+	}
+	if err != nil {
+		return err
+	}
+	type memberRow struct {
+		userID   uuid.UUID
+		role     string
+		joinedAt time.Time
+	}
+	memberRows, err := tx.Query(ctx,
+		`SELECT user_id, role, joined_at FROM household_members WHERE household_id = $1`, householdID)
+	if err != nil {
+		return err
+	}
+	members := make([]memberRow, 0)
+	for memberRows.Next() {
+		var m memberRow
+		if err := memberRows.Scan(&m.userID, &m.role, &m.joinedAt); err != nil {
+			memberRows.Close()
+			return err
+		}
+		members = append(members, m)
+	}
+	if err := memberRows.Err(); err != nil {
+		memberRows.Close()
+		return err
+	}
+	memberRows.Close()
+
+	// Delete em cascata remove todos os dados e vínculos da casa.
+	if _, err := tx.Exec(ctx, `DELETE FROM households WHERE id = $1`, householdID); err != nil {
+		return err
+	}
+	if _, err := tx.Exec(ctx,
+		`INSERT INTO households (id, name, created_at) VALUES ($1,$2,$3)`, householdID, name, createdAt); err != nil {
+		return err
+	}
+	for _, m := range members {
+		if _, err := tx.Exec(ctx,
+			`INSERT INTO household_members (household_id, user_id, role, joined_at) VALUES ($1,$2,$3,$4)`,
+			householdID, m.userID, m.role, m.joinedAt); err != nil {
+			return err
+		}
+	}
+	for _, dc := range finance.DefaultCategories {
+		if _, err := tx.Exec(ctx,
+			`INSERT INTO categories (id, household_id, name, kind, color, icon) VALUES ($1,$2,$3,$4,$5,$6)`,
+			uuid.New(), householdID, dc.Name, dc.Kind, dc.Color, dc.Icon); err != nil {
+			return err
+		}
+	}
+	return tx.Commit(ctx)
+}
+
 func CreateHouseholdWithOwner(ctx context.Context, pool *pgxpool.Pool, userID uuid.UUID, name string) (Household, error) {
 	tx, err := pool.Begin(ctx)
 	if err != nil {

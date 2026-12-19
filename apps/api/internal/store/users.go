@@ -63,3 +63,24 @@ func GetHouseholdName(ctx context.Context, pool *pgxpool.Pool, householdID uuid.
 	}
 	return name, err
 }
+
+// UpdatePasswordAndRevokeSessions troca o hash da senha e invalida todas as sessões
+// do usuário (o handler cria uma sessão nova para manter o usuário logado).
+func UpdatePasswordAndRevokeSessions(ctx context.Context, pool *pgxpool.Pool, userID uuid.UUID, newHash string) error {
+	tx, err := pool.Begin(ctx)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+	ct, err := tx.Exec(ctx, `UPDATE users SET password_hash = $2 WHERE id = $1`, userID, newHash)
+	if err != nil {
+		return err
+	}
+	if ct.RowsAffected() == 0 {
+		return ErrNotFound
+	}
+	if _, err := tx.Exec(ctx, `DELETE FROM sessions WHERE user_id = $1`, userID); err != nil {
+		return err
+	}
+	return tx.Commit(ctx)
+}

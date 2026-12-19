@@ -32,3 +32,19 @@ func (s *Server) handleDeleteMe(w http.ResponseWriter, r *http.Request, ac authC
 	s.clearSessionCookie(w)
 	w.WriteHeader(http.StatusNoContent)
 }
+
+func (s *Server) handleResetHousehold(w http.ResponseWriter, r *http.Request, ac authCtx) {
+	if ac.HouseholdID == nil || ac.Role != "owner" {
+		writeError(w, http.StatusForbidden, codeForbidden, "apenas o dono da casa pode resetar a casa")
+		return
+	}
+	if err := store.ResetHousehold(r.Context(), s.pool, *ac.HouseholdID); err != nil {
+		if errors.Is(err, store.ErrNotFound) {
+			writeError(w, http.StatusNotFound, codeNotFound, "casa não encontrada")
+			return
+		}
+		s.internalError(w, r, err)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}

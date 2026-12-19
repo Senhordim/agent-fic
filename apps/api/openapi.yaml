@@ -94,6 +94,23 @@ paths:
           description: Conta excluída e cookie limpo
         "401":
           $ref: "#/components/responses/Unauthorized"
+  /v1/me/password:
+    post:
+      operationId: changePassword
+      summary: Troca a senha (verifica senha atual, rotaciona sessões e emite novo cookie)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangePasswordRequest"
+      responses:
+        "204":
+          description: Senha alterada e sessão rotacionada
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
   /v1/households:
     post:
       operationId: createHousehold
@@ -146,6 +163,17 @@ paths:
           $ref: "#/components/responses/Unauthorized"
         "404":
           $ref: "#/components/responses/NotFound"
+  /v1/households/reset:
+    post:
+      operationId: resetHousehold
+      summary: Apaga todos os dados da casa e recria categorias padrão (owner)
+      responses:
+        "204":
+          description: Casa resetada (login, nome e membros preservados)
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
   /v1/households/export:
     get:
       operationId: exportHousehold
@@ -1711,7 +1739,7 @@ components:
               type: string
     User:
       type: object
-      required: [id, email, name]
+      required: [id, email, name, created_at]
       properties:
         id:
           type: string
@@ -1721,6 +1749,15 @@ components:
           format: email
         name:
           type: string
+        created_at:
+          type: string
+          format: date-time
+    ChangePasswordRequest:
+      type: object
+      required: [current_password, new_password]
+      properties:
+        current_password: { type: string }
+        new_password: { type: string, minLength: 8, maxLength: 128 }
     HouseholdRef:
       type: object
       required: [id, name, role]

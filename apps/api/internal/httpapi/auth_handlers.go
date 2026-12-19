@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"strings"
 	"sync"
+	"time"
 	"unicode/utf8"
 
 	"github.com/google/uuid"
@@ -20,13 +21,17 @@ var dummyPasswordHash = sync.OnceValue(func() string {
 })
 
 type userDTO struct {
-	ID    string `json:"id"`
-	Email string `json:"email"`
-	Name  string `json:"name"`
+	ID        string `json:"id"`
+	Email     string `json:"email"`
+	Name      string `json:"name"`
+	CreatedAt string `json:"created_at"`
 }
 
 func toUserDTO(u store.User) userDTO {
-	return userDTO{ID: u.ID.String(), Email: u.Email, Name: u.Name}
+	return userDTO{
+		ID: u.ID.String(), Email: u.Email, Name: u.Name,
+		CreatedAt: u.CreatedAt.UTC().Format(time.RFC3339),
+	}
 }
 
 type registerRequest struct {
@@ -181,4 +186,46 @@ func (s *Server) handleMe(w http.ResponseWriter, r *http.Request, ac authCtx) {
 		"user":      toUserDTO(user),
 		"household": household,
 	})
+}
+
+func (s *Server) handleChangePassword(w http.ResponseWriter, r *http.Request, ac authCtx) {
+	var req struct {
+		CurrentPassword string `json:"current_password"`
+		NewPassword     string `json:"new_password"`
+	}
+	if !decodeJSON(w, r, &req) {
+		return
+	}
+	if err := auth.ValidatePassword(req.NewPassword); err != nil {
+		writeError(w, http.StatusBadRequest, codeValidation, "a nova senha deve ter entre 8 e 128 caracteres")
+		return
+	}
+	user, err := store.GetUserByID(r.Context(), s.pool, ac.UserID)
+	if err != nil {
+		if errors.Is(err, store.ErrNotFound) {
+			writeError(w, http.StatusUnauthorized, codeUnauthenticated, "sessão inválida ou expirada")
+			return
+		}
+		s.internalError(w, r, err)
+		return
+	}
+	ok, err := auth.VerifyPassword(req.CurrentPassword, user.PasswordHash)
+	if err != nil || !ok {
+		writeError(w, http.StatusUnauthorized, codeInvalidCredentials, "senha atual inválida")
+		return
+	}
+	newHash, err := auth.HashPassword(req.NewPassword, auth.DefaultPasswordParams)
+	if err != nil {
+		s.internalError(w, r, err)
+		return
+	}
+	if err := store.UpdatePasswordAndRevokeSessions(r.Context(), s.pool, ac.UserID, newHash); err != nil {
+		s.internalError(w, r, err)
+		return
+	}
+	if err := s.startSession(w, r, ac.UserID); err != nil {
+		s.internalError(w, r, err)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
 }
