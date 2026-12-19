@@ -100,10 +100,12 @@ function newIdempotencyKey(): string {
 export async function browserApi<T>(
   path: string,
   init?: RequestInit,
+  options?: { silent?: boolean },
 ): Promise<T> {
   if (!path.startsWith("/v1/")) {
     throw new Error(`browserApi: path deve começar com /v1/: ${path}`);
   }
+  const silent = options?.silent ?? false;
   const method = (init?.method ?? "GET").toUpperCase();
   const headers = new Headers(init?.headers);
   if (init?.body !== undefined && !headers.has("content-type")) {
@@ -128,12 +130,12 @@ export async function browserApi<T>(
     const res = await fetch(`/api/v1${path.slice(3)}`, { ...init, headers });
     const data = await parseResponse<T>(res);
     if (idempotent) pendingIdempotencyKeys.delete(cacheKey);
-    if (method !== "GET") {
+    if (!silent && method !== "GET") {
       dispatchToast({ variant: "success", title: successToastMessage(method, path) });
     }
     return data;
   } catch (err) {
-    if (method !== "GET") {
+    if (!silent && method !== "GET") {
       dispatchToast({
         variant: "error",
         title:
