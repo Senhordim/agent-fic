@@ -4,9 +4,11 @@ Sistema financeiro doméstico **mobile-first** (PWA) com um **agente especialist
 analisa os dados reais da casa, monta estratégia de quitação de dívidas e avisa
 quando a saúde financeira pede atenção.
 
-> **Status:** Fase 1 (fundação, auth, casa/convites, deploy) concluída e no ar no
-> Fly.io. Fases 2–5 (núcleo financeiro, inteligência determinística, agente,
-> polimento) têm plano próprio a partir da spec.
+> **Status:** Fases 1 e 2 concluídas e no ar no Fly.io — fundação (auth, casa,
+> convites, deploy) e núcleo financeiro completo (API + UI mobile: contas,
+> categorias, lançamentos, transferências, cartões/faturas, entradas futuras,
+> dívidas, dashboard e movimentos). Fases 3–5 (inteligência determinística,
+> agente especialista, polimento) têm plano próprio a partir da spec.
 
 - **Produção:** https://financas-domestica-web.fly.dev
 - **Banco:** Neon Postgres em São Paulo (`sa-east-1`), branch `production`
@@ -78,10 +80,14 @@ apps/
     openapi.yaml          contrato OpenAPI 3.1 (fonte dos tipos TS)
     Dockerfile, fly.toml
   web/                    projeto pnpm autocontido (lockfile próprio)
-    src/app/              rotas: /, /entrar, /criar-conta, /onboarding, /inicio, /healthz
-    src/components/       auth, household, ui (shadcn)
-    src/lib/              api.ts (browser), api-server.ts (SSR), api-types.ts (gerado)
-    e2e/                  auth.spec.ts, household.spec.ts
+    src/app/              /, /entrar, /criar-conta, /onboarding, /healthz e route group (app):
+                          /inicio, /movimentos, /agente, /mais/* (casa, contas, categorias,
+                          cartoes, entradas-futuras, dividas)
+    src/components/       shell, auth, household, quick-add, movements, accounts,
+                          categories, cards, future-incomes, debts, ui (shadcn)
+    src/lib/              api.ts (browser), api-server.ts (SSR), api-types.ts (gerado), format.ts
+    e2e/                  spec por área (auth, household, nav, dashboard, quickadd,
+                          movements, accounts, cards, future-incomes, debts, phase2-flow)
     Dockerfile, fly.toml, playwright.config.ts
 scripts/e2e.sh            orquestra Postgres + API + Web + Playwright
 docs/
@@ -186,6 +192,30 @@ completo em `apps/api/openapi.yaml`. Listagens paginadas retornam
 | `GET` | `/v1/movements` | movimentos unificados (transações + compras) com filtros e cursor |
 | `GET` | `/v1/dashboard` | saldos, cartões/fatura corrente, dívidas ativas, resumo do mês e últimos movimentos |
 
+## Interface (Fase 2)
+
+PWA mobile-first em `apps/web` (viewport base 390×844, navegação inferior fixa:
+Início · Movimentos · ＋ · Assistente · Mais):
+
+- **`/inicio`** — dashboard: saldo total, faturas em aberto, dívidas ativas, contas,
+  resumo do mês (receitas, despesas, sobra), cartões (limite usado e fatura
+  corrente) e últimos movimentos.
+- **`/movimentos`** — lista unificada (lançamentos + compras no cartão) com abas
+  Tudo/Receitas/Despesas, filtros de período, categoria, conta, cartão, busca,
+  paginação por cursor e detalhe com exclusão (transferências em grupo; itens
+  vinculados a fatura/entrada futura/dívida não são excluíveis).
+- **＋ (botão central)** — registro rápido em bottom sheet: Despesa, Receita,
+  Compra no cartão (1..60x), Transferência, Entrada futura e Dívida.
+- **`/mais`** — Casa (membros, convite, sair), Contas bancárias, Cartões de crédito
+  (detalhe com faturas/itemização e pagamento total ou parcial), Entradas futuras
+  (criar, editar, receber, cancelar), Dívidas (criar, pagar, atualizar saldo
+  devedor com histórico, quitar, excluir) e Categorias.
+- **`/agente`** — placeholder; o assistente especialista chega na Fase 4.
+
+Formulários usam sheets com validação inline em pt-BR; valores em BRL são
+convertidos para centavos no cliente (`parseBRLToCents`) e toda mutação recarrega
+os dados do servidor (`router.refresh`).
+
 ## Deploy
 
 Guia completo em [`docs/deploy.md`](docs/deploy.md). Resumo:
@@ -221,8 +251,8 @@ fly ips list -a financas-domestica-api                           # vazio (sem IP
 | Fase | Escopo | Status |
 |---|---|---|
 | 1. Fundação & deploy | monorepo, auth/casa/convites, Postgres, Docker, Fly, CI/CD | ✅ concluída |
-| 2. Núcleo financeiro | categorias, contas, cartões e faturas, compras parceladas, lançamentos, entradas futuras, dívidas, dashboard | próximo |
-| 3. Inteligência determinística | score de saúde, fluxo de caixa, simulação de quitação (avalanche/snowball/custom), alertas + jobs | planejado |
+| 2. Núcleo financeiro | categorias, contas, cartões e faturas, compras parceladas, lançamentos, entradas futuras, dívidas, dashboard — API (2A) + UI mobile (2B) | ✅ concluída |
+| 3. Inteligência determinística | score de saúde, fluxo de caixa, simulação de quitação (avalanche/snowball/custom), alertas + jobs | próximo |
 | 4. Agente especialista | chat assistant-ui + AI SDK + OpenRouter, ferramentas somente leitura, cards generativos, threads | planejado |
 | 5. Polimento | PWA instalável, UX mobile, a11y, LGPD (exportação/exclusão), avaliação do agente, custos | planejado |
 

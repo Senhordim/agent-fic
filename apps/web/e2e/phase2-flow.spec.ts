@@ -46,7 +46,7 @@ test("fluxo completo da Fase 2 no mobile (somente UI)", async ({ page }) => {
   await page.getByRole("button", { name: "Adicionar" }).click();
   await page.getByRole("button", { name: "Receita Entrada em conta" }).click();
   await page.getByLabel("Valor").fill("1000,00");
-  await page.getByLabel("Descrição").fill("Salário");
+  await page.getByLabel("Descrição").fill("Salário fluxo");
   await page.getByLabel("Categoria").selectOption({ label: "Salário" });
   await page.getByLabel("Conta").selectOption({ label: "Nubank" });
   await page.getByRole("button", { name: "Salvar receita" }).click();
@@ -56,7 +56,7 @@ test("fluxo completo da Fase 2 no mobile (somente UI)", async ({ page }) => {
   // 5. Compra parcelada no cartão pelo FAB
   await page.getByRole("button", { name: "Adicionar" }).click();
   await page.getByRole("button", { name: "Compra no cartão" }).click();
-  await page.getByLabel("Cartão").selectOption({ label: "Cartão Fluxo" });
+  await page.getByLabel("Cartão", { exact: true }).selectOption({ label: "Cartão Fluxo" });
   await page.getByLabel("Descrição").fill("Notebook");
   await page.getByLabel("Valor total").fill("300,00");
   await page.getByLabel("Parcelas").fill("3");
@@ -67,7 +67,7 @@ test("fluxo completo da Fase 2 no mobile (somente UI)", async ({ page }) => {
   // 6. Movimentos mostra os dois lançamentos
   await page.goto("/movimentos");
   await page.waitForLoadState("networkidle");
-  await expect(page.getByText("Salário dezembro").or(page.getByText("Salário", { exact: true })).first()).toBeVisible();
+  await expect(page.getByText("Salário fluxo")).toBeVisible();
   await expect(page.getByText("Notebook")).toBeVisible();
 
   // 7. Paga a 1ª parcela da fatura (100,00) no detalhe do cartão
@@ -76,7 +76,7 @@ test("fluxo completo da Fase 2 no mobile (somente UI)", async ({ page }) => {
   await page.getByRole("link", { name: /Cartão Fluxo/ }).click();
   await expect(page.getByRole("heading", { name: "Cartão Fluxo" })).toBeVisible();
   await expect(page.getByText("1/3 · Mercado").first()).toBeVisible();
-  await page.getByRole("button", { name: "Pagar fatura" }).click();
+  await page.getByRole("button", { name: "Pagar fatura" }).first().click();
   await expect(page.getByLabel("Valor")).toHaveValue("100,00");
   await page.getByLabel("Conta").selectOption({ label: "Nubank" });
   await page.getByRole("button", { name: "Confirmar pagamento" }).click();
