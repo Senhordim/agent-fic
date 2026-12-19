@@ -7,7 +7,7 @@ if [[ "${E2E_EXTERNAL_DB:-0}" != "1" ]]; then
   docker compose -f "$ROOT/docker-compose.yml" up -d --wait db
 fi
 TMP="$(mktemp -d)"
-trap 'kill "${API_PID:-}" "${WEB_PID:-}" 2>/dev/null || true; rm -rf "$TMP"' EXIT
+trap 'kill "${API_PID:-}" "${WEB_PID:-}" "${FAKE_PID:-}" 2>/dev/null || true; rm -rf "$TMP"' EXIT
 
 (cd "$ROOT/apps/api" && go build -o "$TMP/api" ./cmd/api && go build -o "$TMP/migrate" ./cmd/migrate)
 DATABASE_URL="$DB_URL" "$TMP/migrate" up
@@ -20,6 +20,13 @@ fi
 DATABASE_URL="$DB_URL" PORT=8080 "$TMP/api" &
 API_PID=$!
 
+node "$ROOT/scripts/fake-openrouter.mjs" >/dev/null 2>&1 &
+FAKE_PID=$!
+export OPENROUTER_API_KEY=test-key
+export OPENROUTER_BASE_URL=http://127.0.0.1:4010/v1
+export OPENROUTER_MODEL=fake/model
+export CHAT_RATE_LIMIT_PER_HOUR=2
+
 (cd "$ROOT/apps/web" && INTERNAL_API_URL=http://localhost:8080 pnpm build >/dev/null)
 rm -rf "$ROOT/apps/web/.next/standalone/.next/static" "$ROOT/apps/web/.next/standalone/public"
 cp -r "$ROOT/apps/web/.next/static" "$ROOT/apps/web/.next/standalone/.next/static"
@@ -29,7 +36,7 @@ WEB_PID=$!
 
 ready=0
 for _ in $(seq 1 60); do
-  if curl -fsS http://localhost:8080/healthz >/dev/null 2>&1 && curl -fsS http://localhost:3000/healthz >/dev/null 2>&1; then
+  if curl -fsS http://localhost:8080/healthz >/dev/null 2>&1 && curl -fsS http://localhost:3000/healthz >/dev/null 2>&1 && curl -fsS http://127.0.0.1:4010/healthz >/dev/null 2>&1; then
     ready=1
     break
   fi
