@@ -218,7 +218,7 @@ export function FutureIncomesView({
       {filtered.length === 0 ? (
         <EmptyState
           icon={CalendarClock}
-          title="Nenhuma entrada futura por aqui"
+          title="Nenhuma entrada futura por aqui."
           description="Cadastre receitas previstas para planejar os próximos meses."
         />
       ) : (
