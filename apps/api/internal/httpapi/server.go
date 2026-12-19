@@ -64,5 +64,6 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /v1/purchases/{id}", s.requireAuth(s.requireHousehold(s.handleGetPurchase)))
 	mux.HandleFunc("PATCH /v1/purchases/{id}", s.requireAuth(s.requireHousehold(s.handleUpdatePurchase)))
 	mux.HandleFunc("DELETE /v1/purchases/{id}", s.requireAuth(s.requireHousehold(s.handleDeletePurchase)))
+	mux.HandleFunc("POST /v1/credit-cards/{id}/payments", s.requireAuth(s.requireHousehold(s.idempotent(s.handlePayCardInvoice))))
 	return mux
 }
