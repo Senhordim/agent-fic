@@ -530,6 +530,21 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+  /v1/card-payments/{id}:
+    delete:
+      operationId: reverseCardPayment
+      summary: Estorna pagamento de fatura
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "204":
+          description: Estornado
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
   /v1/transactions:
     get:
       operationId: listTransactions
@@ -1096,6 +1111,22 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+    delete:
+      operationId: reverseFutureIncomeReceive
+      summary: Estorna recebimento de entrada futura
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "204":
+          description: Estornado
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
   /v1/future-incomes/{id}/cancel:
     post:
       operationId: cancelFutureIncome
@@ -1289,6 +1320,27 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+  /v1/debts/{id}/payments/{paymentId}:
+    delete:
+      operationId: reverseDebtPayment
+      summary: Estorna pagamento de dívida
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - name: paymentId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Estornado
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
   /v1/movements:
     get:
       operationId: listMovements
@@ -1641,6 +1693,71 @@ paths:
           $ref: "#/components/responses/Unauthorized"
         "403":
           $ref: "#/components/responses/Forbidden"
+  /v1/llm-usage/reserve:
+    post:
+      operationId: reserveLLMUsage
+      summary: Reserva atomicamente uma cota de chamada LLM
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [model]
+              properties:
+                model: { type: string }
+                thread_id: { type: [string, "null"], format: uuid }
+                limit: { type: integer, minimum: 1, maximum: 1000, default: 20 }
+      responses:
+        "201":
+          description: Reservado
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, used, limit]
+                properties:
+                  id: { type: string, format: uuid }
+                  used: { type: integer }
+                  limit: { type: integer }
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/BadRequest"
+  /v1/llm-usage/{id}:
+    patch:
+      operationId: completeLLMUsage
+      summary: Completa tokens, custo e latência de uma reserva de uso
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [model, input_tokens, output_tokens, cost_usd, latency_ms]
+              properties:
+                model: { type: string }
+                input_tokens: { type: integer, minimum: 0 }
+                output_tokens: { type: integer, minimum: 0 }
+                cost_usd: { type: number, minimum: 0 }
+                latency_ms: { type: integer, minimum: 0 }
+      responses:
+        "204":
+          description: Atualizado
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
   /v1/llm-usage/summary:
     get:
       operationId: getLLMUsageSummary
@@ -2647,6 +2764,7 @@ components:
         dedupe_key: { type: string }
         period: { type: string }
         read_at: { type: [string, "null"], format: date-time }
+        resolved_at: { type: [string, "null"], format: date-time }
         created_at: { type: string, format: date-time }
     AlertsResponse:
       type: object
@@ -2848,6 +2966,7 @@ components:
         matched_existing: { type: integer }
         already_imported: { type: integer }
         unmatched_existing: { type: integer }
+        ignored_zero: { type: integer }
     OFXEntryPreview:
       type: object
       required: [index, fitid, trntype, occurred_on, amount_cents, kind, description, memo, name, status, matched_transaction_id, suggested_category_id, suggestion_source]

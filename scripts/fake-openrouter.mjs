@@ -125,6 +125,9 @@ const server = http.createServer(async (req, res) => {
   if (req.method === "POST" && /\/chat\/completions$/.test(url.pathname)) {
     const body = await readBody(req);
     const messages = Array.isArray(body.messages) ? body.messages : [];
+    if (JSON.stringify(messages).includes("TEST_SLOW_STREAM")) {
+      await new Promise((resolve) => setTimeout(resolve, 600));
+    }
     const ofxPayload = findOFXPayload(messages);
     const hasToolResult = messages.some((m) => m && m.role === "tool");
     const id = `chatcmpl-fake-${Date.now()}`;

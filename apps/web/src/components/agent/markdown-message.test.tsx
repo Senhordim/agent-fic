@@ -30,3 +30,16 @@ describe("MarkdownMessage", () => {
     expect(screen.getByText(/Texto/)).toBeInTheDocument();
   });
 });
+
+describe("MarkdownMessage segurança", () => {
+  it("bloqueia imagens externas e permite imagem relativa", () => {
+    const { container } = render(
+      <MarkdownMessage text={"![x](https://evil.example/a.png)\n\n![logo](/brand/agentfic-mark.svg)"} />,
+    );
+    const imgs = Array.from(container.querySelectorAll("img"));
+    expect(imgs).toHaveLength(1);
+    expect(imgs[0].getAttribute("src")).toBe("/brand/agentfic-mark.svg");
+    expect(container.textContent).toContain("Imagem externa bloqueada");
+    expect(container.innerHTML).not.toContain("evil.example");
+  });
+});

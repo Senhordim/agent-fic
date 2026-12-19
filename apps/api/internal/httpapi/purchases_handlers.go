@@ -293,6 +293,10 @@ func (s *Server) handleUpdatePurchase(w http.ResponseWriter, r *http.Request, ac
 			writeError(w, http.StatusNotFound, codeNotFound, "compra não encontrada")
 			return
 		}
+		if errors.Is(err, store.ErrPurchasePaid) {
+			writeError(w, http.StatusConflict, codeConflict, "compra de fatura já paga não pode ser alterada")
+			return
+		}
 		s.internalError(w, r, err)
 		return
 	}
@@ -308,6 +312,10 @@ func (s *Server) handleDeletePurchase(w http.ResponseWriter, r *http.Request, ac
 	if err := store.DeletePurchase(r.Context(), s.pool, *ac.HouseholdID, id); err != nil {
 		if errors.Is(err, store.ErrNotFound) {
 			writeError(w, http.StatusNotFound, codeNotFound, "compra não encontrada")
+			return
+		}
+		if errors.Is(err, store.ErrPurchasePaid) {
+			writeError(w, http.StatusConflict, codeConflict, "compra de fatura já paga não pode ser excluída")
 			return
 		}
 		s.internalError(w, r, err)

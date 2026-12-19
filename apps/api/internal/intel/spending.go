@@ -76,12 +76,20 @@ func SpendingByCategory(ctx context.Context, pool *pgxpool.Pool, householdID uui
 		return nil, 0, err
 	}
 	prevTotal := map[uuid.UUID]int64{}
+	prevMonths := map[uuid.UUID]int{}
 	monthFirst, _ := finance.MonthRange(from)
 	for i := 1; i <= 3; i++ {
 		first := finance.AddMonths(monthFirst, -i)
 		_, last := finance.MonthRange(first)
-		if err := sumByCategory(ctx, pool, householdID, first, last, prevTotal); err != nil {
+		monthTotals := map[uuid.UUID]int64{}
+		if err := sumByCategory(ctx, pool, householdID, first, last, monthTotals); err != nil {
 			return nil, 0, err
+		}
+		for cid, v := range monthTotals {
+			if v > 0 {
+				prevMonths[cid]++
+				prevTotal[cid] += v
+			}
 		}
 	}
 
@@ -108,7 +116,11 @@ func SpendingByCategory(ctx context.Context, pool *pgxpool.Pool, householdID uui
 		if v <= 0 {
 			continue
 		}
-		avg := prevTotal[cid] / 3
+		divisor := int64(prevMonths[cid])
+		if divisor < 1 {
+			divisor = 1
+		}
+		avg := prevTotal[cid] / divisor
 		var change *float64
 		if avg > 0 {
 			pct := math.Round((float64(v-avg)/float64(avg))*1000) / 10

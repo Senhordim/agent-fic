@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, Sparkles } from "lucide-react";
@@ -102,6 +102,7 @@ export function CategorizeView({
   const [saveProgress, setSaveProgress] = useState({ done: 0, total: 0 });
   const [saveError, setSaveError] = useState<string | null>(null);
   const [savedCount, setSavedCount] = useState(0);
+  const suggestionRequested = useRef(false);
 
   function applySuggestionResponse(data: SuggestionResponse) {
     const byKey = new Map((data.suggestions ?? []).map((s) => [s.fitid, s.category_id]));
@@ -116,6 +117,8 @@ export function CategorizeView({
 
   useEffect(() => {
     if (movements.length === 0) return;
+    if (suggestionRequested.current) return;
+    suggestionRequested.current = true;
     let alive = true;
     requestSuggestions(movements)
       .then((data) => {
@@ -206,6 +209,7 @@ export function CategorizeView({
     setSaveError(null);
     setSaveProgress({ done: 0, total: toSave.length });
     const failed: Row[] = [];
+    const savedKeys = new Set<string>();
     let saved = 0;
     for (let i = 0; i < toSave.length; i++) {
       const row = toSave[i];
@@ -213,6 +217,7 @@ export function CategorizeView({
         await patchCategory(row);
         if (row.remember) await saveRememberRule(row);
         saved++;
+        savedKeys.add(rowKey(row.movement));
       } catch {
         failed.push(row);
       }
@@ -229,12 +234,15 @@ export function CategorizeView({
       setSaveError(
         `Não foi possível salvar ${failed.length} ${failed.length === 1 ? "lançamento" : "lançamentos"}. Tente novamente.`,
       );
-      setRows(failed);
-      setSelected(new Set());
-    } else {
-      setRows([]);
-      setSelected(new Set());
     }
+    setRows((prev) =>
+      prev.filter((row) => !savedKeys.has(rowKey(row.movement))),
+    );
+    setSelected((prev) => {
+      const next = new Set(prev);
+      for (const key of savedKeys) next.delete(key);
+      return next;
+    });
     setSaving(false);
     router.refresh();
   }

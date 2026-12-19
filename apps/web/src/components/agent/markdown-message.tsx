@@ -79,11 +79,21 @@ const components: Components = {
   ),
   tr: ({ children }) => <tr className="last:[&_td]:border-b-0">{children}</tr>,
   hr: () => <hr className="my-3 border-border" />,
-  img: ({ src, alt }) =>
-    typeof src === "string" ? (
+  img: ({ src, alt }) => {
+    const url = typeof src === "string" ? src : "";
+    const isLocal = url.startsWith("/") && !url.startsWith("//");
+    if (!isLocal) {
+      return (
+        <span className="text-xs text-muted-foreground">
+          {alt?.trim() ? `Imagem externa bloqueada: ${alt}` : "Imagem externa bloqueada"}
+        </span>
+      );
+    }
+    return (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src={src} alt={alt ?? ""} className="max-w-full rounded-md" />
-    ) : null,
+      <img src={url} alt={alt ?? ""} className="max-w-full rounded-md" />
+    );
+  },
 };
 
 export function MarkdownMessage({ text }: { text: string }) {

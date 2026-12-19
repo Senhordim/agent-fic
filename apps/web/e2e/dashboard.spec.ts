@@ -35,7 +35,7 @@ test("início: saudação, hero com resumo, alerta crítico em banner, saúde co
     description: "Salário nov", category_id: salario, bank_account_id: acc.id,
   });
   await apiCall(page, "POST", "/transactions", {
-    kind: "expense", amount_cents: 20000, occurred_on: "2026-11-10",
+    kind: "expense", amount_cents: 8000, occurred_on: "2026-11-10",
     description: "Mercado nov", category_id: mercado, bank_account_id: acc.id,
   });
   await apiCall(page, "POST", "/transactions", {

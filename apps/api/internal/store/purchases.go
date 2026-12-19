@@ -185,10 +185,40 @@ func CreatePurchase(ctx context.Context, pool *pgxpool.Pool, householdID, create
 	return GetPurchase(ctx, pool, householdID, id)
 }
 
+func purchaseHasPaidInvoice(ctx context.Context, pool *pgxpool.Pool, householdID uuid.UUID, p Purchase) (bool, error) {
+	var closingDay int
+	err := pool.QueryRow(ctx,
+		`SELECT closing_day FROM credit_cards WHERE household_id = $1 AND id = $2`,
+		householdID, p.CreditCardID).Scan(&closingDay)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return false, ErrNotFound
+	}
+	if err != nil {
+		return false, err
+	}
+	for _, closing := range finance.PurchaseInvoiceClosings(p.PurchaseDate, closingDay, p.InstallmentsCount) {
+		var exists bool
+		if err := pool.QueryRow(ctx,
+			`SELECT EXISTS(SELECT 1 FROM card_payments WHERE household_id = $1 AND credit_card_id = $2 AND closing_date = $3)`,
+			householdID, p.CreditCardID, closing).Scan(&exists); err != nil {
+			return false, err
+		}
+		if exists {
+			return true, nil
+		}
+	}
+	return false, nil
+}
+
 func UpdatePurchase(ctx context.Context, pool *pgxpool.Pool, householdID, id uuid.UUID, up PurchaseUpdate) (Purchase, error) {
 	p, err := GetPurchase(ctx, pool, householdID, id)
 	if err != nil {
 		return Purchase{}, err
+	}
+	if paid, err := purchaseHasPaidInvoice(ctx, pool, householdID, p); err != nil {
+		return Purchase{}, err
+	} else if paid {
+		return Purchase{}, ErrPurchasePaid
 	}
 	if up.CreditCardID != nil {
 		p.CreditCardID = *up.CreditCardID
@@ -221,6 +251,15 @@ func UpdatePurchase(ctx context.Context, pool *pgxpool.Pool, householdID, id uui
 }
 
 func DeletePurchase(ctx context.Context, pool *pgxpool.Pool, householdID, id uuid.UUID) error {
+	p, err := GetPurchase(ctx, pool, householdID, id)
+	if err != nil {
+		return err
+	}
+	if paid, err := purchaseHasPaidInvoice(ctx, pool, householdID, p); err != nil {
+		return err
+	} else if paid {
+		return ErrPurchasePaid
+	}
 	ct, err := pool.Exec(ctx, `DELETE FROM purchases WHERE household_id = $1 AND id = $2`, householdID, id)
 	if err != nil {
 		return err

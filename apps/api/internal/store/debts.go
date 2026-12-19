@@ -40,14 +40,18 @@ type DebtInput struct {
 }
 
 type DebtUpdate struct {
-	Name                   *string
-	Creditor               *string
-	Kind                   *string
-	InterestRateMonthlyBps *int
-	InstallmentAmountCents *int64
-	InstallmentsRemaining  *int
-	DueDay                 *int
-	Notes                  *string
+	Name                       *string
+	Creditor                   *string
+	Kind                       *string
+	InterestRateMonthlyBps     *int
+	InstallmentAmountCents     *int64
+	InstallmentsRemaining      *int
+	DueDay                     *int
+	Notes                      *string
+	ClearInterestRate          bool
+	ClearInstallmentAmount     bool
+	ClearInstallmentsRemaining bool
+	ClearDueDay                bool
 }
 
 type DebtBalanceUpdate struct {
@@ -135,16 +139,24 @@ func UpdateDebt(ctx context.Context, pool *pgxpool.Pool, householdID, id uuid.UU
 	if up.Kind != nil {
 		d.Kind = *up.Kind
 	}
-	if up.InterestRateMonthlyBps != nil {
+	if up.ClearInterestRate {
+		d.InterestRateMonthlyBps = nil
+	} else if up.InterestRateMonthlyBps != nil {
 		d.InterestRateMonthlyBps = up.InterestRateMonthlyBps
 	}
-	if up.InstallmentAmountCents != nil {
+	if up.ClearInstallmentAmount {
+		d.InstallmentAmountCents = nil
+	} else if up.InstallmentAmountCents != nil {
 		d.InstallmentAmountCents = up.InstallmentAmountCents
 	}
-	if up.InstallmentsRemaining != nil {
+	if up.ClearInstallmentsRemaining {
+		d.InstallmentsRemaining = nil
+	} else if up.InstallmentsRemaining != nil {
 		d.InstallmentsRemaining = up.InstallmentsRemaining
 	}
-	if up.DueDay != nil {
+	if up.ClearDueDay {
+		d.DueDay = nil
+	} else if up.DueDay != nil {
 		d.DueDay = up.DueDay
 	}
 	if up.Notes != nil {
@@ -267,7 +279,12 @@ func PayDebt(ctx context.Context, pool *pgxpool.Pool, householdID, createdBy, de
 		newStatus = "settled"
 	}
 	if _, err := tx.Exec(ctx,
-		`UPDATE debts SET outstanding_balance_cents = $3, status = $4, updated_at = now()
+		`UPDATE debts SET outstanding_balance_cents = $3, status = $4,
+		        installments_remaining = CASE
+		          WHEN installments_remaining IS NULL THEN NULL
+		          ELSE GREATEST(installments_remaining - 1, 0)
+		        END,
+		        updated_at = now()
 		  WHERE household_id = $1 AND id = $2`, householdID, debtID, newBalance, newStatus); err != nil {
 		return Debt{}, Transaction{}, err
 	}

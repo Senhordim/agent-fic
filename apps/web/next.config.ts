@@ -24,7 +24,23 @@ const nextConfig: NextConfig = {
     ];
   },
   async headers() {
+    const csp = [
+      "default-src 'self'",
+      "img-src 'self' data: blob:",
+      "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+      "style-src 'self' 'unsafe-inline'",
+      "font-src 'self' data:",
+      "connect-src 'self' ws: wss:",
+      "worker-src 'self' blob:",
+      "frame-ancestors 'none'",
+      "base-uri 'self'",
+      "form-action 'self'",
+    ].join("; ");
     return [
+      {
+        source: "/(.*)",
+        headers: [{ key: "Content-Security-Policy", value: csp }],
+      },
       {
         source: "/sw.js",
         headers: [

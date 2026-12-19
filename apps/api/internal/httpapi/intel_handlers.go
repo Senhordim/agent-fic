@@ -101,6 +101,10 @@ func alertToJSON(a store.Alert) map[string]any {
 	if a.ReadAt != nil {
 		readAt = a.ReadAt.UTC().Format(time.RFC3339)
 	}
+	var resolvedAt any
+	if a.ResolvedAt != nil {
+		resolvedAt = a.ResolvedAt.UTC().Format(time.RFC3339)
+	}
 	data := json.RawMessage(a.Data)
 	if len(data) == 0 {
 		data = json.RawMessage("{}")
@@ -108,7 +112,7 @@ func alertToJSON(a store.Alert) map[string]any {
 	return map[string]any{
 		"id": a.ID.String(), "type": a.Type, "severity": a.Severity, "title": a.Title, "body": a.Body,
 		"data": data, "dedupe_key": a.DedupeKey, "period": a.Period, "read_at": readAt,
-		"created_at": a.CreatedAt.UTC().Format(time.RFC3339),
+		"resolved_at": resolvedAt, "created_at": a.CreatedAt.UTC().Format(time.RFC3339),
 	}
 }
 

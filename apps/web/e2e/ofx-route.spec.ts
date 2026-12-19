@@ -36,6 +36,16 @@ test("OFX preview route encaminha ao Go e aplica sugestões de categoria da IA",
     return found.id;
   };
 
+  // Histórico já categorizou a descrição como Lazer; a IA não deve sobrescrever.
+  await apiCall(page, "POST", "/transactions", {
+    kind: "expense",
+    amount_cents: 8500,
+    occurred_on: "2026-11-20",
+    description: "Compra no debito: Supermercado Baratao",
+    category_id: catId("Lazer", "expense"),
+    bank_account_id: account.id,
+  });
+
   const res = await page.request.post("/api/import/ofx/preview", {
     multipart: {
       bank_account_id: account.id,
@@ -57,7 +67,8 @@ test("OFX preview route encaminha ao Go e aplica sugestões de categoria da IA",
 
   const byFit = new Map(preview.entries.map((e) => [e.fitid, e]));
   expect(byFit.get("SYN001")?.suggested_category_id).toBe(catId("Salário", "income"));
-  expect(byFit.get("SYN002")?.suggested_category_id).toBe(catId("Mercado", "expense"));
+  expect(byFit.get("SYN002")?.suggested_category_id).toBe(catId("Lazer", "expense"));
+  expect(byFit.get("SYN002")?.suggestion_source).toBe("history");
   expect(byFit.get("SYN003")?.suggested_category_id).toBe(catId("Transporte", "expense"));
   expect(byFit.get("SYN004")?.suggested_category_id).toBe(catId("Lazer", "expense"));
   expect(byFit.get("SYN003")?.suggestion_source).toBe("ai");

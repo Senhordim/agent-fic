@@ -78,6 +78,8 @@ export function DebtFormSheet({
         return;
       }
       body.interest_rate_monthly_bps = Math.round(v * 100);
+    } else if (isEdit) {
+      body.interest_rate_monthly_bps = null;
     }
     if (installment.trim() !== "") {
       const c = parseBRLToCents(installment);
@@ -86,6 +88,8 @@ export function DebtFormSheet({
         return;
       }
       body.installment_amount_cents = c;
+    } else if (isEdit) {
+      body.installment_amount_cents = null;
     }
     if (remaining.trim() !== "") {
       const n = Number(remaining);
@@ -94,6 +98,8 @@ export function DebtFormSheet({
         return;
       }
       body.installments_remaining = n;
+    } else if (isEdit) {
+      body.installments_remaining = null;
     }
     if (dueDay.trim() !== "") {
       const d = Number(dueDay);
@@ -102,6 +108,8 @@ export function DebtFormSheet({
         return;
       }
       body.due_day = d;
+    } else if (isEdit) {
+      body.due_day = null;
     }
     setLoading(true);
     setError(null);

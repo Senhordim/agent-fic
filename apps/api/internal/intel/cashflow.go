@@ -96,11 +96,18 @@ func Cashflow(ctx context.Context, pool *pgxpool.Pool, householdID uuid.UUID, to
 			return CashflowResult{}, err
 		}
 		for _, inv := range invs {
-			if inv.OutstandingCents <= 0 || inv.DueDate.Before(today) || inv.DueDate.After(to) {
+			if inv.OutstandingCents <= 0 {
+				continue
+			}
+			due := inv.DueDate
+			if due.Before(today) {
+				due = today
+			}
+			if due.After(to) {
 				continue
 			}
 			res.Events = append(res.Events, CashflowEvent{
-				Date: inv.DueDate, Type: "card_invoice",
+				Date: due, Type: "card_invoice",
 				Description: fmt.Sprintf("Fatura %s %s", c.Name, inv.ClosingDate.Format("02/01")),
 				AmountCents: inv.OutstandingCents, CountsAs: "outflow",
 			})
@@ -137,6 +144,18 @@ func Cashflow(ctx context.Context, pool *pgxpool.Pool, householdID uuid.UUID, to
 			}
 			if remaining >= 0 && count >= remaining {
 				break
+			}
+			monthStart, monthEnd := finance.MonthRange(base)
+			var paidThisMonth bool
+			if err := pool.QueryRow(ctx,
+				`SELECT EXISTS(SELECT 1 FROM transactions
+				   WHERE household_id = $1 AND debt_id = $2
+				     AND occurred_on BETWEEN $3::date AND $4::date)`,
+				householdID, d.ID, monthStart, monthEnd).Scan(&paidThisMonth); err != nil {
+				return CashflowResult{}, err
+			}
+			if paidThisMonth {
+				continue
 			}
 			amt := *d.InstallmentAmountCents
 			if amt > balanceLeft {

@@ -22,6 +22,7 @@ const (
 	codeRateLimited        = "rate_limited"
 	codePayloadTooLarge    = "payload_too_large"
 	codeInternal           = "internal"
+	codeUnavailable        = "service_unavailable"
 )
 
 const maxBodyBytes = 1 << 20

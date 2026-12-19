@@ -49,6 +49,7 @@ export function MovementDetailSheet({
     isPurchase ||
     m.transfer_group_id !== null ||
     (!m.card_payment_id && !m.debt_id && !m.future_income_id);
+  const canReverse = Boolean(m.card_payment_id || m.debt_id || (m.future_income_id && m.kind === "income"));
 
   const kindLabel =
     m.transfer_group_id || m.classification === "transfer"
@@ -72,7 +73,15 @@ export function MovementDetailSheet({
     setLoading(true);
     setError(null);
     try {
-      if (m.entry_type === "purchase") {
+      if (canReverse) {
+        if (m.card_payment_id) {
+          await browserApi(`/v1/card-payments/${m.card_payment_id}`, { method: "DELETE" });
+        } else if (m.debt_id) {
+          await browserApi(`/v1/debts/${m.debt_id}/payments/${m.id}`, { method: "DELETE" });
+        } else if (m.future_income_id) {
+          await browserApi(`/v1/future-incomes/${m.future_income_id}/receive`, { method: "DELETE" });
+        }
+      } else if (m.entry_type === "purchase") {
         await browserApi(`/v1/purchases/${m.id}`, { method: "DELETE" });
       } else {
         await browserApi(`/v1/transactions/${m.id}`, { method: "DELETE" });
@@ -80,7 +89,7 @@ export function MovementDetailSheet({
       setConfirmOpen(false);
       onDeleted(m);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Não foi possível excluir. Tente novamente.");
+      setError(err instanceof ApiError ? err.message : "Não foi possível concluir. Tente novamente.");
       setConfirmOpen(false);
     } finally {
       setLoading(false);
@@ -138,6 +147,15 @@ export function MovementDetailSheet({
             >
               Excluir
             </Button>
+          ) : canReverse ? (
+            <Button
+              variant="destructive"
+              className="h-11 w-full"
+              onClick={() => setConfirmOpen(true)}
+              disabled={loading}
+            >
+              {m.future_income_id ? "Estornar recebimento" : "Estornar pagamento"}
+            </Button>
           ) : (
             <p className="text-xs text-muted-foreground">
               Lançamento gerado por outra ação e não pode ser excluído diretamente.
@@ -146,17 +164,25 @@ export function MovementDetailSheet({
           <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>Excluir movimento?</AlertDialogTitle>
+                <AlertDialogTitle>
+                  {canReverse
+                    ? m.future_income_id
+                      ? "Estornar recebimento?"
+                      : "Estornar pagamento?"
+                    : "Excluir movimento?"}
+                </AlertDialogTitle>
                 <AlertDialogDescription>
-                  {m.transfer_group_id
-                    ? "As duas linhas da transferência serão removidas e os saldos recalculados."
-                    : "Essa ação não pode ser desfeita."}
+                  {canReverse
+                    ? "O lançamento vinculado será removido e saldos, faturas, dívidas ou a previsão serão restaurados."
+                    : m.transfer_group_id
+                      ? "As duas linhas da transferência serão removidas e os saldos recalculados."
+                      : "Essa ação não pode ser desfeita."}
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
                 <AlertDialogCancel>Cancelar</AlertDialogCancel>
                 <AlertDialogAction onClick={handleDelete} disabled={loading}>
-                  Confirmar exclusão
+                  {canReverse ? "Confirmar estorno" : "Confirmar exclusão"}
                 </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>

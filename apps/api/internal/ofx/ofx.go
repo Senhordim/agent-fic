@@ -33,6 +33,7 @@ type Statement struct {
 	PeriodStart time.Time
 	PeriodEnd   time.Time
 	Entries     []Entry
+	IgnoredZero int
 }
 
 func FormatDate(d time.Time) string { return d.Format("2006-01-02") }
@@ -191,9 +192,6 @@ func parseAmountCents(raw string) (int64, error) {
 	if err != nil {
 		return 0, fmt.Errorf("valor OFX inválido")
 	}
-	if cents == 0 {
-		return 0, fmt.Errorf("lançamento com valor zero")
-	}
 	if negative {
 		cents = -cents
 	}
@@ -240,6 +238,7 @@ func Parse(data []byte) (Statement, error) {
 	}
 	st.Entries = make([]Entry, 0, len(blocks))
 	seenFitIDs := make(map[string]bool, len(blocks))
+	fallbackOccurrences := make(map[string]int)
 	var minDate, maxDate time.Time
 	for i, block := range blocks {
 		rawDate := fieldValue(block, "DTPOSTED")
@@ -254,6 +253,10 @@ func Parse(data []byte) (Statement, error) {
 		signedCents, err := parseAmountCents(rawAmount)
 		if err != nil {
 			return Statement{}, fmt.Errorf("lançamento %d: %v", i+1, err)
+		}
+		if signedCents == 0 {
+			st.IgnoredZero++
+			continue
 		}
 		kind := "income"
 		amountCents := signedCents
@@ -276,13 +279,28 @@ func Parse(data []byte) (Statement, error) {
 
 		fitid := strings.TrimSpace(fieldValue(block, "FITID"))
 		if fitid == "" {
-			fitid = fallbackFitID(occurredOn, signedCents, kind, desc, i)
+			sig := fmt.Sprintf("%s|%d|%s|%s", FormatDate(occurredOn), signedCents, kind, desc)
+			occ := fallbackOccurrences[sig]
+			fallbackOccurrences[sig] = occ + 1
+			fitid = fallbackFitID(occurredOn, signedCents, kind, desc, occ)
+		} else if seenFitIDs[fitid] {
+			base := fitid
+			for n := 2; ; n++ {
+				suffix := "~" + strconv.Itoa(n)
+				candidate := base
+				if utf8.RuneCountInString(candidate)+len(suffix) > 200 {
+					r := []rune(candidate)
+					candidate = string(r[:200-len(suffix)])
+				}
+				candidate += suffix
+				if !seenFitIDs[candidate] {
+					fitid = candidate
+					break
+				}
+			}
 		}
 		if utf8.RuneCountInString(fitid) > 200 {
 			return Statement{}, fmt.Errorf("lançamento %d: FITID muito longo", i+1)
-		}
-		if seenFitIDs[fitid] {
-			return Statement{}, fmt.Errorf("FITID duplicado no arquivo: %s", fitid)
 		}
 		seenFitIDs[fitid] = true
 

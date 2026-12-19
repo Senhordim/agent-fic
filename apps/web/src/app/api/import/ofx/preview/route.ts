@@ -3,6 +3,7 @@ import { generateText } from "ai";
 import { z } from "zod";
 import { goErrorMessage, goFetch } from "@/lib/agent/api";
 import { chatModel } from "@/lib/agent/provider";
+import { LlmUsageError, meteredGenerate } from "@/lib/agent/usage";
 import type { Category, OFXPreviewResponse } from "@/lib/types";
 
 export const runtime = "nodejs";
@@ -125,9 +126,9 @@ export async function POST(req: NextRequest): Promise<Response> {
 
   try {
     const model = chatModel();
-    const ruleSuggested = newEntries.filter((e) => e.suggestion_source === "rule");
+    const ruleSuggested = newEntries.filter((e) => e.suggestion_source !== "default");
     const entriesForAi = newEntries
-      .filter((e) => e.suggestion_source !== "rule")
+      .filter((e) => e.suggestion_source === "default")
       .slice(0, MAX_AI_ENTRIES);
     if (entriesForAi.length === 0) {
       void ruleSuggested;
@@ -150,14 +151,16 @@ export async function POST(req: NextRequest): Promise<Response> {
           })),
           categories: categoriesForAi,
         });
-      const result = await generateText({
-        model,
-        system: SYSTEM_PROMPT,
-        prompt,
-        temperature: 0.1,
-        maxOutputTokens: 4000,
-        abortSignal: AbortSignal.timeout(60_000),
-      });
+      const result = await meteredGenerate(cookie, () =>
+        generateText({
+          model,
+          system: SYSTEM_PROMPT,
+          prompt,
+          temperature: 0.1,
+          maxOutputTokens: 4000,
+          abortSignal: AbortSignal.timeout(60_000),
+        }),
+      );
       const jsonText = extractJson(result.text);
       if (!jsonText) continue;
       const parsed = suggestionSchema.safeParse(JSON.parse(jsonText));
@@ -171,6 +174,15 @@ export async function POST(req: NextRequest): Promise<Response> {
       }
     }
   } catch (err) {
+    if (err instanceof LlmUsageError && err.status === 429) {
+      return errorResponse(429, "rate_limited", err.message);
+    }
+    if (err instanceof LlmUsageError && err.status === 401) {
+      return errorResponse(401, "unauthorized", "Faça login para continuar.");
+    }
+    if (err instanceof LlmUsageError && err.status === 403) {
+      return errorResponse(403, "household_required", "Crie ou entre em uma casa para importar extratos.");
+    }
     const message = (err instanceof Error ? err.message : "").slice(0, 200);
     console.error(`[ofx] sugestão de categoria indisponível: ${message}`);
   }

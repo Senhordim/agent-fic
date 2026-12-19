@@ -58,7 +58,7 @@ func TestSpendingByCategory(t *testing.T) {
 	}
 	first := out.Items[0]
 	if first.Category.Name != "Mercado" || first.Category.ID != mercado || first.TotalCents != 40000 ||
-		first.PreviousAvgCents != 20000 || first.ChangePct == nil || *first.ChangePct != 100.0 || first.SharePct != 80.0 {
+		first.PreviousAvgCents != 30000 || first.ChangePct == nil || *first.ChangePct != 33.3 || first.SharePct != 80.0 {
 		t.Errorf("item Mercado = %+v", first)
 	}
 	second := out.Items[1]
@@ -72,7 +72,7 @@ func TestSpendingByCategory(t *testing.T) {
 	_ = json.Unmarshal(prevRec.Body.Bytes(), &out)
 	// média dos 3 meses anteriores a nov (ago/set/out) = 30000/3 = 10000 → variação +200%
 	if out.TotalCents != 30000 || len(out.Items) != 1 || out.Items[0].SharePct != 100.0 ||
-		out.Items[0].PreviousAvgCents != 10000 || out.Items[0].ChangePct == nil || *out.Items[0].ChangePct != 200.0 {
+		out.Items[0].PreviousAvgCents != 30000 || out.Items[0].ChangePct == nil || *out.Items[0].ChangePct != 0.0 {
 		t.Errorf("período nov = %+v", out)
 	}
 }

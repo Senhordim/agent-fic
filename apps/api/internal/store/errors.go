@@ -14,4 +14,6 @@ var (
 	ErrLinked             = errors.New("linked")
 	ErrInvalidAmount      = errors.New("invalid amount")
 	ErrBadCursor          = errors.New("bad cursor")
+	ErrCardHasPayments    = errors.New("card has payments")
+	ErrPurchasePaid       = errors.New("purchase has paid invoice")
 )

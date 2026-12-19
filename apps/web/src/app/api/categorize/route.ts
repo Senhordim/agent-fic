@@ -3,6 +3,7 @@ import { generateText } from "ai";
 import { z } from "zod";
 import { goFetch } from "@/lib/agent/api";
 import { chatModel } from "@/lib/agent/provider";
+import { LlmUsageError, meteredGenerate } from "@/lib/agent/usage";
 import type { Category } from "@/lib/types";
 import { counterpartyKey } from "@/lib/movement-display";
 
@@ -145,14 +146,16 @@ export async function POST(req: NextRequest): Promise<Response> {
           kind: c.kind,
         })),
       });
-    const result = await generateText({
-      model,
-      system: SYSTEM_PROMPT,
-      prompt,
-      temperature: 0.1,
-      maxOutputTokens: 4000,
-      abortSignal: AbortSignal.timeout(60_000),
-    });
+    const result = await meteredGenerate(cookie, () =>
+      generateText({
+        model,
+        system: SYSTEM_PROMPT,
+        prompt,
+        temperature: 0.1,
+        maxOutputTokens: 4000,
+        abortSignal: AbortSignal.timeout(60_000),
+      }),
+    );
     const jsonText = extractJson(result.text);
     if (!jsonText) {
       return Response.json(
@@ -174,6 +177,13 @@ export async function POST(req: NextRequest): Promise<Response> {
     });
     return Response.json({ suggestions: [...ruleSuggestions, ...suggestions] });
   } catch (err) {
+    if (err instanceof LlmUsageError) {
+      if (err.status === 429) return errorResponse(429, "rate_limited", err.message);
+      if (err.status === 401) return errorResponse(401, "unauthorized", "Faça login para continuar.");
+      if (err.status === 403) {
+        return errorResponse(403, "household_required", "Crie ou entre em uma casa para categorizar lançamentos.");
+      }
+    }
     const message = (err instanceof Error ? err.message : "").slice(0, 200);
     console.error(`[categorize] sugestão indisponível: ${message}`);
     if (ruleSuggestions.length > 0) {

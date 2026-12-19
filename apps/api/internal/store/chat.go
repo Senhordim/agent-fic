@@ -154,13 +154,43 @@ func PutChatMessages(ctx context.Context, pool *pgxpool.Pool, householdID, userI
 		return 0, err
 	}
 
-	for i, m := range msgs {
+	existingSeq := map[string]int{}
+	nextSeq := 0
+	seqRows, err := tx.Query(ctx, `SELECT message_id, seq FROM chat_messages WHERE thread_id = $1 ORDER BY seq`, threadID)
+	if err != nil {
+		return 0, err
+	}
+	for seqRows.Next() {
+		var mid string
+		var seq int
+		if err := seqRows.Scan(&mid, &seq); err != nil {
+			seqRows.Close()
+			return 0, err
+		}
+		existingSeq[mid] = seq
+		if seq >= nextSeq {
+			nextSeq = seq + 1
+		}
+	}
+	if err := seqRows.Err(); err != nil {
+		seqRows.Close()
+		return 0, err
+	}
+	seqRows.Close()
+
+	for _, m := range msgs {
+		seq, exists := existingSeq[m.MessageID]
+		if !exists {
+			seq = nextSeq
+			nextSeq++
+			existingSeq[m.MessageID] = seq
+		}
 		if _, err := tx.Exec(ctx,
 			`INSERT INTO chat_messages (id, thread_id, message_id, seq, role, parts)
 			 VALUES ($1,$2,$3,$4,$5,$6)
 			 ON CONFLICT (thread_id, message_id) DO UPDATE
-			   SET seq = EXCLUDED.seq, role = EXCLUDED.role, parts = EXCLUDED.parts`,
-			uuid.New(), threadID, m.MessageID, i, m.Role, []byte(m.Parts)); err != nil {
+			   SET role = EXCLUDED.role, parts = EXCLUDED.parts`,
+			uuid.New(), threadID, m.MessageID, seq, m.Role, []byte(m.Parts)); err != nil {
 			return 0, err
 		}
 	}
