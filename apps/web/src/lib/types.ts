@@ -33,3 +33,11 @@ export type Alert = Schemas["Alert"];
 export type AlertsResponse = Schemas["AlertsResponse"];
 export type SimulateResponse = Schemas["SimulateResponse"];
 export type SimStrategyResult = Schemas["SimStrategyResult"];
+
+export type ChatThread = Schemas["ChatThread"];
+export type ChatMessage = Schemas["ChatMessage"];
+export type ChatThreadsResponse = Schemas["ChatThreadsResponse"];
+export type ChatThreadDetail = Schemas["ChatThreadDetail"];
+export type LLMUsageSummary = Schemas["LLMUsageSummary"];
+export type SpendingCategoryItem = Schemas["SpendingCategoryItem"];
+export type SpendingByCategoryResponse = Schemas["SpendingByCategoryResponse"];

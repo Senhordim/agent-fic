@@ -1,10 +1,10 @@
-import { PlaceholderPage } from "@/components/shell/placeholder-page";
+import { appApi } from "@/lib/api-server";
+import type { ChatThreadsResponse } from "@/lib/types";
+import { AgentHome } from "@/components/agent/agent-home";
 
-export default function AgentePage() {
-  return (
-    <PlaceholderPage
-      title="Assistente"
-      text="O agente especialista que analisa suas finanças e dívidas chega na Fase 4."
-    />
-  );
+export const dynamic = "force-dynamic";
+
+export default async function AgentePage() {
+  const data = await appApi<ChatThreadsResponse>("/v1/chat/threads");
+  return <AgentHome threads={data.items} />;
 }

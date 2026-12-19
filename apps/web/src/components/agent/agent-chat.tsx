@@ -1,0 +1,205 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import {
+  History,
+  Plus,
+  SendHorizontal,
+  Sparkles,
+} from "lucide-react";
+import {
+  AssistantRuntimeProvider,
+  ComposerPrimitive,
+  MessagePrimitive,
+  ThreadPrimitive,
+  type TextMessagePartProps,
+} from "@assistant-ui/react";
+import {
+  AssistantChatTransport,
+  useChatRuntime,
+} from "@assistant-ui/react-ai-sdk";
+import type { UIMessage } from "ai";
+import { Button } from "@/components/ui/button";
+import { ApiError } from "@/lib/api";
+import { createChatThread } from "@/lib/agent/client";
+import type { ChatMessage, ChatThread } from "@/lib/types";
+import { agentToolComponents, CompactToolFallback } from "./agent-cards";
+import { AgentThreadsDrawer } from "./agent-threads-drawer";
+
+const SUGGESTIONS = [
+  "Como está minha saúde financeira?",
+  "Qual dívida quitar primeiro?",
+  "Quanto sobra até o fim do mês?",
+];
+
+function ChatTextPart({ text }: TextMessagePartProps) {
+  return <span className="whitespace-pre-wrap break-words">{text}</span>;
+}
+
+const assistantPartComponents = {
+  Text: ChatTextPart,
+  tools: {
+    by_name: agentToolComponents,
+    Fallback: CompactToolFallback,
+  },
+};
+
+function UserMessage() {
+  return (
+    <MessagePrimitive.Root className="flex justify-end py-1.5">
+      <div className="max-w-[85%] rounded-2xl rounded-br-sm bg-primary px-3.5 py-2 text-sm text-primary-foreground">
+        <MessagePrimitive.Parts components={{ Text: ChatTextPart }} />
+      </div>
+    </MessagePrimitive.Root>
+  );
+}
+
+function AssistantMessage() {
+  return (
+    <MessagePrimitive.Root className="flex justify-start py-1.5">
+      <div className="w-full max-w-[92%] space-y-1 text-sm">
+        <MessagePrimitive.Parts components={assistantPartComponents} />
+        <MessagePrimitive.Error>
+          <p className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700 dark:bg-red-950/40 dark:text-red-300">
+            O assistente está indisponível no momento. Tente novamente.
+          </p>
+        </MessagePrimitive.Error>
+      </div>
+    </MessagePrimitive.Root>
+  );
+}
+
+export function AgentChat({
+  thread,
+  initialMessages,
+  threads,
+}: {
+  thread: ChatThread;
+  initialMessages: ChatMessage[];
+  threads: ChatThread[];
+}) {
+  const router = useRouter();
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [createError, setCreateError] = useState<string | null>(null);
+
+  const transport = useMemo(
+    () =>
+      new AssistantChatTransport({
+        api: "/api/chat",
+        body: { threadId: thread.id },
+      }),
+    [thread.id],
+  );
+
+  const runtime = useChatRuntime({
+    transport,
+    messages: initialMessages as unknown as UIMessage[],
+    onFinish: () => router.refresh(),
+  });
+
+  async function newThread() {
+    setCreating(true);
+    setCreateError(null);
+    try {
+      const created = await createChatThread();
+      router.push(`/agente/${created.id}`);
+    } catch (err) {
+      setCreateError(
+        err instanceof ApiError ? err.message : "Não foi possível criar a conversa.",
+      );
+      setCreating(false);
+    }
+  }
+
+  return (
+    <AssistantRuntimeProvider runtime={runtime}>
+      <div className="flex h-[calc(100dvh-10rem)] flex-col overflow-hidden">
+        <div className="flex items-center gap-2 border-b px-3 py-2">
+          <h1 className="min-w-0 flex-1 truncate text-sm font-semibold">{thread.title}</h1>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setDrawerOpen(true)}
+            aria-label="Conversas"
+          >
+            <History className="size-3.5" aria-hidden="true" />
+            <span>Conversas</span>
+          </Button>
+          <Button
+            variant="outline"
+            size="icon-sm"
+            onClick={newThread}
+            disabled={creating}
+            aria-label="Nova conversa"
+            title="Nova conversa"
+          >
+            <Plus className="size-3.5" aria-hidden="true" />
+          </Button>
+        </div>
+        {createError && (
+          <p className="px-3 pt-2 text-xs text-red-600">{createError}</p>
+        )}
+
+        <ThreadPrimitive.Root className="flex min-h-0 flex-1 flex-col">
+          <ThreadPrimitive.Viewport className="flex-1 overflow-y-auto px-3 py-2">
+            <ThreadPrimitive.Empty>
+              <div
+                className="flex flex-col items-center gap-3 py-10 text-center"
+                data-testid="agent-empty"
+              >
+                <Sparkles className="size-7 text-primary" aria-hidden="true" />
+                <div className="space-y-1">
+                  <p className="text-sm font-medium">Pergunte sobre suas finanças</p>
+                  <p className="text-xs text-muted-foreground">
+                    O assistente consulta seus dados e explica em linguagem simples.
+                  </p>
+                </div>
+                <div className="flex flex-wrap justify-center gap-2">
+                  {SUGGESTIONS.map((prompt) => (
+                    <ThreadPrimitive.Suggestion
+                      key={prompt}
+                      prompt={prompt}
+                      send
+                      className="rounded-full border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground active:bg-muted"
+                    >
+                      {prompt}
+                    </ThreadPrimitive.Suggestion>
+                  ))}
+                </div>
+              </div>
+            </ThreadPrimitive.Empty>
+            <ThreadPrimitive.Messages
+              components={{
+                UserMessage,
+                AssistantMessage,
+              }}
+            />
+          </ThreadPrimitive.Viewport>
+
+          <ComposerPrimitive.Root className="flex items-end gap-2 border-t bg-background px-3 py-2.5">
+            <ComposerPrimitive.Input
+              rows={1}
+              placeholder="Pergunte sobre suas finanças..."
+              className="max-h-32 min-h-9 flex-1 resize-none rounded-xl border border-border bg-background px-3 py-2 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40"
+            />
+            <ComposerPrimitive.Send
+              aria-label="Enviar mensagem"
+              className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition active:scale-95 disabled:opacity-40"
+            >
+              <SendHorizontal className="size-4" aria-hidden="true" />
+              <span className="sr-only">Enviar</span>
+            </ComposerPrimitive.Send>
+          </ComposerPrimitive.Root>
+        </ThreadPrimitive.Root>
+      </div>
+      <AgentThreadsDrawer
+        open={drawerOpen}
+        onOpenChange={setDrawerOpen}
+        threads={threads}
+        currentThreadId={thread.id}
+      />
+    </AssistantRuntimeProvider>
+  );
+}
