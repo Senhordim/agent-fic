@@ -26,7 +26,9 @@ func NewTestPool(t *testing.T) *pgxpool.Pool {
 	if err != nil {
 		t.Fatalf("connect: %v", err)
 	}
-	if _, err := pool.Exec(ctx, `TRUNCATE households, users, sessions, invites, household_members RESTART IDENTITY CASCADE`); err != nil {
+	if _, err := pool.Exec(ctx, `TRUNCATE households, users, sessions, invites, household_members,
+		categories, bank_accounts, credit_cards, purchases, transactions, card_payments,
+		future_incomes, debts, debt_balance_updates, idempotency_keys RESTART IDENTITY CASCADE`); err != nil {
 		pool.Close()
 		t.Fatalf("truncate: %v", err)
 	}
