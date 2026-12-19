@@ -1364,6 +1364,223 @@ paths:
         "404":
           $ref: "#/components/responses/NotFound"
 
+  /v1/chat/threads:
+    get:
+      operationId: listChatThreads
+      summary: Lista conversas do usuário
+      responses:
+        "200":
+          description: Conversas
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatThreadsResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    post:
+      operationId: createChatThread
+      summary: Cria conversa
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title: { type: string }
+      responses:
+        "201":
+          description: Conversa criada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatThread"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/chat/threads/{id}:
+    get:
+      operationId: getChatThread
+      summary: Conversa com mensagens
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Detalhe da conversa
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatThreadDetail"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      operationId: updateChatThread
+      summary: Renomeia conversa
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title]
+              properties:
+                title: { type: string, minLength: 1, maxLength: 80 }
+      responses:
+        "200":
+          description: Conversa atualizada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatThread"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      operationId: deleteChatThread
+      summary: Exclui conversa
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "204":
+          description: Excluída
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/chat/threads/{id}/messages:
+    put:
+      operationId: putChatMessages
+      summary: Persiste mensagens da conversa (upsert idempotente)
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PutChatMessagesRequest"
+      responses:
+        "200":
+          description: Mensagens salvas
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PutChatMessagesResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/llm-usage:
+    post:
+      operationId: createLLMUsage
+      summary: Registra uso de LLM (tokens, custo, latência)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LLMUsageInput"
+      responses:
+        "201":
+          description: Registrado
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id]
+                properties:
+                  id: { type: string, format: uuid }
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/llm-usage/summary:
+    get:
+      operationId: getLLMUsageSummary
+      summary: Resumo mensal de uso do assistente
+      parameters:
+        - name: month
+          in: query
+          schema: { type: string, pattern: "^\\d{4}-\\d{2}$" }
+      responses:
+        "200":
+          description: Resumo
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LLMUsageSummary"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/chat/rate-limit:
+    get:
+      operationId: getChatRateLimit
+      summary: Verifica limite de mensagens por hora do usuário
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 1000, default: 20 }
+      responses:
+        "200":
+          description: Estado do limite
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RateLimitResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/spending-by-category:
+    get:
+      operationId: getSpendingByCategory
+      summary: Gastos por categoria com média dos 3 meses anteriores
+      parameters:
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+      responses:
+        "200":
+          description: Gastos por categoria
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SpendingByCategoryResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
 components:
   parameters:
     Id:
@@ -2200,3 +2417,101 @@ components:
       required: [updated]
       properties:
         updated: { type: integer }
+    ChatThread:
+      type: object
+      required: [id, title, created_at, updated_at]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    ChatMessage:
+      type: object
+      required: [id, role, parts]
+      properties:
+        id: { type: string }
+        role: { type: string, enum: [user, assistant] }
+        parts:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+    ChatThreadsResponse:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChatThread"
+    ChatThreadDetail:
+      type: object
+      required: [thread, messages]
+      properties:
+        thread:
+          $ref: "#/components/schemas/ChatThread"
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChatMessage"
+    PutChatMessagesRequest:
+      type: object
+      required: [messages]
+      properties:
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChatMessage"
+    PutChatMessagesResponse:
+      type: object
+      required: [saved]
+      properties:
+        saved: { type: integer }
+    LLMUsageInput:
+      type: object
+      required: [model]
+      properties:
+        thread_id: { type: [string, "null"], format: uuid }
+        model: { type: string }
+        input_tokens: { type: integer }
+        output_tokens: { type: integer }
+        cost_usd: { type: number }
+        latency_ms: { type: integer }
+    LLMUsageSummary:
+      type: object
+      required: [month, calls, input_tokens, output_tokens, cost_usd]
+      properties:
+        month: { type: string }
+        calls: { type: integer }
+        input_tokens: { type: integer }
+        output_tokens: { type: integer }
+        cost_usd: { type: number }
+    RateLimitResponse:
+      type: object
+      required: [allowed, used, limit, window_minutes]
+      properties:
+        allowed: { type: boolean }
+        used: { type: integer }
+        limit: { type: integer }
+        window_minutes: { type: integer }
+    SpendingCategoryItem:
+      type: object
+      required: [category, total_cents, previous_avg_cents, change_pct, share_pct]
+      properties:
+        category:
+          $ref: "#/components/schemas/Category"
+        total_cents: { type: integer, format: int64 }
+        previous_avg_cents: { type: integer, format: int64 }
+        change_pct: { type: [number, "null"] }
+        share_pct: { type: number }
+    SpendingByCategoryResponse:
+      type: object
+      required: [from, to, total_cents, items]
+      properties:
+        from: { type: string, format: date }
+        to: { type: string, format: date }
+        total_cents: { type: integer, format: int64 }
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/SpendingCategoryItem"

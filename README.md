@@ -205,6 +205,22 @@ completo em `apps/api/openapi.yaml`. Listagens paginadas retornam
 O job `cmd/jobs` (`/jobs` na imagem da API) roda as mesmas regras para todas as casas e
 atualiza os snapshots mensais do score — agende com `fly machine run <imagem> /jobs --schedule hourly ...` (ver `docs/deploy.md`).
 
+### Fase 4 — agente especialista
+
+| Método | Rota | Descrição |
+|---|---|---|
+| `GET/POST` | `/v1/chat/threads` | lista/cria conversas do usuário |
+| `GET/PATCH/DELETE` | `/v1/chat/threads/{id}` | detalhe (com mensagens), renomear, excluir |
+| `PUT` | `/v1/chat/threads/{id}/messages` | upsert idempotente das mensagens + título automático |
+| `POST` · `GET` | `/v1/llm-usage` · `/v1/llm-usage/summary?month=` | registra uso (tokens/custo/latência) e resumo mensal |
+| `GET` | `/v1/chat/rate-limit?limit=` | limite de mensagens por hora do usuário (contado em `llm_usage`) |
+| `GET` | `/v1/spending-by-category?from&to` | gastos por categoria com média dos 3 meses anteriores |
+
+O chat em si é `POST /api/chat` no Next (`apps/web/src/app/api/chat/route.ts`): AI SDK +
+OpenRouter, 10 ferramentas somente leitura chamando `/v1/*` com o cookie do usuário,
+persistência das mensagens/uso no `onFinish`. Requer `OPENROUTER_API_KEY` (e opcionalmente
+`OPENROUTER_MODEL`) em `fly secrets` do app `financas-domestica-web`.
+
 ## Interface (Fase 2)
 
 PWA mobile-first em `apps/web` (viewport base 390×844, navegação inferior fixa:
