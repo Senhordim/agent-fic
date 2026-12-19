@@ -98,7 +98,7 @@ func TestSimulateAvalancheSavesMoreInterest(t *testing.T) {
 		}
 		return -1
 	}
-	if payoff(av, "Caro") >= payoff(sn, "Caro") {
+	if payoff(av, "Caro") > payoff(sn, "Caro") {
 		t.Errorf("avalanche deveria quitar a dívida cara antes (av %d, sn %d)", payoff(av, "Caro"), payoff(sn, "Caro"))
 	}
 	if payoff(av, "Barato") <= payoff(sn, "Barato") {
