@@ -34,19 +34,8 @@ type HouseholdExport struct {
 	LLMUsage             json.RawMessage `json:"llm_usage"`
 }
 
-func queryJSONList(ctx context.Context, pool *pgxpool.Pool, query string, arg any) (json.RawMessage, error) {
-	var raw []byte
-	if err := pool.QueryRow(ctx, query, arg).Scan(&raw); err != nil {
-		return nil, err
-	}
-	if len(raw) == 0 {
-		return json.RawMessage("[]"), nil
-	}
-	return json.RawMessage(raw), nil
-}
-
 // ExportHousehold monta o JSON completo da casa (todas as listas filtradas por household_id).
-func ExportHousehold(ctx context.Context, pool *pgxpool.Pool, householdID uuid.UUID, now time.Time) (HouseholdExport, error) {
+func ExportHousehold(ctx context.Context, pool *pgxpool.Pool, householdID, userID uuid.UUID, now time.Time) (HouseholdExport, error) {
 	out := HouseholdExport{Version: 1, ExportedAt: now.UTC().Format(time.RFC3339)}
 
 	var householdRaw []byte
@@ -111,23 +100,41 @@ func ExportHousehold(ctx context.Context, pool *pgxpool.Pool, householdID uuid.U
 		{&out.HealthScoreSnapshots, `SELECT COALESCE(json_agg(row_to_json(t)), '[]'::json) FROM (
 			SELECT period, score, band, computed_at
 			  FROM health_score_snapshots WHERE household_id = $1 ORDER BY period, computed_at) t`},
+	}
+	for _, q := range queries {
+		var raw []byte
+		if err := pool.QueryRow(ctx, q.query, householdID).Scan(&raw); err != nil {
+			return HouseholdExport{}, err
+		}
+		if len(raw) == 0 {
+			raw = []byte("[]")
+		}
+		*q.dst = json.RawMessage(raw)
+	}
+	personalQueries := []struct {
+		dst   *json.RawMessage
+		query string
+	}{
 		{&out.ChatThreads, `SELECT COALESCE(json_agg(row_to_json(t)), '[]'::json) FROM (
 			SELECT id, user_id, title, created_at, updated_at
-			  FROM chat_threads WHERE household_id = $1 ORDER BY created_at, id) t`},
+			  FROM chat_threads WHERE household_id = $1 AND user_id = $2 ORDER BY created_at, id) t`},
 		{&out.ChatMessages, `SELECT COALESCE(json_agg(row_to_json(t)), '[]'::json) FROM (
 			SELECT m.id, m.thread_id, m.message_id, m.seq, m.role, m.parts, m.created_at
 			  FROM chat_messages m JOIN chat_threads ct ON ct.id = m.thread_id
-			 WHERE ct.household_id = $1 ORDER BY ct.created_at, m.seq, m.id) t`},
+			 WHERE ct.household_id = $1 AND ct.user_id = $2 ORDER BY ct.created_at, m.seq, m.id) t`},
 		{&out.LLMUsage, `SELECT COALESCE(json_agg(row_to_json(t)), '[]'::json) FROM (
 			SELECT id, user_id, thread_id, model, input_tokens, output_tokens, cost_usd, latency_ms, created_at
-			  FROM llm_usage WHERE household_id = $1 ORDER BY created_at, id) t`},
+			  FROM llm_usage WHERE household_id = $1 AND user_id = $2 ORDER BY created_at, id) t`},
 	}
-	for _, q := range queries {
-		raw, err := queryJSONList(ctx, pool, q.query, householdID)
-		if err != nil {
+	for _, q := range personalQueries {
+		var raw []byte
+		if err := pool.QueryRow(ctx, q.query, householdID, userID).Scan(&raw); err != nil {
 			return HouseholdExport{}, err
 		}
-		*q.dst = raw
+		if len(raw) == 0 {
+			raw = []byte("[]")
+		}
+		*q.dst = json.RawMessage(raw)
 	}
 	return out, nil
 }

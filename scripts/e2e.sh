@@ -1,10 +1,18 @@
 #!/usr/bin/env bash
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-DB_URL="${TEST_DATABASE_URL:-postgres://financas:financas@localhost:55432/financas?sslmode=disable}"
+DB_URL="${TEST_DATABASE_URL:-postgres://financas:financas@localhost:55432/financas_test?sslmode=disable}"
+DB_NAME="$(printf '%s' "$DB_URL" | sed -E 's#^[a-zA-Z+]+://[^/]+/([^?]+).*#\1#')"
+if [[ ! "$DB_NAME" =~ ^[A-Za-z0-9_]+_test$ ]]; then
+  echo "e2e.sh: recusando rodar em banco que não termina em _test (db=$DB_NAME). Use TEST_DATABASE_URL=.../financas_test" >&2
+  exit 1
+fi
 TRUNC='TRUNCATE households, users, sessions, invites, household_members RESTART IDENTITY CASCADE'
 if [[ "${E2E_EXTERNAL_DB:-0}" != "1" ]]; then
   docker compose -f "$ROOT/docker-compose.yml" up -d --wait db
+  if ! docker compose -f "$ROOT/docker-compose.yml" exec -T db psql -U financas -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname='$DB_NAME'" | grep -q 1; then
+    docker compose -f "$ROOT/docker-compose.yml" exec -T db createdb -U financas "$DB_NAME"
+  fi
 fi
 TMP="$(mktemp -d)"
 trap 'kill "${API_PID:-}" "${WEB_PID:-}" "${FAKE_PID:-}" 2>/dev/null || true; rm -rf "$TMP"' EXIT
@@ -13,7 +21,7 @@ trap 'kill "${API_PID:-}" "${WEB_PID:-}" "${FAKE_PID:-}" 2>/dev/null || true; rm
 DATABASE_URL="$DB_URL" "$TMP/migrate" up
 # O truncate roda depois das migrações: em CI o Postgres começa vazio.
 if [[ "${E2E_EXTERNAL_DB:-0}" != "1" ]]; then
-  docker compose -f "$ROOT/docker-compose.yml" exec -T db psql -U financas -d financas -c "$TRUNC" >/dev/null
+  docker compose -f "$ROOT/docker-compose.yml" exec -T db psql -U financas -d "$DB_NAME" -c "$TRUNC" >/dev/null
 else
   psql "$DB_URL" -c "$TRUNC" >/dev/null
 fi

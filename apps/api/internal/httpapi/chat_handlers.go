@@ -220,6 +220,88 @@ func (s *Server) handleCreateLLMUsage(w http.ResponseWriter, r *http.Request, ac
 	writeJSON(w, http.StatusCreated, map[string]any{"id": id.String()})
 }
 
+func (s *Server) handleReserveLLMUsage(w http.ResponseWriter, r *http.Request, ac authCtx) {
+	var req struct {
+		ThreadID *uuid.UUID `json:"thread_id"`
+		Model    string     `json:"model"`
+		Limit    int        `json:"limit"`
+	}
+	if !decodeJSON(w, r, &req) {
+		return
+	}
+	modelName := strings.TrimSpace(req.Model)
+	if !validNameLen(modelName, 1, 100) {
+		writeError(w, http.StatusBadRequest, codeValidation, "model é obrigatório")
+		return
+	}
+	if req.Limit == 0 {
+		req.Limit = 20
+	}
+	if req.Limit < 1 || req.Limit > 1000 {
+		writeError(w, http.StatusBadRequest, codeValidation, "limit deve estar entre 1 e 1000")
+		return
+	}
+	var threadID *uuid.UUID
+	if req.ThreadID != nil {
+		if _, err := store.GetChatThread(r.Context(), s.pool, *ac.HouseholdID, ac.UserID, *req.ThreadID); err != nil {
+			if errors.Is(err, store.ErrNotFound) {
+				writeError(w, http.StatusBadRequest, codeValidation, "thread_id inválido")
+				return
+			}
+			s.internalError(w, r, err)
+			return
+		}
+		threadID = req.ThreadID
+	}
+	now := s.now()
+	id, used, allowed, err := store.ReserveLLMUsage(r.Context(), s.pool, *ac.HouseholdID, ac.UserID, threadID, modelName, req.Limit, now.Add(-time.Hour), now)
+	if err != nil {
+		s.internalError(w, r, err)
+		return
+	}
+	if !allowed {
+		writeError(w, http.StatusTooManyRequests, codeRateLimited, "Limite de mensagens por hora atingido. Tente novamente mais tarde.")
+		return
+	}
+	writeJSON(w, http.StatusCreated, map[string]any{"id": id.String(), "used": used, "limit": req.Limit})
+}
+
+func (s *Server) handleUpdateLLMUsage(w http.ResponseWriter, r *http.Request, ac authCtx) {
+	id, err := uuid.Parse(r.PathValue("id"))
+	if err != nil {
+		writeError(w, http.StatusNotFound, codeNotFound, "uso não encontrado")
+		return
+	}
+	var req struct {
+		Model        string  `json:"model"`
+		InputTokens  int     `json:"input_tokens"`
+		OutputTokens int     `json:"output_tokens"`
+		CostUSD      float64 `json:"cost_usd"`
+		LatencyMs    int     `json:"latency_ms"`
+	}
+	if !decodeJSON(w, r, &req) {
+		return
+	}
+	modelName := strings.TrimSpace(req.Model)
+	if !validNameLen(modelName, 1, 100) {
+		writeError(w, http.StatusBadRequest, codeValidation, "model é obrigatório")
+		return
+	}
+	if req.InputTokens < 0 || req.OutputTokens < 0 || req.CostUSD < 0 || req.LatencyMs < 0 {
+		writeError(w, http.StatusBadRequest, codeValidation, "valores não podem ser negativos")
+		return
+	}
+	if err := store.CompleteLLMUsage(r.Context(), s.pool, ac.UserID, id, modelName, req.InputTokens, req.OutputTokens, req.CostUSD, req.LatencyMs); err != nil {
+		if errors.Is(err, store.ErrNotFound) {
+			writeError(w, http.StatusNotFound, codeNotFound, "uso não encontrado")
+			return
+		}
+		s.internalError(w, r, err)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
+
 func (s *Server) handleLLMUsageSummary(w http.ResponseWriter, r *http.Request, ac authCtx) {
 	today := finance.Today(s.now())
 	var first, last time.Time

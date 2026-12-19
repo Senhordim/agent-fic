@@ -160,7 +160,7 @@ func TestParseMissingFITIDFallback(t *testing.T) {
 	}
 }
 
-func TestParseRejectsDuplicateFITID(t *testing.T) {
+func TestParseDisambiguatesDuplicateFITID(t *testing.T) {
 	raw := sampleOFX(`
 <STMTTRN>
 <TRNTYPE>PAYMENT
@@ -177,8 +177,12 @@ func TestParseRejectsDuplicateFITID(t *testing.T) {
 <MEMO>Dois
 </STMTTRN>
 `)
-	if _, err := Parse([]byte(raw)); err == nil || !strings.Contains(err.Error(), "FITID") {
-		t.Errorf("erro = %v, want FITID duplicado", err)
+	st, err := Parse([]byte(raw))
+	if err != nil {
+		t.Fatalf("Parse duplicado: %v", err)
+	}
+	if len(st.Entries) != 2 || st.Entries[0].FitID == st.Entries[1].FitID || st.Entries[1].FitID != "dup~2" {
+		t.Errorf("fitids = %+v", st.Entries)
 	}
 }
 
@@ -186,7 +190,6 @@ func TestParseRejectsInvalidFiles(t *testing.T) {
 	cases := map[string]string{
 		"sem lançamentos":   sampleOFX(""),
 		"sem STMTRS":        "<OFX><BANKMSGSRSV1></BANKMSGSRSV1></OFX>",
-		"valor zero":        sampleOFX(`<STMTTRN><TRNTYPE>PAYMENT<DTPOSTED>20261205<TRNAMT>0.00<FITID>z<MEMO>Zero</STMTTRN>`),
 		"valor inválido":    sampleOFX(`<STMTTRN><TRNTYPE>PAYMENT<DTPOSTED>20261205<TRNAMT>abc<FITID>z<MEMO>X</STMTTRN>`),
 		"data inválida":     sampleOFX(`<STMTTRN><TRNTYPE>PAYMENT<DTPOSTED>20261399<TRNAMT>-10.00<FITID>z<MEMO>X</STMTTRN>`),
 		"FITID muito longo": sampleOFX(`<STMTTRN><TRNTYPE>PAYMENT<DTPOSTED>20261205<TRNAMT>-10.00<FITID>` + strings.Repeat("a", 201) + `<MEMO>X</STMTTRN>`),
@@ -226,5 +229,44 @@ func TestParseFallsBackPeriodFromEntries(t *testing.T) {
 	}
 	if st.PeriodStart.Location() != time.UTC {
 		t.Errorf("period location = %v, want UTC", st.PeriodStart.Location())
+	}
+}
+
+func TestParseIgnoresZeroAmount(t *testing.T) {
+	raw := sampleOFX(`<STMTTRN><TRNTYPE>PAYMENT<DTPOSTED>20261205<TRNAMT>0.00<FITID>z1<MEMO>Zero</STMTTRN>` +
+		`<STMTTRN><TRNTYPE>PAYMENT<DTPOSTED>20261206<TRNAMT>-10.00<FITID>z2<MEMO>Dez</STMTTRN>`)
+	st, err := Parse([]byte(raw))
+	if err != nil {
+		t.Fatalf("Parse: %v", err)
+	}
+	if st.IgnoredZero != 1 || len(st.Entries) != 1 || st.Entries[0].Description != "Dez" {
+		t.Errorf("entries=%d ignored=%d", len(st.Entries), st.IgnoredZero)
+	}
+}
+
+func TestFallbackFitIDStableAcrossOverlappingPeriods(t *testing.T) {
+	entry := func(day, memo string) string {
+		return `<STMTTRN><TRNTYPE>PAYMENT<DTPOSTED>202603` + day + `<TRNAMT>-15.00<MEMO>` + memo + `</STMTTRN>`
+	}
+	firstRaw := sampleOFX(entry("02", "Padaria") + entry("10", "Mercado") + entry("15", "Cafe"))
+	secondRaw := sampleOFX(entry("10", "Mercado") + entry("15", "Cafe") + entry("25", "Farmacia"))
+	first, err := Parse([]byte(firstRaw))
+	if err != nil {
+		t.Fatalf("first: %v", err)
+	}
+	second, err := Parse([]byte(secondRaw))
+	if err != nil {
+		t.Fatalf("second: %v", err)
+	}
+	byDate := map[string]string{}
+	for _, e := range first.Entries {
+		byDate[e.OccurredOn.Format("2006-01-02")] = e.FitID
+	}
+	for _, e := range second.Entries {
+		if e.OccurredOn.Format("2006-01-02") == "2026-03-10" || e.OccurredOn.Format("2006-01-02") == "2026-03-15" {
+			if byDate[e.OccurredOn.Format("2006-01-02")] != e.FitID {
+				t.Errorf("fitid instável em %s: %q vs %q", e.OccurredOn, byDate[e.OccurredOn.Format("2006-01-02")], e.FitID)
+			}
+		}
 	}
 }

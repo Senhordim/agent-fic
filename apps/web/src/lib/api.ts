@@ -73,6 +73,29 @@ function successToastMessage(method: string, path: string): string {
   return "Feito.";
 }
 
+const IDEMPOTENT_POST_PATHS: RegExp[] = [
+  /^\/v1\/transactions$/,
+  /^\/v1\/transfers$/,
+  /^\/v1\/purchases$/,
+  /^\/v1\/credit-cards\/[^/]+\/payments$/,
+  /^\/v1\/debts\/[^/]+\/payments$/,
+  /^\/v1\/debts\/[^/]+\/balance-updates$/,
+  /^\/v1\/future-incomes\/[^/]+\/receive$/,
+];
+
+const pendingIdempotencyKeys = new Map<string, string>();
+
+function supportsIdempotency(method: string, path: string): boolean {
+  return method === "POST" && IDEMPOTENT_POST_PATHS.some((re) => re.test(path));
+}
+
+function newIdempotencyKey(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return `idem-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
+}
+
 /** Chamada do browser ao proxy same-origin /api/v1 (rewrite do Next para a API Go). */
 export async function browserApi<T>(
   path: string,
@@ -86,9 +109,25 @@ export async function browserApi<T>(
   if (init?.body !== undefined && !headers.has("content-type")) {
     headers.set("content-type", "application/json");
   }
+  const idempotent = supportsIdempotency(method, path);
+  const bodyKey = typeof init?.body === "string" ? init.body : "";
+  const cacheKey = `${method}:${path}:${bodyKey}`;
+  if (idempotent && !headers.has("idempotency-key")) {
+    let key = pendingIdempotencyKeys.get(cacheKey);
+    if (!key) {
+      key = newIdempotencyKey();
+      if (pendingIdempotencyKeys.size > 100) {
+        const first = pendingIdempotencyKeys.keys().next().value;
+        if (first) pendingIdempotencyKeys.delete(first);
+      }
+      pendingIdempotencyKeys.set(cacheKey, key);
+    }
+    headers.set("Idempotency-Key", key);
+  }
   try {
     const res = await fetch(`/api/v1${path.slice(3)}`, { ...init, headers });
     const data = await parseResponse<T>(res);
+    if (idempotent) pendingIdempotencyKeys.delete(cacheKey);
     if (method !== "GET") {
       dispatchToast({ variant: "success", title: successToastMessage(method, path) });
     }

@@ -271,7 +271,7 @@ func (s *Server) handleOFXPreview(w http.ResponseWriter, r *http.Request, ac aut
 		"summary": map[string]any{
 			"total": len(stmt.Entries), "new": newCount,
 			"matched_existing": matchedCount, "already_imported": alreadyCount,
-			"unmatched_existing": len(unmatchedOut),
+			"unmatched_existing": len(unmatchedOut), "ignored_zero": stmt.IgnoredZero,
 		},
 		"entries":            entriesOut,
 		"unmatched_existing": unmatchedOut,

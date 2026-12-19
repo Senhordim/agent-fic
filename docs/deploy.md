@@ -77,6 +77,23 @@ define `OPENROUTER_API_KEY=test-key`, `OPENROUTER_BASE_URL=http://127.0.0.1:4010
 `OPENROUTER_MODEL=fake/model` e `CHAT_RATE_LIMIT_PER_HOUR=2` — `OPENROUTER_BASE_URL`
 nunca deve ser configurado em produção.
 
+O limite de `CHAT_RATE_LIMIT_PER_HOUR` é compartilhado por todas as chamadas LLM do
+usuário (chat, categorização com IA e sugestão de categorias no preview OFX) e é
+reservado atomicamente em `llm_usage` antes de chamar o OpenRouter; chamadas abortadas
+continuam contando e o uso é completado com tokens/custo/latência. A categorização
+não tem limite separado — isso evita custo sem teto em todas as rotas de IA.
+
+Proteções adicionais da API (opcionais via env): `PASSWORD_HASH_CONCURRENCY` (default 2
+hashes argon2 simultâneos), `PASSWORD_HASH_WAIT_TIMEOUT` (default 2s; retorna 503 quando
+a fila estoura), `AUTH_IP_RATE_LIMIT` (default 120 req/min por IP em `/v1/auth/*`) e
+`TRUST_PROXY_HEADERS=true` para confiar em `Fly-Client-IP`/`X-Forwarded-For` fora da rede
+privada/loopback (na rede interna do Fly o IP privado já é tratado como proxy confiável).
+A VM da API está declarada em `fly.toml` com 512 MiB e CPU compartilhada.
+
+Testes de API/E2E usam um banco separado `financas_test` (nunca o banco de
+desenvolvimento): `make test-api`/`make ci` apontam `TEST_DATABASE_URL` para ele e
+`testutil`/`scripts/e2e.sh` recusam qualquer banco cujo nome não termine em `_test`.
+
 Segredos nunca vão para o repositório. `COOKIE_NAME=__Host-fd_session`,
 `COOKIE_SECURE=true` e `APP_ENV=production` já estão no `fly.toml` da API.
 

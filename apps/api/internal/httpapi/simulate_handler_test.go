@@ -191,7 +191,7 @@ func TestSimulateExtraAndFolgaAlert(t *testing.T) {
 	mercado := categoryIDByName(t, h, cookie1, "Mercado", "expense")
 	createTxAPI(t, h, cookie1, map[string]any{"kind": "income", "amount_cents": 300000, "occurred_on": "2026-11-05", "description": "Salário", "category_id": salario, "bank_account_id": acc1.ID})
 	createTxAPI(t, h, cookie1, map[string]any{"kind": "expense", "amount_cents": 150000, "occurred_on": "2026-11-10", "description": "Mercado", "category_id": mercado, "bank_account_id": acc1.ID})
-	createDebtAPI(t, h, cookie1, map[string]any{"name": "Grande", "kind": "loan", "outstanding_balance_cents": 60000, "installment_amount_cents": 60000})
+	createDebtAPI(t, h, cookie1, map[string]any{"name": "Grande", "kind": "loan", "outstanding_balance_cents": 200000, "installment_amount_cents": 200000})
 	res1 := postSimulate(t, h, cookie1, map[string]any{"strategy": "avalanche", "extra_monthly_cents": 50000})
 	if res1.Alert == nil || *res1.Alert == "" {
 		t.Fatal("esperava alerta de folga")

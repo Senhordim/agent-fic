@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 import {
+  consumeStream,
   convertToModelMessages,
   generateId,
   stepCountIs,
@@ -9,6 +10,7 @@ import {
 } from "ai";
 import { z } from "zod";
 import { goFetch, type GoResult } from "@/lib/agent/api";
+import { completeLlmUsage, LlmUsageError, reserveLlmUsage } from "@/lib/agent/usage";
 import {
   chatModel,
   chatModelId,
@@ -45,11 +47,6 @@ const chatBodySchema = z.object({
   messages: z.array(incomingMessageSchema).min(1).max(200),
 });
 
-const rateLimitSchema = z.object({
-  allowed: z.boolean(),
-  used: z.number(),
-  limit: z.number(),
-});
 
 const defaultRateLimit = 20;
 
@@ -134,30 +131,28 @@ export async function POST(req: NextRequest): Promise<Response> {
   }
 
   const limit = parseRateLimit(process.env.CHAT_RATE_LIMIT_PER_HOUR);
-  const rateRes = await goFetch(cookie, `/v1/chat/rate-limit?limit=${limit}`);
-  if (!rateRes.ok) {
-    const authErr = mapAuthError(rateRes);
-    if (authErr) return authErr;
-    return errorResponse(
-      502,
-      "upstream_error",
-      "Não foi possível verificar o limite de mensagens agora.",
-    );
-  }
-  const rate = rateLimitSchema.safeParse(rateRes.data);
-  if (!rate.success) {
-    return errorResponse(
-      502,
-      "upstream_error",
-      "Não foi possível verificar o limite de mensagens agora.",
-    );
-  }
-  if (!rate.data.allowed) {
-    return errorResponse(
-      429,
-      "rate_limited",
-      "Limite de mensagens por hora atingido. Tente novamente mais tarde.",
-    );
+  let reservationId = "";
+  try {
+    const reservation = await reserveLlmUsage(cookie, {
+      model: chatModelId(),
+      limit,
+      threadId,
+    });
+    reservationId = reservation.id;
+  } catch (err) {
+    if (err instanceof LlmUsageError) {
+      if (err.status === 401) return errorResponse(401, "unauthorized", "Faça login para continuar.");
+      if (err.status === 403) {
+        return errorResponse(
+          403,
+          "household_required",
+          "Crie ou entre em uma casa para usar o assistente.",
+        );
+      }
+      if (err.status === 429) return errorResponse(429, "rate_limited", err.message);
+      return errorResponse(502, "upstream_error", err.message);
+    }
+    return errorResponse(502, "upstream_error", "Não foi possível verificar o limite de mensagens agora.");
   }
 
   const tools = buildTools(cookie);
@@ -206,6 +201,7 @@ export async function POST(req: NextRequest): Promise<Response> {
   return result.toUIMessageStreamResponse({
     originalMessages: recent,
     generateMessageId: generateId,
+    consumeSseStream: consumeStream,
     onError: () => "O assistente está indisponível no momento. Tente novamente.",
     onEnd: async ({ messages: finalMessages }) => {
       try {
@@ -242,17 +238,15 @@ export async function POST(req: NextRequest): Promise<Response> {
             method: "PUT",
             body: JSON.stringify({ messages: persistable }),
           }),
-          goFetch(cookie, "/v1/llm-usage", {
-            method: "POST",
-            body: JSON.stringify({
-              thread_id: threadId,
-              model: modelId,
-              input_tokens: Math.max(0, Math.trunc(inputTokens)),
-              output_tokens: Math.max(0, Math.trunc(outputTokens)),
-              cost_usd: Math.max(0, costUsd),
-              latency_ms: Math.max(0, Date.now() - startedAt),
-            }),
-          }),
+          completeLlmUsage(cookie, reservationId, {
+            model: modelId,
+            input_tokens: Math.max(0, Math.trunc(inputTokens)),
+            output_tokens: Math.max(0, Math.trunc(outputTokens)),
+            cost_usd: Math.max(0, costUsd),
+            latency_ms: Math.max(0, Date.now() - startedAt),
+          })
+            .then(() => ({ ok: true, status: 204 }))
+            .catch(() => ({ ok: false, status: 502 })),
         ]);
         if (!messagesRes.ok) {
           console.error(

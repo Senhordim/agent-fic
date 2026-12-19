@@ -8,7 +8,7 @@ import (
 )
 
 func (s *Server) handleExportHousehold(w http.ResponseWriter, r *http.Request, ac authCtx) {
-	exp, err := store.ExportHousehold(r.Context(), s.pool, *ac.HouseholdID, s.now())
+	exp, err := store.ExportHousehold(r.Context(), s.pool, *ac.HouseholdID, ac.UserID, s.now())
 	if err != nil {
 		if errors.Is(err, store.ErrNotFound) {
 			writeError(w, http.StatusNotFound, codeNotFound, "casa não encontrada")

@@ -66,6 +66,14 @@ func (s *Server) startSession(w http.ResponseWriter, r *http.Request, userID uui
 	return nil
 }
 
+func (s *Server) writeHashError(w http.ResponseWriter, r *http.Request, err error) {
+	if errors.Is(err, errHashGateBusy) {
+		writeError(w, http.StatusServiceUnavailable, codeUnavailable, "sistema ocupado; tente novamente em instantes")
+		return
+	}
+	s.internalError(w, r, err)
+}
+
 func (s *Server) handleRegister(w http.ResponseWriter, r *http.Request) {
 	var req registerRequest
 	if !decodeJSON(w, r, &req) {
@@ -85,9 +93,17 @@ func (s *Server) handleRegister(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, codeValidation, "a senha deve ter entre 8 e 128 caracteres")
 		return
 	}
-	hash, err := auth.HashPassword(req.Password, auth.DefaultPasswordParams)
+	var hash string
+	err := s.hashGate.run(r.Context(), func() error {
+		h, err := s.hashPassword(req.Password, auth.DefaultPasswordParams)
+		if err != nil {
+			return err
+		}
+		hash = h
+		return nil
+	})
 	if err != nil {
-		s.internalError(w, r, err)
+		s.writeHashError(w, r, err)
 		return
 	}
 	user, err := store.CreateUser(r.Context(), s.pool, email, name, hash)
@@ -123,7 +139,14 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 	user, err := store.GetUserByEmail(r.Context(), s.pool, email)
 	if err != nil {
 		if errors.Is(err, store.ErrNotFound) {
-			_, _ = auth.VerifyPassword(req.Password, dummyPasswordHash())
+			gateErr := s.hashGate.run(r.Context(), func() error {
+				_, _ = s.verifyPassword(req.Password, dummyPasswordHash())
+				return nil
+			})
+			if gateErr != nil {
+				s.writeHashError(w, r, gateErr)
+				return
+			}
 			s.limiter.recordFailure(email)
 			writeError(w, http.StatusUnauthorized, codeInvalidCredentials, "e-mail ou senha inválidos")
 			return
@@ -131,7 +154,16 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 		s.internalError(w, r, err)
 		return
 	}
-	ok, err := auth.VerifyPassword(req.Password, user.PasswordHash)
+	var ok bool
+	err = s.hashGate.run(r.Context(), func() error {
+		var verifyErr error
+		ok, verifyErr = s.verifyPassword(req.Password, user.PasswordHash)
+		return verifyErr
+	})
+	if errors.Is(err, errHashGateBusy) {
+		s.writeHashError(w, r, err)
+		return
+	}
 	if err != nil || !ok {
 		s.limiter.recordFailure(email)
 		writeError(w, http.StatusUnauthorized, codeInvalidCredentials, "e-mail ou senha inválidos")
@@ -209,14 +241,31 @@ func (s *Server) handleChangePassword(w http.ResponseWriter, r *http.Request, ac
 		s.internalError(w, r, err)
 		return
 	}
-	ok, err := auth.VerifyPassword(req.CurrentPassword, user.PasswordHash)
+	var ok bool
+	err = s.hashGate.run(r.Context(), func() error {
+		var verifyErr error
+		ok, verifyErr = s.verifyPassword(req.CurrentPassword, user.PasswordHash)
+		return verifyErr
+	})
+	if errors.Is(err, errHashGateBusy) {
+		s.writeHashError(w, r, err)
+		return
+	}
 	if err != nil || !ok {
 		writeError(w, http.StatusUnauthorized, codeInvalidCredentials, "senha atual inválida")
 		return
 	}
-	newHash, err := auth.HashPassword(req.NewPassword, auth.DefaultPasswordParams)
+	var newHash string
+	err = s.hashGate.run(r.Context(), func() error {
+		h, hashErr := s.hashPassword(req.NewPassword, auth.DefaultPasswordParams)
+		if hashErr != nil {
+			return hashErr
+		}
+		newHash = h
+		return nil
+	})
 	if err != nil {
-		s.internalError(w, r, err)
+		s.writeHashError(w, r, err)
 		return
 	}
 	if err := store.UpdatePasswordAndRevokeSessions(r.Context(), s.pool, ac.UserID, newHash); err != nil {

@@ -128,6 +128,7 @@ func TestAlertRules(t *testing.T) {
 	t.Run("invoice_overdue", func(t *testing.T) {
 		cookie, _ := registerUser(t, h, "a2@example.com")
 		createHousehold(t, h, cookie, "Casa 2")
+		createAccountAPI(t, h, cookie, map[string]any{"name": "Nubank", "type": "checking", "initial_balance_cents": 100000})
 		mercado := categoryIDByName(t, h, cookie, "Mercado", "expense")
 		card := createCardAPI(t, h, cookie, map[string]any{"name": "Cartão", "limit_cents": 500000, "closing_day": 5, "due_day": 10})
 		createPurchaseAPI(t, h, cookie, map[string]any{"credit_card_id": card.ID, "description": "Compra", "category_id": mercado, "total_amount_cents": 10000, "installments_count": 1, "purchase_date": "2026-11-06"})
@@ -147,7 +148,7 @@ func TestAlertRules(t *testing.T) {
 		acc := createAccountAPI(t, h, cookie, map[string]any{"name": "Nubank", "type": "checking"})
 		salario := categoryIDByName(t, h, cookie, "Salário", "income")
 		createTxAPI(t, h, cookie, map[string]any{"kind": "income", "amount_cents": 300000, "occurred_on": "2026-11-05", "description": "Salário", "category_id": salario, "bank_account_id": acc.ID})
-		createDebtAPI(t, h, cookie, map[string]any{"name": "Dívida", "kind": "loan", "outstanding_balance_cents": 60000, "installment_amount_cents": 60000})
+		createDebtAPI(t, h, cookie, map[string]any{"name": "Dívida", "kind": "loan", "outstanding_balance_cents": 200000, "installment_amount_cents": 200000})
 		res := getAlerts(t, h, cookie, "")
 		if len(res.Items) != 1 || res.Items[0].Type != "income_commitment_critical" || res.Items[0].Severity != "critical" {
 			t.Errorf("crítico = %+v", res.Items)
@@ -158,7 +159,7 @@ func TestAlertRules(t *testing.T) {
 		acc2 := createAccountAPI(t, h, cookie2, map[string]any{"name": "Nubank", "type": "checking"})
 		salario2 := categoryIDByName(t, h, cookie2, "Salário", "income")
 		createTxAPI(t, h, cookie2, map[string]any{"kind": "income", "amount_cents": 300000, "occurred_on": "2026-11-05", "description": "Salário", "category_id": salario2, "bank_account_id": acc2.ID})
-		createDebtAPI(t, h, cookie2, map[string]any{"name": "Dívida", "kind": "loan", "outstanding_balance_cents": 35000, "installment_amount_cents": 35000})
+		createDebtAPI(t, h, cookie2, map[string]any{"name": "Dívida", "kind": "loan", "outstanding_balance_cents": 120000, "installment_amount_cents": 120000})
 		res2 := getAlerts(t, h, cookie2, "")
 		if len(res2.Items) != 1 || res2.Items[0].Type != "income_commitment_high" || res2.Items[0].Severity != "warning" {
 			t.Errorf("warning = %+v", res2.Items)
@@ -205,7 +206,7 @@ func TestAlertRules(t *testing.T) {
 		mercado := categoryIDByName(t, h, cookie, "Mercado", "expense")
 		createTxAPI(t, h, cookie, map[string]any{"kind": "expense", "amount_cents": 30000, "occurred_on": "2026-10-10", "description": "Mercado out", "category_id": mercado, "bank_account_id": acc.ID})
 		createTxAPI(t, h, cookie, map[string]any{"kind": "expense", "amount_cents": 30000, "occurred_on": "2026-11-10", "description": "Mercado nov", "category_id": mercado, "bank_account_id": acc.ID})
-		createTxAPI(t, h, cookie, map[string]any{"kind": "expense", "amount_cents": 40000, "occurred_on": "2026-12-10", "description": "Mercado dez", "category_id": mercado, "bank_account_id": acc.ID})
+		createTxAPI(t, h, cookie, map[string]any{"kind": "expense", "amount_cents": 50000, "occurred_on": "2026-12-10", "description": "Mercado dez", "category_id": mercado, "bank_account_id": acc.ID})
 		res := getAlerts(t, h, cookie, "")
 		if len(res.Items) != 1 || res.Items[0].Type != "category_spike" || res.Items[0].Severity != "info" || res.Items[0].Period != "2026-12" {
 			t.Errorf("itens = %+v", res.Items)

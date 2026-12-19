@@ -317,6 +317,23 @@ export interface paths {
         patch: operations["updateBankAccount"];
         trace?: never;
     };
+    "/v1/card-payments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Estorna pagamento de fatura */
+        delete: operations["reverseCardPayment"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/transactions": {
         parameters: {
             query?: never;
@@ -525,7 +542,8 @@ export interface paths {
         put?: never;
         /** Recebe entrada futura (cria transação) */
         post: operations["receiveFutureIncome"];
-        delete?: never;
+        /** Estorna recebimento de entrada futura */
+        delete: operations["reverseFutureIncomeReceive"];
         options?: never;
         head?: never;
         patch?: never;
@@ -614,6 +632,23 @@ export interface paths {
         /** Atualiza saldo devedor declarado */
         post: operations["updateDebtBalance"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/debts/{id}/payments/{paymentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Estorna pagamento de dívida */
+        delete: operations["reverseDebtPayment"];
         options?: never;
         head?: never;
         patch?: never;
@@ -824,6 +859,40 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/v1/llm-usage/reserve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reserva atomicamente uma cota de chamada LLM */
+        post: operations["reserveLLMUsage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/llm-usage/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Completa tokens, custo e latência de uma reserva de uso */
+        patch: operations["completeLLMUsage"];
         trace?: never;
     };
     "/v1/llm-usage/summary": {
@@ -1677,6 +1746,8 @@ export interface components {
             /** Format: date-time */
             read_at: string | null;
             /** Format: date-time */
+            resolved_at?: string | null;
+            /** Format: date-time */
             created_at: string;
         };
         AlertsResponse: {
@@ -1841,6 +1912,7 @@ export interface components {
             matched_existing: number;
             already_imported: number;
             unmatched_existing: number;
+            ignored_zero?: number;
         };
         OFXEntryPreview: {
             index: number;
@@ -2669,6 +2741,29 @@ export interface operations {
             409: components["responses"]["Conflict"];
         };
     };
+    reverseCardPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Estornado */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
     listTransactions: {
         parameters: {
             query?: {
@@ -3298,6 +3393,30 @@ export interface operations {
             409: components["responses"]["Conflict"];
         };
     };
+    reverseFutureIncomeReceive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Estornado */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
     cancelFutureIncome: {
         parameters: {
             query?: never;
@@ -3521,6 +3640,30 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
+        };
+    };
+    reverseDebtPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+                paymentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Estornado */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     listMovements: {
@@ -3920,6 +4063,79 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+        };
+    };
+    reserveLLMUsage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    model: string;
+                    /** Format: uuid */
+                    thread_id?: string | null;
+                    /** @default 20 */
+                    limit?: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Reservado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        used: number;
+                        limit: number;
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            429: components["responses"]["BadRequest"];
+        };
+    };
+    completeLLMUsage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    model: string;
+                    input_tokens: number;
+                    output_tokens: number;
+                    cost_usd: number;
+                    latency_ms: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Atualizado */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     getLLMUsageSummary: {

@@ -129,6 +129,17 @@ func UpdateCreditCard(ctx context.Context, pool *pgxpool.Pool, householdID, id u
 		c.LimitCents = *up.LimitCents
 	}
 	if up.ClosingDay != nil {
+		if *up.ClosingDay != c.ClosingDay {
+			var hasPayments bool
+			if err := pool.QueryRow(ctx,
+				`SELECT EXISTS(SELECT 1 FROM card_payments WHERE household_id = $1 AND credit_card_id = $2)`,
+				householdID, id).Scan(&hasPayments); err != nil {
+				return CreditCard{}, err
+			}
+			if hasPayments {
+				return CreditCard{}, ErrCardHasPayments
+			}
+		}
 		c.ClosingDay = *up.ClosingDay
 	}
 	if up.DueDay != nil {

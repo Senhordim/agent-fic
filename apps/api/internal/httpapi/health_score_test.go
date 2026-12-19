@@ -93,8 +93,8 @@ func TestHealthScoreWithHistory(t *testing.T) {
 	if hs.Status != "ok" || hs.Score == nil {
 		t.Fatalf("status = %q score = %v", hs.Status, hs.Score)
 	}
-	if *hs.Score != 99 {
-		t.Errorf("score = %d, want 99 (%+v)", *hs.Score, hs.Components)
+	if *hs.Score != 100 {
+		t.Errorf("score = %d, want 100 (%+v)", *hs.Score, hs.Components)
 	}
 	if hs.Band != "saudavel" {
 		t.Errorf("band = %q, want saudavel", hs.Band)
@@ -109,14 +109,14 @@ func TestHealthScoreWithHistory(t *testing.T) {
 			t.Errorf("componente incompleto: %+v", c)
 		}
 	}
-	if byKey["comprometimento_renda"] != 100 || byKey["folga_mensal"] != 100 || byKey["liquidez"] != 100 || byKey["peso_dividas"] != 95 {
+	if byKey["comprometimento_renda"] != 100 || byKey["folga_mensal"] != 100 || byKey["liquidez"] != 100 || byKey["peso_dividas"] != 98 {
 		t.Errorf("scores por componente = %+v", byKey)
 	}
 	in := hs.Inputs
 	if in == nil {
 		t.Fatal("inputs ausente")
 	}
-	if in.MonthlyIncomeCents != 200000 || in.IncomeSource != "history" || in.MonthlyExpenseCents != 50000 ||
+	if in.MonthlyIncomeCents != 600000 || in.IncomeSource != "history" || in.MonthlyExpenseCents != 150000 ||
 		in.MonthlyDebtInstallmentsCents != 10000 || in.MinCardPaymentCents != 0 ||
 		in.CardOutstandingCents != 0 || in.DebtOutstandingCents != 120000 || in.BalanceTotalCents != 750000 {
 		t.Errorf("inputs = %+v", in)

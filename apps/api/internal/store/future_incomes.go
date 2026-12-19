@@ -204,7 +204,11 @@ func ReceiveFutureIncome(ctx context.Context, pool *pgxpool.Pool, householdID, c
 		return FutureIncome{}, Transaction{}, err
 	}
 	if recurrence == "monthly" {
-		next := finance.NextMonthlyAfter(expectedOn, occurredOn)
+		after := occurredOn
+		if after.Before(expectedOn) {
+			after = expectedOn
+		}
+		next := finance.NextMonthlyAfter(expectedOn, after)
 		if _, err := tx.Exec(ctx,
 			`UPDATE future_incomes SET expected_on = $3, received_transaction_id = $4, updated_at = now()
 			  WHERE household_id = $1 AND id = $2`, householdID, id, next, txID); err != nil {

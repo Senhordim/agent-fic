@@ -220,6 +220,8 @@ func (s *Server) handleUpdateCreditCard(w http.ResponseWriter, r *http.Request, 
 			writeError(w, http.StatusNotFound, codeNotFound, "cartão não encontrado")
 		case errors.Is(err, store.ErrDuplicate):
 			writeError(w, http.StatusConflict, codeConflict, "já existe um cartão com esse nome")
+		case errors.Is(err, store.ErrCardHasPayments):
+			writeError(w, http.StatusConflict, codeConflict, "não é possível alterar o dia de fechamento de um cartão com pagamentos registrados")
 		case errors.Is(err, store.ErrConflict):
 			writeError(w, http.StatusConflict, codeConflict, "cartão com faturas em aberto não pode ser arquivado")
 		default:

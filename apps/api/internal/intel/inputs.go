@@ -25,6 +25,7 @@ func ScoreInputsFor(ctx context.Context, pool *pgxpool.Pool, householdID uuid.UU
 	monthStart, _ := finance.MonthRange(today)
 
 	var incomeSum, expenseBankSum, purchasesSum int64
+	incomeMonths, expenseMonths := 0, 0
 	for i := 3; i >= 1; i-- {
 		first := finance.AddMonths(monthStart, -i)
 		_, last := finance.MonthRange(first)
@@ -33,8 +34,21 @@ func ScoreInputsFor(ctx context.Context, pool *pgxpool.Pool, householdID uuid.UU
 			return out, err
 		}
 		incomeSum += flow.IncomeCents
+		if flow.IncomeCents > 0 {
+			incomeMonths++
+		}
+		monthExpense := flow.BankExpenseCents + flow.PurchaseExpenseCents
 		expenseBankSum += flow.BankExpenseCents
 		purchasesSum += flow.PurchaseExpenseCents
+		if monthExpense > 0 {
+			expenseMonths++
+		}
+	}
+	if incomeMonths == 0 {
+		incomeMonths = 1
+	}
+	if expenseMonths == 0 {
+		expenseMonths = 1
 	}
 
 	monthFirst, monthLast := finance.MonthRange(today)
@@ -46,8 +60,8 @@ func ScoreInputsFor(ctx context.Context, pool *pgxpool.Pool, householdID uuid.UU
 		return out, err
 	}
 
-	out.MonthlyExpenseCents = (expenseBankSum + purchasesSum) / 3
-	out.MonthlyIncomeCents = incomeSum / 3
+	out.MonthlyExpenseCents = (expenseBankSum + purchasesSum) / int64(expenseMonths)
+	out.MonthlyIncomeCents = incomeSum / int64(incomeMonths)
 	if out.MonthlyIncomeCents > 0 {
 		out.IncomeSource = "history"
 	} else if expectedFuture > 0 {

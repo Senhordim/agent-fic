@@ -227,3 +227,83 @@ func TestDeleteUserAccount(t *testing.T) {
 		t.Errorf("novo cadastro de D = %d", rec.Code)
 	}
 }
+
+func TestExportHouseholdScopesChatAndUsageToRequester(t *testing.T) {
+	pool := testutil.NewTestPool(t)
+	s := NewServer(testCfg(), pool)
+	s.now = fixedNow
+	h := s.Handler()
+	cookieA, _ := registerUser(t, h, "ana@example.com")
+	createHousehold(t, h, cookieA, "Casa A")
+	code := createInvite(t, h, cookieA)
+	cookieB, _ := registerUser(t, h, "bia@example.com")
+	if rec, _ := do(t, h, http.MethodPost, "/v1/invites/accept", map[string]string{"code": code}, cookieB); rec.Code != http.StatusOK {
+		t.Fatalf("B aceitar convite = %d %s", rec.Code, rec.Body.String())
+	}
+	threadA := newThreadAPI(t, h, cookieA)
+	threadB := newThreadAPI(t, h, cookieB)
+	for _, item := range []struct {
+		cookie *http.Cookie
+		thread string
+		text   string
+	}{
+		{cookieA, threadA, "Segredo da Ana"},
+		{cookieB, threadB, "Segredo da Bia"},
+	} {
+		body := map[string]any{"messages": []map[string]any{
+			{"id": "m1", "role": "user", "parts": []map[string]string{{"type": "text", "text": item.text}}},
+		}}
+		if rec, _ := do(t, h, http.MethodPut, "/v1/chat/threads/"+item.thread+"/messages", body, item.cookie); rec.Code != http.StatusOK {
+			t.Fatalf("PUT messages = %d %s", rec.Code, rec.Body.String())
+		}
+	}
+	if rec, _ := do(t, h, http.MethodPost, "/v1/llm-usage", map[string]any{"model": "modelo-ana", "input_tokens": 10, "output_tokens": 5, "cost_usd": 0.001}, cookieA); rec.Code != http.StatusCreated {
+		t.Fatalf("POST usage A = %d %s", rec.Code, rec.Body.String())
+	}
+	if rec, _ := do(t, h, http.MethodPost, "/v1/llm-usage", map[string]any{"model": "modelo-bia", "input_tokens": 10, "output_tokens": 5, "cost_usd": 0.001}, cookieB); rec.Code != http.StatusCreated {
+		t.Fatalf("POST usage B = %d %s", rec.Code, rec.Body.String())
+	}
+
+	for _, tc := range []struct {
+		name       string
+		cookie     *http.Cookie
+		wantThread string
+		wantText   string
+		otherText  string
+		otherModel string
+		wantModel  string
+	}{
+		{"ana", cookieA, threadA, "Segredo da Ana", "Segredo da Bia", "modelo-bia", "modelo-ana"},
+		{"bia", cookieB, threadB, "Segredo da Bia", "Segredo da Ana", "modelo-ana", "modelo-bia"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			rec, _ := do(t, h, http.MethodGet, "/v1/households/export", nil, tc.cookie)
+			if rec.Code != http.StatusOK {
+				t.Fatalf("export = %d %s", rec.Code, rec.Body.String())
+			}
+			body := rec.Body.String()
+			for _, secret := range []string{tc.otherText, tc.otherModel} {
+				if strings.Contains(body, secret) {
+					t.Errorf("export vazou %q", secret)
+				}
+			}
+			var out struct {
+				ChatThreads  []map[string]any `json:"chat_threads"`
+				ChatMessages []map[string]any `json:"chat_messages"`
+				LLMUsage     []map[string]any `json:"llm_usage"`
+			}
+			if err := json.Unmarshal(rec.Body.Bytes(), &out); err != nil {
+				t.Fatalf("decode: %v", err)
+			}
+			if len(out.ChatThreads) != 1 || out.ChatThreads[0]["id"] != tc.wantThread {
+				t.Errorf("threads = %+v", out.ChatThreads)
+			}
+			if len(out.ChatMessages) != 1 || !strings.Contains(body, tc.wantText) {
+				t.Errorf("messages = %+v", out.ChatMessages)
+			}
+			if len(out.LLMUsage) != 1 || out.LLMUsage[0]["model"] != tc.wantModel {
+				t.Errorf("usage = %+v", out.LLMUsage)
+			}
+		})
+	}
+}

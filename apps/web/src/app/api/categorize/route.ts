@@ -3,6 +3,13 @@ import { generateText } from "ai";
 import { z } from "zod";
 import { goFetch } from "@/lib/agent/api";
 import { chatModel } from "@/lib/agent/provider";
+import { LlmUsageError, meteredGenerate } from "@/lib/agent/usage";
+import {
+  chunkEntries,
+  heuristicCategorySuggestions,
+  type CategorizeEntry,
+  type CategorySuggestion,
+} from "@/lib/agent/categorize-fallback";
 import type { Category } from "@/lib/types";
 import { counterpartyKey } from "@/lib/movement-display";
 
@@ -10,6 +17,8 @@ export const runtime = "nodejs";
 export const maxDuration = 90;
 
 const MAX_ENTRIES = 100;
+const AI_CHUNK_SIZE = 25;
+const ATTEMPT_TIMEOUTS_MS = [20_000, 25_000] as const;
 
 const SYSTEM_PROMPT = `Você classifica lançamentos financeiros em categorias existentes de uma casa.
 Receberá uma lista de lançamentos (fitid, description, kind) e uma lista de categorias (id, name, kind).
@@ -129,51 +138,140 @@ export async function POST(req: NextRequest): Promise<Response> {
     return Response.json({ suggestions: ruleSuggestions });
   }
 
-  try {
-    const model = chatModel();
+  const model = (() => {
+    try {
+      return chatModel();
+    } catch {
+      return null;
+    }
+  })();
+  const aiEntries: CategorizeEntry[] = entriesForAi.map((e) => ({
+    id: e.id,
+    kind: e.kind,
+    description: e.description,
+  }));
+  const categoriesForAi = activeCategories.map((c) => ({
+    id: c.id,
+    name: c.name,
+    kind: c.kind,
+  }));
+
+  async function generateChunk(chunk: CategorizeEntry[]): Promise<CategorySuggestion[]> {
+    if (!model) throw new Error("OPENROUTER_API_KEY não configurada");
+    const kinds = new Set(chunk.map((e) => e.kind));
     const prompt =
       "MOVES_CATEGORIZE\n" +
       JSON.stringify({
-        entries: entriesForAi.map((e) => ({
+        entries: chunk.map((e) => ({
           fitid: e.id,
           description: e.description,
           kind: e.kind,
         })),
-        categories: activeCategories.map((c) => ({
-          id: c.id,
-          name: c.name,
-          kind: c.kind,
-        })),
+        categories: categoriesForAi.filter((c) => kinds.has(c.kind)),
       });
-    const result = await generateText({
-      model,
-      system: SYSTEM_PROMPT,
-      prompt,
-      temperature: 0.1,
-      maxOutputTokens: 4000,
-      abortSignal: AbortSignal.timeout(60_000),
-    });
-    const jsonText = extractJson(result.text);
-    if (!jsonText) {
-      return Response.json(
-        { suggestions: [], error: "A IA não retornou sugestões válidas." },
-        { status: 200 },
+    const chunkIds = new Set(chunk.map((e) => e.id));
+    let lastError: unknown = null;
+    for (let attempt = 0; attempt < ATTEMPT_TIMEOUTS_MS.length; attempt++) {
+      try {
+        const result = await meteredGenerate(cookie, () =>
+          generateText({
+            model,
+            system: SYSTEM_PROMPT,
+            prompt,
+            temperature: 0.1,
+            maxOutputTokens: Math.min(2000, 120 + chunk.length * 35),
+            abortSignal: AbortSignal.timeout(ATTEMPT_TIMEOUTS_MS[attempt]),
+          }),
+        );
+        const jsonText = extractJson(result.text);
+        if (!jsonText) continue;
+        const parsed = suggestionSchema.safeParse(JSON.parse(jsonText));
+        if (!parsed.success) continue;
+        return parsed.data.suggestions.filter((s) => {
+          const entry = entryById.get(s.fitid);
+          const category = catById.get(s.category_id);
+          return Boolean(
+            entry &&
+              chunkIds.has(s.fitid) &&
+              category &&
+              category.kind === entry.kind,
+          );
+        });
+      } catch (err) {
+        if (err instanceof LlmUsageError) throw err;
+        lastError = err;
+      }
+    }
+    throw lastError instanceof Error ? lastError : new Error("A IA não retornou sugestões válidas.");
+  }
+
+  try {
+    const chunks = chunkEntries(aiEntries, AI_CHUNK_SIZE);
+    const settled = await Promise.allSettled(chunks.map((chunk) => generateChunk(chunk)));
+    const suggestions: CategorySuggestion[] = [...ruleSuggestions];
+    let aiFailure: unknown = null;
+    for (const result of settled) {
+      if (result.status === "fulfilled") {
+        suggestions.push(...result.value);
+      } else if (result.reason instanceof LlmUsageError && result.reason.status === 429) {
+        if (!aiFailure) aiFailure = result.reason;
+      } else if (!aiFailure) {
+        aiFailure = result.reason;
+      }
+    }
+    if (aiFailure instanceof LlmUsageError && aiFailure.status === 429 && suggestions.length === 0) {
+      return errorResponse(429, "rate_limited", aiFailure.message);
+    }
+    if (aiFailure instanceof LlmUsageError && (aiFailure.status === 401 || aiFailure.status === 403)) {
+      if (suggestions.length === 0) {
+        if (aiFailure.status === 401) return errorResponse(401, "unauthorized", "Faça login para continuar.");
+        return errorResponse(403, "household_required", "Crie ou entre em uma casa para categorizar lançamentos.");
+      }
+    }
+    if (aiFailure && suggestions.length === ruleSuggestions.length) {
+      // IA indisponível/demorou: aplica fallback determinístico por palavras-chave.
+      const message = aiFailure instanceof Error ? aiFailure.message.slice(0, 200) : "";
+      console.error(`[categorize] IA indisponível; usando fallback local: ${message}`);
+      const fallback = heuristicCategorySuggestions(aiEntries, categoriesForAi);
+      if (fallback.length > 0) {
+        return Response.json({
+          suggestions: [...suggestions, ...fallback],
+          error: "A IA não respondeu a tempo; sugestões básicas aplicadas. Revise antes de salvar.",
+        });
+      }
+      if (ruleSuggestions.length > 0) {
+        return Response.json({
+          suggestions: ruleSuggestions,
+          error: "Não foi possível sugerir categorias com IA agora. Escolha manualmente.",
+        });
+      }
+      return errorResponse(
+        502,
+        "upstream_error",
+        "Não foi possível sugerir categorias com IA agora. Escolha manualmente.",
       );
     }
-    const parsed = suggestionSchema.safeParse(JSON.parse(jsonText));
-    if (!parsed.success) {
-      return Response.json(
-        { suggestions: [], error: "A IA não retornou sugestões válidas." },
-        { status: 200 },
-      );
+    if (aiFailure) {
+      const missing = aiEntries.filter((entry) => !suggestions.some((s) => s.fitid === entry.id));
+      const fallback = heuristicCategorySuggestions(missing, categoriesForAi);
+      suggestions.push(...fallback);
+      return Response.json({
+        suggestions,
+        error: "Algumas sugestões da IA falharam; revise as sugestões restantes.",
+      });
     }
-    const suggestions = parsed.data.suggestions.filter((s) => {
-      const entry = entryById.get(s.fitid);
-      const category = catById.get(s.category_id);
-      return Boolean(entry && category && category.kind === entry.kind);
-    });
-    return Response.json({ suggestions: [...ruleSuggestions, ...suggestions] });
+    // Preenche eventuais entradas não respondidas com fallback local.
+    const missing = aiEntries.filter((entry) => !suggestions.some((s) => s.fitid === entry.id));
+    suggestions.push(...heuristicCategorySuggestions(missing, categoriesForAi));
+    return Response.json({ suggestions });
   } catch (err) {
+    if (err instanceof LlmUsageError) {
+      if (err.status === 429) return errorResponse(429, "rate_limited", err.message);
+      if (err.status === 401) return errorResponse(401, "unauthorized", "Faça login para continuar.");
+      if (err.status === 403) {
+        return errorResponse(403, "household_required", "Crie ou entre em uma casa para categorizar lançamentos.");
+      }
+    }
     const message = (err instanceof Error ? err.message : "").slice(0, 200);
     console.error(`[categorize] sugestão indisponível: ${message}`);
     if (ruleSuggestions.length > 0) {

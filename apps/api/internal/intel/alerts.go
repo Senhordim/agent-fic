@@ -80,8 +80,15 @@ func Evaluate(ctx context.Context, pool *pgxpool.Pool, householdID uuid.UUID, no
 	period := periodOf(today)
 	monthFirst, monthLast := finance.MonthRange(today)
 	inserted := 0
+	activeKeys := make([]string, 0, 16)
+	activeSet := make(map[string]bool)
 
 	add := func(in store.AlertInput) error {
+		key := in.DedupeKey + "|" + in.Period
+		if !activeSet[key] {
+			activeSet[key] = true
+			activeKeys = append(activeKeys, key)
+		}
 		ok, err := store.InsertAlert(ctx, pool, householdID, in, now)
 		if err != nil {
 			return err
@@ -337,6 +344,9 @@ func Evaluate(ctx context.Context, pool *pgxpool.Pool, householdID uuid.UUID, no
 		}
 	}
 
+	if _, err := store.ResolveStaleAlerts(ctx, pool, householdID, activeKeys, now); err != nil {
+		return inserted, err
+	}
 	return inserted, nil
 }
 

@@ -210,7 +210,7 @@ func MovementTotals(ctx context.Context, pool *pgxpool.Pool, householdID uuid.UU
 		  AND (m.category_id IS NULL OR lower(trim(m.cat_name)) IN ('outros', 'outros ganhos'))
 		  AND NOT (translate(lower(m.description), 'áàâãäéèêëíìîïóòôõöúùûüç', 'aaaaaeeeeiiiiooooouuuuc') ~ '`+finance.InvestmentSQLPattern+`')`)
 	}
-	flow := NonFlowCondition("m")
+	flow := "m.card_payment_id IS NULL AND " + NonFlowCondition("m")
 	q := `SELECT
 	  COALESCE(SUM(CASE WHEN m.kind = 'income' AND ` + flow + ` THEN m.amount_cents ELSE 0 END), 0),
 	  COALESCE(SUM(CASE WHEN m.kind = 'expense' AND ` + flow + ` THEN m.amount_cents ELSE 0 END), 0)

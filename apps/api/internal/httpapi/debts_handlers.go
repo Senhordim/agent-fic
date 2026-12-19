@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"encoding/json"
 	"errors"
 	"net/http"
 	"strings"
@@ -38,6 +39,44 @@ func balanceUpdateToJSON(u store.DebtBalanceUpdate) map[string]any {
 		"note":                   u.Note,
 		"created_at":             u.CreatedAt.UTC().Format(time.RFC3339),
 	}
+}
+
+type nullableInt struct {
+	Set   bool
+	Value *int
+}
+
+func (n *nullableInt) UnmarshalJSON(data []byte) error {
+	n.Set = true
+	if string(data) == "null" {
+		n.Value = nil
+		return nil
+	}
+	var v int
+	if err := json.Unmarshal(data, &v); err != nil {
+		return err
+	}
+	n.Value = &v
+	return nil
+}
+
+type nullableInt64 struct {
+	Set   bool
+	Value *int64
+}
+
+func (n *nullableInt64) UnmarshalJSON(data []byte) error {
+	n.Set = true
+	if string(data) == "null" {
+		n.Value = nil
+		return nil
+	}
+	var v int64
+	if err := json.Unmarshal(data, &v); err != nil {
+		return err
+	}
+	n.Value = &v
+	return nil
 }
 
 func validDebtKind(k string) bool {
@@ -169,21 +208,46 @@ func (s *Server) handleUpdateDebt(w http.ResponseWriter, r *http.Request, ac aut
 		return
 	}
 	var req struct {
-		Name                   *string `json:"name"`
-		Creditor               *string `json:"creditor"`
-		Kind                   *string `json:"kind"`
-		InterestRateMonthlyBps *int    `json:"interest_rate_monthly_bps"`
-		InstallmentAmountCents *int64  `json:"installment_amount_cents"`
-		InstallmentsRemaining  *int    `json:"installments_remaining"`
-		DueDay                 *int    `json:"due_day"`
-		Notes                  *string `json:"notes"`
+		Name                   *string       `json:"name"`
+		Creditor               *string       `json:"creditor"`
+		Kind                   *string       `json:"kind"`
+		InterestRateMonthlyBps nullableInt   `json:"interest_rate_monthly_bps"`
+		InstallmentAmountCents nullableInt64 `json:"installment_amount_cents"`
+		InstallmentsRemaining  nullableInt   `json:"installments_remaining"`
+		DueDay                 nullableInt   `json:"due_day"`
+		Notes                  *string       `json:"notes"`
 	}
 	if !decodeJSON(w, r, &req) {
 		return
 	}
-	up := store.DebtUpdate{
-		InterestRateMonthlyBps: req.InterestRateMonthlyBps, InstallmentAmountCents: req.InstallmentAmountCents,
-		InstallmentsRemaining: req.InstallmentsRemaining, DueDay: req.DueDay,
+	up := store.DebtUpdate{}
+	if req.InterestRateMonthlyBps.Set {
+		if req.InterestRateMonthlyBps.Value == nil {
+			up.ClearInterestRate = true
+		} else {
+			up.InterestRateMonthlyBps = req.InterestRateMonthlyBps.Value
+		}
+	}
+	if req.InstallmentAmountCents.Set {
+		if req.InstallmentAmountCents.Value == nil {
+			up.ClearInstallmentAmount = true
+		} else {
+			up.InstallmentAmountCents = req.InstallmentAmountCents.Value
+		}
+	}
+	if req.InstallmentsRemaining.Set {
+		if req.InstallmentsRemaining.Value == nil {
+			up.ClearInstallmentsRemaining = true
+		} else {
+			up.InstallmentsRemaining = req.InstallmentsRemaining.Value
+		}
+	}
+	if req.DueDay.Set {
+		if req.DueDay.Value == nil {
+			up.ClearDueDay = true
+		} else {
+			up.DueDay = req.DueDay.Value
+		}
 	}
 	if req.Name != nil {
 		name := strings.TrimSpace(*req.Name)
@@ -208,7 +272,7 @@ func (s *Server) handleUpdateDebt(w http.ResponseWriter, r *http.Request, ac aut
 		}
 		up.Kind = req.Kind
 	}
-	if msg := validDebtDates(req.DueDay, req.InterestRateMonthlyBps, req.InstallmentAmountCents, req.InstallmentsRemaining); msg != "" {
+	if msg := validDebtDates(up.DueDay, up.InterestRateMonthlyBps, up.InstallmentAmountCents, up.InstallmentsRemaining); msg != "" {
 		writeError(w, http.StatusBadRequest, codeValidation, msg)
 		return
 	}

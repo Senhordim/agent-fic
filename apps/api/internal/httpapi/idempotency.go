@@ -2,6 +2,7 @@ package httpapi
 
 import (
 	"bytes"
+	"context"
 	"crypto/sha256"
 	"errors"
 	"io"
@@ -91,13 +92,14 @@ func (s *Server) idempotent(next func(http.ResponseWriter, *http.Request, authCt
 		if cap.status == 0 {
 			cap.status = http.StatusOK
 		}
+		finishCtx := context.WithoutCancel(r.Context())
 		if cap.status >= 200 && cap.status < 300 {
-			if err := store.CompleteIdempotencyKey(r.Context(), s.pool, *ac.HouseholdID, key, cap.status, cap.buf.String()); err != nil {
+			if err := store.CompleteIdempotencyKey(finishCtx, s.pool, *ac.HouseholdID, key, cap.status, cap.buf.String()); err != nil {
 				s.internalError(w, r, err)
 				return
 			}
 		} else {
-			if err := store.ReleaseIdempotencyKey(r.Context(), s.pool, *ac.HouseholdID, key); err != nil {
+			if err := store.ReleaseIdempotencyKey(finishCtx, s.pool, *ac.HouseholdID, key); err != nil {
 				s.internalError(w, r, err)
 				return
 			}
