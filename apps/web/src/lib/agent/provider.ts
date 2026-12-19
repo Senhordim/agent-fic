@@ -22,7 +22,25 @@ function fallbackModels(): string[] {
     .filter(Boolean);
 }
 
-/** Modelo do OpenRouter com roteamento sem coleta de dados e fallback permitido. */
+function dataCollectionPolicy(): "allow" | "deny" {
+  return process.env.OPENROUTER_DATA_COLLECTION?.trim().toLowerCase() === "allow"
+    ? "allow"
+    : "deny";
+}
+
+function providerOrder(): string[] {
+  return (process.env.OPENROUTER_PROVIDER_ORDER ?? "")
+    .split(",")
+    .map((p) => cleanModelId(p))
+    .filter(Boolean);
+}
+
+/**
+ * Modelo do OpenRouter com roteamento configurável.
+ * Por padrão exige provedores sem coleta/treino (`data_collection: deny`);
+ * `OPENROUTER_DATA_COLLECTION=allow` libera provedores que treinam (ex.: BYOK
+ * DeepSeek) e `OPENROUTER_PROVIDER_ORDER` prioriza slugs de provedor (ex.: deepseek).
+ */
 export function chatModel() {
   const apiKey = process.env.OPENROUTER_API_KEY?.trim();
   if (!apiKey) {
@@ -35,8 +53,13 @@ export function chatModel() {
     compatibility: "strict",
   });
   const fallbacks = fallbackModels();
+  const order = providerOrder();
   return openrouter(chatModelId(), {
-    provider: { data_collection: "deny", allow_fallbacks: true },
+    provider: {
+      data_collection: dataCollectionPolicy(),
+      allow_fallbacks: true,
+      ...(order.length > 0 ? { order } : {}),
+    },
     usage: { include: true },
     ...(fallbacks.length > 0 ? { models: fallbacks } : {}),
   });

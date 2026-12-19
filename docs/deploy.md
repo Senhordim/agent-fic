@@ -50,9 +50,17 @@ fly secrets set -a financas-domestica-api 'DATABASE_URL=postgres://USUARIO:SENHA
 fly secrets set -a financas-domestica-web 'OPENROUTER_API_KEY=sk-or-...'
 # opcionais:
 # OPENROUTER_MODEL=openai/gpt-5-mini            (default)
-# OPENROUTER_MODEL_FALLBACKS=openai/gpt-4.1-mini,openai/gpt-4o-mini
+# OPENROUTER_MODEL_FALLBACKS=openrouter/free,deepseek/deepseek-v4.1-flash-1214
+# OPENROUTER_DATA_COLLECTION=deny               (padrão; `allow` libera provedores que treinam, ex.: BYOK DeepSeek)
+# OPENROUTER_PROVIDER_ORDER=deepseek            (opcional: prioriza slugs de provedor na rotação)
 # CHAT_RATE_LIMIT_PER_HOUR=20                   (limite por usuário/hora)
 ```
+
+Para usar uma chave BYOK da DeepSeek: configure `OPENROUTER_DATA_COLLECTION=allow`,
+`OPENROUTER_PROVIDER_ORDER=deepseek` e inclua `deepseek/deepseek-v4.1-flash-1214` em
+`OPENROUTER_MODEL_FALLBACKS`; além disso, habilite em **OpenRouter → Settings → Privacy**
+os endpoints pagos que podem treinar dados (o endpoint oficial da DeepSeek é bloqueado
+pela política de privacidade padrão). Isso troca privacidade por uso da sua própria chave.
 
 > No dashboard do Fly, cole o valor **sem aspas**; via CLI, as aspas do shell não
 > entram no valor. O app remove aspas acidentais em `OPENROUTER_MODEL`/fallbacks,
