@@ -33,15 +33,12 @@ func NewTestPool(t *testing.T) *pgxpool.Pool {
 		t.Fatalf("TEST_DATABASE_URL deve apontar para um banco terminado em _test (recusado para proteger o banco de desenvolvimento)")
 	}
 	ctx := context.Background()
-	if err := store.Migrate(ctx, dbURL, "up"); err != nil {
-		t.Fatalf("migrate up: %v", err)
-	}
 	pool, err := store.Connect(ctx, dbURL)
 	if err != nil {
 		t.Fatalf("connect: %v", err)
 	}
 	// Serializa testes que compartilham o banco entre pacotes: cada teste segura
-	// um advisory lock exclusivo enquanto trunca e executa.
+	// um advisory lock exclusivo desde antes das migrações até o cleanup.
 	lockConn, err := pool.Acquire(ctx)
 	if err != nil {
 		pool.Close()
@@ -52,6 +49,12 @@ func NewTestPool(t *testing.T) *pgxpool.Pool {
 		lockConn.Release()
 		pool.Close()
 		t.Fatalf("advisory lock: %v", err)
+	}
+	if err := store.Migrate(ctx, dbURL, "up"); err != nil {
+		_, _ = lockConn.Exec(context.Background(), `SELECT pg_advisory_unlock($1)`, lockKey)
+		lockConn.Release()
+		pool.Close()
+		t.Fatalf("migrate up: %v", err)
 	}
 	if _, err := pool.Exec(ctx, `TRUNCATE households, users, sessions, invites, household_members,
 		categories, bank_accounts, credit_cards, purchases, transactions, card_payments,
