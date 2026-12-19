@@ -8,6 +8,7 @@ import { Progress } from "@/components/ui/progress";
 import { HealthCard } from "@/components/health/health-card";
 import { AlertItem } from "@/components/alerts/alert-item";
 import { ProjectionCard } from "@/components/cashflow/projection-card";
+import { InstallPrompt } from "@/components/pwa/install-prompt";
 
 export const dynamic = "force-dynamic";
 
@@ -23,6 +24,8 @@ export default async function InicioPage() {
   return (
     <div className="space-y-5 px-4 py-5">
       <h1 className="text-lg font-semibold">Início</h1>
+
+      <InstallPrompt />
 
       <HealthCard health={health} />
 
