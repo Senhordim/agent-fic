@@ -1,10 +1,28 @@
 import type { components } from "@/lib/api-types";
 
-export type User = components["schemas"]["User"];
-export type HouseholdRef = components["schemas"]["HouseholdRef"];
-export type Member = components["schemas"]["Member"];
-export type AuthResponse = components["schemas"]["AuthResponse"];
-export type MeResponse = components["schemas"]["MeResponse"];
-export type CreateHouseholdResponse = components["schemas"]["CreateHouseholdResponse"];
-export type CurrentHouseholdResponse = components["schemas"]["CurrentHouseholdResponse"];
-export type InviteResponse = components["schemas"]["InviteResponse"];
+type Schemas = components["schemas"];
+
+export type User = Schemas["User"];
+export type HouseholdRef = Schemas["HouseholdRef"];
+export type Member = Schemas["Member"];
+export type AuthResponse = Schemas["AuthResponse"];
+export type MeResponse = Schemas["MeResponse"];
+export type CreateHouseholdResponse = Schemas["CreateHouseholdResponse"];
+export type CurrentHouseholdResponse = Schemas["CurrentHouseholdResponse"];
+export type InviteResponse = Schemas["InviteResponse"];
+
+export type Category = Schemas["Category"];
+export type BankAccount = Schemas["BankAccount"];
+export type CreditCard = Schemas["CreditCard"];
+export type Purchase = Schemas["Purchase"];
+export type Transaction = Schemas["Transaction"];
+export type InstallmentItem = Schemas["InstallmentItem"];
+export type Invoice = Schemas["Invoice"];
+export type CardPaymentResponse = Schemas["CardPaymentResponse"];
+export type FutureIncome = Schemas["FutureIncome"];
+export type Debt = Schemas["Debt"];
+export type DebtBalanceUpdate = Schemas["DebtBalanceUpdate"];
+export type DebtDetailResponse = Schemas["DebtDetailResponse"];
+export type Movement = Schemas["Movement"];
+export type Dashboard = Schemas["Dashboard"];
+export type TransferResponse = Schemas["TransferResponse"];
