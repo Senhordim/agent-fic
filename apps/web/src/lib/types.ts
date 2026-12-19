@@ -26,3 +26,10 @@ export type DebtDetailResponse = Schemas["DebtDetailResponse"];
 export type Movement = Schemas["Movement"];
 export type Dashboard = Schemas["Dashboard"];
 export type TransferResponse = Schemas["TransferResponse"];
+
+export type HealthScore = Schemas["HealthScoreResponse"];
+export type Cashflow = Schemas["CashflowResponse"];
+export type Alert = Schemas["Alert"];
+export type AlertsResponse = Schemas["AlertsResponse"];
+export type SimulateResponse = Schemas["SimulateResponse"];
+export type SimStrategyResult = Schemas["SimStrategyResult"];

@@ -1,19 +1,48 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { appApi } from "@/lib/api-server";
-import type { Dashboard } from "@/lib/types";
+import type { AlertsResponse, Cashflow, Dashboard, HealthScore } from "@/lib/types";
 import { formatBRL, formatDateBR } from "@/lib/format";
 import { MovementRow } from "@/components/movements/movement-row";
 import { Progress } from "@/components/ui/progress";
+import { HealthCard } from "@/components/health/health-card";
+import { AlertItem } from "@/components/alerts/alert-item";
+import { ProjectionCard } from "@/components/cashflow/projection-card";
 
 export const dynamic = "force-dynamic";
 
 export default async function InicioPage() {
-  const d = await appApi<Dashboard>("/v1/dashboard");
+  const [d, health, cashflow, alerts] = await Promise.all([
+    appApi<Dashboard>("/v1/dashboard"),
+    appApi<HealthScore>("/v1/health-score"),
+    appApi<Cashflow>("/v1/cashflow?days=30"),
+    appApi<AlertsResponse>("/v1/alerts?unread=true"),
+  ]);
+  const unreadAlerts = alerts.items.slice(0, 3);
 
   return (
     <div className="space-y-5 px-4 py-5">
       <h1 className="text-lg font-semibold">Início</h1>
+
+      <HealthCard health={health} />
+
+      {unreadAlerts.length > 0 && (
+        <section className="space-y-2">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-semibold">Alertas</h2>
+            <Link href="/mais/alertas" className="text-xs text-muted-foreground underline underline-offset-2">
+              Ver todos
+            </Link>
+          </div>
+          <ul className="divide-y overflow-hidden rounded-xl border bg-card">
+            {unreadAlerts.map((a) => (
+              <li key={a.id}>
+                <AlertItem alert={a} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section className="grid gap-3">
         <div className="rounded-xl border bg-card p-4">
@@ -64,6 +93,8 @@ export default async function InicioPage() {
           </ul>
         )}
       </section>
+
+      <ProjectionCard cashflow={cashflow} />
 
       <section className="rounded-xl border bg-card p-4">
         <h2 className="text-sm font-semibold">Resumo do mês</h2>
