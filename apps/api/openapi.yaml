@@ -1247,6 +1247,123 @@ paths:
         "403":
           $ref: "#/components/responses/Forbidden"
 
+  /v1/health-score:
+    get:
+      operationId: getHealthScore
+      summary: Score de saúde financeira (determinístico)
+      responses:
+        "200":
+          description: Score ou dados insuficientes
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthScoreResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/cashflow:
+    get:
+      operationId: getCashflow
+      summary: Projeção de fluxo de caixa (compromissos conhecidos)
+      parameters:
+        - name: days
+          in: query
+          schema:
+            type: integer
+            enum: [30, 60, 90]
+            default: 30
+      responses:
+        "200":
+          description: Projeção diária
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CashflowResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/debt-strategies/simulate:
+    post:
+      operationId: simulateDebtStrategies
+      summary: Simula estratégias de quitação (avalanche, snowball, custom)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SimulateRequest"
+      responses:
+        "200":
+          description: Estratégias simuladas e comparação
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SimulateResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/alerts:
+    get:
+      operationId: listAlerts
+      summary: Alertas da casa (avalia regras sob demanda antes de listar)
+      parameters:
+        - name: unread
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Alertas e total de não lidos
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AlertsResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/alerts/read-all:
+    post:
+      operationId: readAllAlerts
+      summary: Marca todos os alertas como lidos
+      responses:
+        "200":
+          description: Quantidade atualizada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AlertReadAllResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/alerts/{id}/read:
+    post:
+      operationId: readAlert
+      summary: Marca um alerta como lido
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Alerta atualizado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Alert"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
 components:
   parameters:
     Id:
@@ -1904,3 +2021,182 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/Movement"
+    ScoreComponent:
+      type: object
+      required: [key, label, weight, score, value, explanation]
+      properties:
+        key: { type: string }
+        label: { type: string }
+        weight: { type: integer }
+        score: { type: integer }
+        value: { type: number }
+        explanation: { type: string }
+    ScoreInputs:
+      type: object
+      required: [monthly_income_cents, income_source, monthly_expense_cents, monthly_debt_installments_cents, min_card_payment_cents, card_outstanding_cents, debt_outstanding_cents, balance_total_cents]
+      properties:
+        monthly_income_cents: { type: integer, format: int64 }
+        income_source: { type: string, enum: [history, future_incomes] }
+        monthly_expense_cents: { type: integer, format: int64 }
+        monthly_debt_installments_cents: { type: integer, format: int64 }
+        min_card_payment_cents: { type: integer, format: int64 }
+        card_outstanding_cents: { type: integer, format: int64 }
+        debt_outstanding_cents: { type: integer, format: int64 }
+        balance_total_cents: { type: integer, format: int64 }
+    HealthScoreResponse:
+      type: object
+      required: [status, score_version, computed_at]
+      properties:
+        status: { type: string, enum: [ok, insufficient_data] }
+        score: { type: integer }
+        band: { type: string, enum: [saudavel, atencao, critico] }
+        score_version: { type: string }
+        computed_at: { type: string, format: date-time }
+        components:
+          type: array
+          items:
+            $ref: "#/components/schemas/ScoreComponent"
+        inputs:
+          $ref: "#/components/schemas/ScoreInputs"
+        missing:
+          type: array
+          items:
+            type: string
+    CashflowEvent:
+      type: object
+      required: [date, type, description, amount_cents, counts_as]
+      properties:
+        date: { type: string, format: date }
+        type: { type: string, enum: [future_income, card_invoice, debt_installment] }
+        description: { type: string }
+        amount_cents: { type: integer, format: int64 }
+        counts_as: { type: string, enum: [income, outflow] }
+    CashflowBucket:
+      type: object
+      required: [date, incomes_cents, outflows_cents, balance_cents]
+      properties:
+        date: { type: string, format: date }
+        incomes_cents: { type: integer, format: int64 }
+        outflows_cents: { type: integer, format: int64 }
+        balance_cents: { type: integer, format: int64 }
+    CashflowResponse:
+      type: object
+      required: [days, from, to, starting_balance_cents, ending_balance_cents, lowest_balance_cents, lowest_balance_date, first_negative_date, buckets, events]
+      properties:
+        days: { type: integer }
+        from: { type: string, format: date }
+        to: { type: string, format: date }
+        starting_balance_cents: { type: integer, format: int64 }
+        ending_balance_cents: { type: integer, format: int64 }
+        lowest_balance_cents: { type: integer, format: int64 }
+        lowest_balance_date: { type: string, format: date }
+        first_negative_date: { type: [string, "null"], format: date }
+        buckets:
+          type: array
+          items:
+            $ref: "#/components/schemas/CashflowBucket"
+        events:
+          type: array
+          items:
+            $ref: "#/components/schemas/CashflowEvent"
+    SimulateRequest:
+      type: object
+      required: [strategy]
+      properties:
+        strategy: { type: string, enum: [avalanche, snowball, custom] }
+        custom_order:
+          type: array
+          items: { type: string, format: uuid }
+        extra_monthly_cents: { type: integer, format: int64 }
+    SimTimelinePoint:
+      type: object
+      required: [month, total_balance_cents, interest_cents, paid_cents]
+      properties:
+        month: { type: integer }
+        total_balance_cents: { type: integer, format: int64 }
+        interest_cents: { type: integer, format: int64 }
+        paid_cents: { type: integer, format: int64 }
+    SimDebtSummary:
+      type: object
+      required: [debt_id, name, payoff_month, total_interest_cents, total_paid_cents]
+      properties:
+        debt_id: { type: string, format: uuid }
+        name: { type: string }
+        payoff_month: { type: integer }
+        total_interest_cents: { type: integer, format: int64 }
+        total_paid_cents: { type: integer, format: int64 }
+    SimStrategyResult:
+      type: object
+      required: [strategy, order, months, total_interest_cents, total_paid_cents, unpayable, timeline, debts]
+      properties:
+        strategy: { type: string }
+        order:
+          type: array
+          items: { type: string, format: uuid }
+        months: { type: integer }
+        total_interest_cents: { type: integer, format: int64 }
+        total_paid_cents: { type: integer, format: int64 }
+        unpayable: { type: boolean }
+        timeline:
+          type: array
+          items:
+            $ref: "#/components/schemas/SimTimelinePoint"
+        debts:
+          type: array
+          items:
+            $ref: "#/components/schemas/SimDebtSummary"
+    SimComparison:
+      type: object
+      required: [best_by_total_interest, best_by_months, interest_saved_cents]
+      properties:
+        best_by_total_interest: { type: string }
+        best_by_months: { type: string }
+        interest_saved_cents: { type: integer, format: int64 }
+    SimulateResponse:
+      type: object
+      required: [assumptions, alert, extra_monthly_cents_requested, extra_monthly_cents_used, strategies, comparison]
+      properties:
+        assumptions:
+          type: array
+          items: { type: string }
+        alert: { type: [string, "null"] }
+        extra_monthly_cents_requested: { type: integer, format: int64 }
+        extra_monthly_cents_used: { type: integer, format: int64 }
+        strategies:
+          type: object
+          properties:
+            avalanche: { $ref: "#/components/schemas/SimStrategyResult" }
+            snowball: { $ref: "#/components/schemas/SimStrategyResult" }
+            custom: { $ref: "#/components/schemas/SimStrategyResult" }
+        comparison:
+          $ref: "#/components/schemas/SimComparison"
+    Alert:
+      type: object
+      required: [id, type, severity, title, body, data, dedupe_key, period, read_at, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        type: { type: string }
+        severity: { type: string, enum: [info, warning, critical] }
+        title: { type: string }
+        body: { type: string }
+        data:
+          type: object
+          additionalProperties: true
+        dedupe_key: { type: string }
+        period: { type: string }
+        read_at: { type: [string, "null"], format: date-time }
+        created_at: { type: string, format: date-time }
+    AlertsResponse:
+      type: object
+      required: [items, unread_count]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Alert"
+        unread_count: { type: integer }
+    AlertReadAllResponse:
+      type: object
+      required: [updated]
+      properties:
+        updated: { type: integer }

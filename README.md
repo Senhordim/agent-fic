@@ -192,6 +192,19 @@ completo em `apps/api/openapi.yaml`. Listagens paginadas retornam
 | `GET` | `/v1/movements` | movimentos unificados (transações + compras) com filtros e cursor |
 | `GET` | `/v1/dashboard` | saldos, cartões/fatura corrente, dívidas ativas, resumo do mês e últimos movimentos |
 
+### Fase 3 — inteligência determinística
+
+| Método | Rota | Descrição |
+|---|---|---|
+| `GET` | `/v1/health-score` | score 0–100 (v1: comprometimento 30, folga 20, liquidez 25, peso das dívidas 25), faixa, componentes explicados; `insufficient_data` quando não há renda de referência |
+| `GET` | `/v1/cashflow?days=30\|60\|90` | projeção diária com entradas futuras, faturas e parcelas de dívidas; menor saldo e primeira data negativa |
+| `POST` | `/v1/debt-strategies/simulate` | simula avalanche/snowball/(custom) com aporte extra, alerta de folga, premissas e comparação |
+| `GET` | `/v1/alerts` | alertas da casa (avalia as 9 regras determinísticas sob demanda; dedupe por período) + `unread_count` |
+| `POST` | `/v1/alerts/{id}/read` · `/v1/alerts/read-all` | marca um/todos como lidos |
+
+O job `cmd/jobs` (`/jobs` na imagem da API) roda as mesmas regras para todas as casas e
+atualiza os snapshots mensais do score — agende com `fly machine run <imagem> /jobs --schedule hourly ...` (ver `docs/deploy.md`).
+
 ## Interface (Fase 2)
 
 PWA mobile-first em `apps/web` (viewport base 390×844, navegação inferior fixa:

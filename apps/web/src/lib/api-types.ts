@@ -566,6 +566,108 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/health-score": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Score de saúde financeira (determinístico) */
+        get: operations["getHealthScore"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cashflow": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Projeção de fluxo de caixa (compromissos conhecidos) */
+        get: operations["getCashflow"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/debt-strategies/simulate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Simula estratégias de quitação (avalanche, snowball, custom) */
+        post: operations["simulateDebtStrategies"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/alerts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Alertas da casa (avalia regras sob demanda antes de listar) */
+        get: operations["listAlerts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/alerts/read-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Marca todos os alertas como lidos */
+        post: operations["readAllAlerts"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/alerts/{id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Marca um alerta como lido */
+        post: operations["readAlert"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1116,6 +1218,168 @@ export interface components {
             debts_active_total_cents: number;
             month_summary: components["schemas"]["MonthSummary"];
             recent_movements: components["schemas"]["Movement"][];
+        };
+        ScoreComponent: {
+            key: string;
+            label: string;
+            weight: number;
+            score: number;
+            value: number;
+            explanation: string;
+        };
+        ScoreInputs: {
+            /** Format: int64 */
+            monthly_income_cents: number;
+            /** @enum {string} */
+            income_source: "history" | "future_incomes";
+            /** Format: int64 */
+            monthly_expense_cents: number;
+            /** Format: int64 */
+            monthly_debt_installments_cents: number;
+            /** Format: int64 */
+            min_card_payment_cents: number;
+            /** Format: int64 */
+            card_outstanding_cents: number;
+            /** Format: int64 */
+            debt_outstanding_cents: number;
+            /** Format: int64 */
+            balance_total_cents: number;
+        };
+        HealthScoreResponse: {
+            /** @enum {string} */
+            status: "ok" | "insufficient_data";
+            score?: number;
+            /** @enum {string} */
+            band?: "saudavel" | "atencao" | "critico";
+            score_version: string;
+            /** Format: date-time */
+            computed_at: string;
+            components?: components["schemas"]["ScoreComponent"][];
+            inputs?: components["schemas"]["ScoreInputs"];
+            missing?: string[];
+        };
+        CashflowEvent: {
+            /** Format: date */
+            date: string;
+            /** @enum {string} */
+            type: "future_income" | "card_invoice" | "debt_installment";
+            description: string;
+            /** Format: int64 */
+            amount_cents: number;
+            /** @enum {string} */
+            counts_as: "income" | "outflow";
+        };
+        CashflowBucket: {
+            /** Format: date */
+            date: string;
+            /** Format: int64 */
+            incomes_cents: number;
+            /** Format: int64 */
+            outflows_cents: number;
+            /** Format: int64 */
+            balance_cents: number;
+        };
+        CashflowResponse: {
+            days: number;
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            /** Format: int64 */
+            starting_balance_cents: number;
+            /** Format: int64 */
+            ending_balance_cents: number;
+            /** Format: int64 */
+            lowest_balance_cents: number;
+            /** Format: date */
+            lowest_balance_date: string;
+            /** Format: date */
+            first_negative_date: string | null;
+            buckets: components["schemas"]["CashflowBucket"][];
+            events: components["schemas"]["CashflowEvent"][];
+        };
+        SimulateRequest: {
+            /** @enum {string} */
+            strategy: "avalanche" | "snowball" | "custom";
+            custom_order?: string[];
+            /** Format: int64 */
+            extra_monthly_cents?: number;
+        };
+        SimTimelinePoint: {
+            month: number;
+            /** Format: int64 */
+            total_balance_cents: number;
+            /** Format: int64 */
+            interest_cents: number;
+            /** Format: int64 */
+            paid_cents: number;
+        };
+        SimDebtSummary: {
+            /** Format: uuid */
+            debt_id: string;
+            name: string;
+            payoff_month: number;
+            /** Format: int64 */
+            total_interest_cents: number;
+            /** Format: int64 */
+            total_paid_cents: number;
+        };
+        SimStrategyResult: {
+            strategy: string;
+            order: string[];
+            months: number;
+            /** Format: int64 */
+            total_interest_cents: number;
+            /** Format: int64 */
+            total_paid_cents: number;
+            unpayable: boolean;
+            timeline: components["schemas"]["SimTimelinePoint"][];
+            debts: components["schemas"]["SimDebtSummary"][];
+        };
+        SimComparison: {
+            best_by_total_interest: string;
+            best_by_months: string;
+            /** Format: int64 */
+            interest_saved_cents: number;
+        };
+        SimulateResponse: {
+            assumptions: string[];
+            alert: string | null;
+            /** Format: int64 */
+            extra_monthly_cents_requested: number;
+            /** Format: int64 */
+            extra_monthly_cents_used: number;
+            strategies: {
+                avalanche?: components["schemas"]["SimStrategyResult"];
+                snowball?: components["schemas"]["SimStrategyResult"];
+                custom?: components["schemas"]["SimStrategyResult"];
+            };
+            comparison: components["schemas"]["SimComparison"];
+        };
+        Alert: {
+            /** Format: uuid */
+            id: string;
+            type: string;
+            /** @enum {string} */
+            severity: "info" | "warning" | "critical";
+            title: string;
+            body: string;
+            data: {
+                [key: string]: unknown;
+            };
+            dedupe_key: string;
+            period: string;
+            /** Format: date-time */
+            read_at: string | null;
+            /** Format: date-time */
+            created_at: string;
+        };
+        AlertsResponse: {
+            items: components["schemas"]["Alert"][];
+            unread_count: number;
+        };
+        AlertReadAllResponse: {
+            updated: number;
         };
     };
     responses: {
@@ -2608,6 +2872,151 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+        };
+    };
+    getHealthScore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Score ou dados insuficientes */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HealthScoreResponse"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    getCashflow: {
+        parameters: {
+            query?: {
+                days?: 30 | 60 | 90;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Projeção diária */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CashflowResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    simulateDebtStrategies: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SimulateRequest"];
+            };
+        };
+        responses: {
+            /** @description Estratégias simuladas e comparação */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SimulateResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    listAlerts: {
+        parameters: {
+            query?: {
+                unread?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Alertas e total de não lidos */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlertsResponse"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    readAllAlerts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Quantidade atualizada */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlertReadAllResponse"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    readAlert: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Alerta atualizado */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Alert"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
 }
