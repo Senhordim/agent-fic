@@ -1,12 +1,16 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { List } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { ApiError, browserApi } from "@/lib/api";
 import { dayGroupLabel } from "@/lib/movement-display";
 import { cn } from "@/lib/utils";
+import { EmptyState } from "@/components/ui/empty-state";
+import { ErrorState } from "@/components/ui/error-state";
+import { Skeleton } from "@/components/ui/skeleton";
 import type { BankAccount, Category, CreditCard, Movement } from "@/lib/types";
 import { MovementRow } from "@/components/movements/movement-row";
 import { MovementDetailSheet } from "@/components/movements/movement-detail-sheet";
@@ -67,8 +71,9 @@ export function MovementsView({
   const [errorState, setErrorState] = useState<{ key: string; message: string } | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
   const [selected, setSelected] = useState<Movement | null>(null);
+  const [retryNonce, setRetryNonce] = useState(0);
 
-  const queryKey = [tab, from, to, categoryId, accountId, cardId, search].join("|");
+  const queryKey = [tab, from, to, categoryId, accountId, cardId, search, retryNonce].join("|");
   const error = errorState?.key === queryKey ? errorState.message : null;
   const loading = data?.key !== queryKey && error === null;
   const items = data?.key === queryKey ? data.items : [];
@@ -103,7 +108,7 @@ export function MovementsView({
     return () => {
       alive = false;
     };
-  }, [queryKey, tab, from, to, categoryId, accountId, cardId, search]);
+  }, [queryKey, tab, from, to, categoryId, accountId, cardId, search, retryNonce]);
 
   async function loadMore() {
     if (!nextCursor || loadingMore) return;
@@ -281,18 +286,28 @@ export function MovementsView({
         </div>
 
         <div className="space-y-3" data-testid="movements-list">
-      {error && (
-        <p aria-live="polite" className="text-sm text-destructive">
-          {error}
-        </p>
-      )}
+      {error && <ErrorState message={error} onRetry={() => setRetryNonce((n) => n + 1)} />}
 
       {loading ? (
-        <p className="py-6 text-center text-sm text-muted-foreground">Carregando...</p>
+        <div className="space-y-2" aria-busy="true" aria-label="Carregando movimentos">
+          <Skeleton className="h-4 w-24" />
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="flex items-center gap-3 rounded-lg border bg-card p-4">
+              <Skeleton className="size-10 rounded-full" />
+              <div className="flex-1 space-y-2">
+                <Skeleton className="h-4 w-2/3" />
+                <Skeleton className="h-3 w-1/2" />
+              </div>
+              <Skeleton className="h-4 w-20" />
+            </div>
+          ))}
+        </div>
       ) : items.length === 0 ? (
-        <p className="rounded-lg border border-dashed bg-card p-5 text-sm text-muted-foreground">
-          Nenhum movimento encontrado nesse período.
-        </p>
+        <EmptyState
+          icon={List}
+          title="Nenhum movimento encontrado"
+          description="Ajuste os filtros ou registre um novo lançamento para ver seus movimentos aqui."
+        />
       ) : (
         <div className="space-y-2">
           {groups.map((g) => (

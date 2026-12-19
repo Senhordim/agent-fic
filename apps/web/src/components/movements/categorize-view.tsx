@@ -296,7 +296,7 @@ export function CategorizeView({
             </p>
           </div>
           <Button
-            variant="brand"
+            variant="default"
             onClick={save}
             disabled={saving || selectedCount === 0}
           >

@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Plus } from "lucide-react";
+import { CalendarClock, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -23,12 +23,14 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { ApiError, browserApi } from "@/lib/api";
-import { centsToInput, formatBRL, formatDateBR, parseBRLToCents, todayISO } from "@/lib/format";
+import { centsToInput, formatDateBR, parseBRLToCents, todayISO } from "@/lib/format";
 import type { BankAccount, Category, FutureIncome } from "@/lib/types";
 import { FutureIncomeFormSheet } from "@/components/future-incomes/future-income-form-sheet";
 import { Field, FormFooter, NativeSelect } from "@/components/quick-add/quick-add-forms";
 
 import { PageHeader } from "@/components/shell/page-header";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Money } from "@/components/ui/money";
 type Tab = "expected" | "received" | "cancelled" | "all";
 
 const tabs: { value: Tab; label: string }[] = [
@@ -214,9 +216,11 @@ export function FutureIncomesView({
       )}
 
       {filtered.length === 0 ? (
-        <p className="rounded-lg border border-dashed bg-card p-5 text-sm text-muted-foreground">
-          Nenhuma entrada futura por aqui.
-        </p>
+        <EmptyState
+          icon={CalendarClock}
+          title="Nenhuma entrada futura por aqui"
+          description="Cadastre receitas previstas para planejar os próximos meses."
+        />
       ) : (
         <ul className="space-y-2">
           {filtered.map((i) => {
@@ -232,7 +236,7 @@ export function FutureIncomesView({
                     </p>
                   </div>
                   <div className="shrink-0 text-right">
-                    <p className="text-sm font-semibold tabular-nums">{formatBRL(i.amount_cents)}</p>
+                    <Money value={i.amount_cents} tone="positive" className="text-sm font-semibold" />
                     <span
                       aria-label={`Status: ${badge.label}`}
                       className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${badge.cls}`}

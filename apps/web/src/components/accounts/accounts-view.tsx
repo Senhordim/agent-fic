@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { Landmark, Pencil, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { formatBRL } from "@/lib/format";
+import { Money } from "@/components/ui/money";
+import { EmptyState } from "@/components/ui/empty-state";
 import type { BankAccount } from "@/lib/types";
 import { AccountFormSheet } from "@/components/accounts/account-form-sheet";
 
@@ -44,13 +45,20 @@ export function AccountsView({ accounts }: { accounts: BankAccount[] }) {
       />
 
       {accounts.length === 0 ? (
-        <p className="rounded-lg border border-dashed bg-card p-5 text-sm text-muted-foreground">
-          Nenhuma conta cadastrada. Toque em “Nova conta” para começar.
-        </p>
+        <EmptyState
+          icon={Landmark}
+          title="Nenhuma conta cadastrada"
+          description="Cadastre sua primeira conta para acompanhar saldos e lançamentos."
+          action={
+            <Button variant="outline" className="h-11" onClick={openNew}>
+              <Plus className="size-4" aria-hidden="true" /> Nova conta
+            </Button>
+          }
+        />
       ) : (
         <>
           <p className="text-xs text-muted-foreground">
-            Saldo total: <span className="font-medium text-foreground">{formatBRL(total)}</span>
+            Saldo total: <Money value={total} tone="auto" className="font-medium" />
           </p>
           <ul className="divide-y overflow-hidden rounded-lg border bg-card shadow-card dark:shadow-none">
             {accounts.map((a) => (
@@ -64,9 +72,7 @@ export function AccountsView({ accounts }: { accounts: BankAccount[] }) {
                     {[typeLabels[a.type] ?? a.type, a.institution].filter(Boolean).join(" · ")}
                   </p>
                 </div>
-                <span className="shrink-0 text-sm font-semibold tabular-nums">
-                  {formatBRL(a.balance_cents)}
-                </span>
+                <Money value={a.balance_cents} tone="auto" className="shrink-0 text-sm font-semibold" />
                 <Button
                   variant="ghost"
                   size="icon"

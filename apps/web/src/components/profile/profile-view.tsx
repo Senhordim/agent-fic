@@ -165,7 +165,7 @@ export function ProfileView({
           <p className="mt-3 text-xs text-muted-foreground">
             Para exportar os dados da casa ou excluir a casa, acesse{" "}
             <Link href="/mais/casa" className="font-medium text-foreground underline underline-offset-2">
-              Mais → Casa
+              Configurações → Casa
             </Link>
             . Veja também a{" "}
             <Link href="/privacidade" className="font-medium text-foreground underline underline-offset-2">

@@ -2,9 +2,11 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ChevronRight, Plus } from "lucide-react";
+import { ChevronRight, Plus, ReceiptText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatBRL } from "@/lib/format";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Money } from "@/components/ui/money";
 import type { Debt } from "@/lib/types";
 import { DebtFormSheet } from "@/components/debts/debt-form-sheet";
 
@@ -42,9 +44,11 @@ function DebtItem({ debt }: { debt: Debt }) {
           <p className="truncate text-sm font-medium">{debt.name}</p>
           <p className="truncate text-xs text-muted-foreground">{subtitle}</p>
         </div>
-        <span className="shrink-0 text-sm font-semibold tabular-nums">
-          {formatBRL(debt.outstanding_balance_cents)}
-        </span>
+        <Money
+          value={debt.outstanding_balance_cents}
+          tone="negative"
+          className="shrink-0 text-sm font-semibold"
+        />
         <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
       </Link>
     </li>
@@ -65,12 +69,27 @@ export function DebtsView({ debts }: { debts: Debt[] }) {
         description="Acompanhe saldos, pagamentos e planeje a quitação."
         actions={
           <>
-            <Link
-              href="/mais/dividas/simulacao"
-              className="inline-flex h-11 items-center justify-center rounded-md border-[1.5px] border-foreground px-4 text-sm font-semibold transition-colors hover:bg-accent"
-            >
-              Simular quitação
-            </Link>
+            {active.length === 0 ? (
+              <span
+                tabIndex={0}
+                aria-disabled="true"
+                aria-describedby="simular-quitacao-hint"
+                title="Cadastre uma dívida para simular a quitação"
+                className="inline-flex h-11 cursor-not-allowed items-center justify-center rounded-md border-[1.5px] border-foreground px-4 text-sm font-semibold opacity-40"
+              >
+                Simular quitação
+                <span id="simular-quitacao-hint" className="sr-only">
+                  Cadastre uma dívida para simular a quitação
+                </span>
+              </span>
+            ) : (
+              <Link
+                href="/mais/dividas/simulacao"
+                className="inline-flex h-11 items-center justify-center rounded-md border-[1.5px] border-foreground px-4 text-sm font-semibold transition-colors hover:bg-accent"
+              >
+                Simular quitação
+              </Link>
+            )}
             <Button className="h-11" onClick={() => setFormOpen(true)}>
               <Plus className="size-4" aria-hidden="true" /> Nova dívida
             </Button>
@@ -79,14 +98,15 @@ export function DebtsView({ debts }: { debts: Debt[] }) {
       />
 
       {active.length === 0 ? (
-        <p className="rounded-lg border border-dashed bg-card p-5 text-sm text-muted-foreground">
-          Nenhuma dívida ativa. Toque em “Nova dívida” para declarar.
-        </p>
+        <EmptyState
+          icon={ReceiptText}
+          title="Nenhuma dívida ativa"
+          description="Registre uma dívida para acompanhar pagamentos e simular a quitação."
+        />
       ) : (
         <>
           <p className="text-xs text-muted-foreground">
-            Total ativo:{" "}
-            <span className="font-medium text-foreground">{formatBRL(activeTotal)}</span>
+            Total ativo: <Money value={activeTotal} tone="negative" className="font-medium" />
           </p>
           <ul className="divide-y overflow-hidden rounded-lg border bg-card shadow-card dark:shadow-none">
             {active.map((d) => (
