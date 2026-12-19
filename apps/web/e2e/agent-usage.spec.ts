@@ -34,13 +34,16 @@ test("uso do assistente: link no hub, chamada registrada e custo/tokens visívei
   await page.reload();
   await page.waitForLoadState("networkidle");
   await expect(page.getByTestId("usage-calls")).toHaveText("1");
-  const inputTokens = Number(
-    (await page.getByTestId("usage-input-tokens").innerText()).replace(/\D/g, ""),
-  );
-  const outputTokens = Number(
-    (await page.getByTestId("usage-output-tokens").innerText()).replace(/\D/g, ""),
-  );
-  expect(inputTokens).toBeGreaterThan(0);
-  expect(outputTokens).toBeGreaterThan(0);
+  await expect(page.getByTestId("usage-today-calls")).toHaveText("1");
+  for (const id of [
+    "usage-input-tokens",
+    "usage-output-tokens",
+    "usage-today-input-tokens",
+    "usage-today-output-tokens",
+  ]) {
+    const tokens = Number((await page.getByTestId(id).innerText()).replace(/\D/g, ""));
+    expect(tokens, id).toBeGreaterThan(0);
+  }
   await expect(page.getByTestId("usage-cost")).toContainText("US$");
+  await expect(page.getByTestId("usage-today-cost")).toContainText("US$");
 });

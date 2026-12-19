@@ -4,12 +4,13 @@ Sistema financeiro doméstico **mobile-first** (PWA) com um **agente especialist
 analisa os dados reais da casa, monta estratégia de quitação de dívidas e avisa
 quando a saúde financeira pede atenção.
 
-> **Status:** Fases 1–4 concluídas e no ar no Fly.io — fundação (auth, casa,
+> **Status:** Fases 1–5 concluídas e no ar no Fly.io — fundação (auth, casa,
 > convites, deploy), núcleo financeiro (API + UI mobile), inteligência
 > determinística (score de saúde, fluxo de caixa, simulação de quitação, alertas
-> com job agendado) e agente especialista no chat (ferramentas somente leitura,
-> cards generativos, histórico e custo por uso). A Fase 5 (polimento, PWA,
-> LGPD) tem plano próprio a partir da spec.
+> com job agendado), agente especialista no chat (ferramentas somente leitura,
+> cards generativos, histórico e custo por uso) e polimento (PWA instalável com
+> fallback offline, LGPD com exportação/exclusão, a11y mobile, guarda
+> same-origin, uso diário e roteiro de avaliação do agente).
 
 - **Produção:** https://financas-domestica-web.fly.dev
 - **Banco:** Neon Postgres em São Paulo (`sa-east-1`), branch `production`
@@ -62,6 +63,14 @@ quando a saúde financeira pede atenção.
   os números vêm de cálculos determinísticos no Go; o LLM só consulta e explica.
   Texto do modelo e dados de ferramentas são renderizados como texto puro, nunca
   HTML; o OpenRouter recebe `provider.data_collection: "deny"`.
+- Mutações em `/api/*` passam por `src/proxy.ts` no Next e exigem origem
+  same-origin (`Origin`/`Sec-Fetch-Site`), além de `SameSite=Lax` no cookie.
+- LGPD: consentimento com link para `/privacidade` no cadastro; exportação JSON
+  completa da casa (`GET /v1/households/export`) e exclusão em cascata de casa
+  (`DELETE /v1/households`, dono) ou conta (`DELETE /v1/me`) em `/mais/casa`.
+- PWA: manifest + ícones + service worker (`public/sw.js`) cacheiam apenas shell
+  estático e `/offline`; `/api/*` e HTML autenticado nunca são cacheados; sem
+  escrita offline.
 
 ## Stack
 
@@ -245,14 +254,15 @@ Requer `OPENROUTER_API_KEY` em `fly secrets` do app `financas-domestica-web`;
 OpenAI-compatible (`scripts/fake-openrouter.mjs`) faz o papel do OpenRouter via
 `OPENROUTER_BASE_URL`; ver `docs/deploy.md`.
 
-## Interface (Fases 2–4)
+## Interface (Fases 2–5)
 
 PWA mobile-first em `apps/web` (viewport base 390×844, navegação inferior fixa:
 Início · Movimentos · ＋ · Assistente · Mais):
 
-- **`/inicio`** — dashboard: saúde financeira (score/faixa/componentes), alertas
-  não lidos, saldo total, faturas em aberto, dívidas ativas, projeção dos próximos
-  30 dias (compromissos conhecidos), contas, resumo do mês, cartões (limite usado e
+- **`/inicio`** — dashboard: prompt de instalação do PWA (quando o navegador
+  oferece), saúde financeira (score/faixa/componentes), alertas não lidos, saldo
+  total, faturas em aberto, dívidas ativas, projeção dos próximos 30 dias
+  (compromissos conhecidos), contas, resumo do mês, cartões (limite usado e
   fatura corrente) e últimos movimentos.
 - **`/movimentos`** — lista unificada (lançamentos + compras no cartão) com abas
   Tudo/Receitas/Despesas, filtros de período, categoria, conta, cartão, busca,
@@ -266,7 +276,9 @@ Início · Movimentos · ＋ · Assistente · Mais):
   devedor com histórico, quitar, excluir, e **Simular quitação** em
   `/mais/dividas/simulacao` com comparação avalanche × snowball), Categorias,
   **Alertas** (`/mais/alertas`: inbox com severidade, marcar como lido/todos) e
-  **Uso do assistente** (`/mais/uso`: chamadas, tokens e custo mensal estimado).
+  **Uso do assistente** (`/mais/uso`: chamadas, tokens e custo de hoje e do mês).
+  Em **`/mais/casa`** ficam também a Política de Privacidade, o download dos dados
+  da casa em JSON e a zona de risco para excluir a casa (dono) ou a própria conta.
 - **`/agente`** — lista de conversas e criação de nova thread; **`/agente/{id}`** —
   chat com o agente especialista (assistant-ui + AI SDK), sugestões iniciais,
   streaming, histórico persistido e cards generativos para saúde financeira,
@@ -274,6 +286,12 @@ Início · Movimentos · ＋ · Assistente · Mais):
   futuras, cartões, alertas, panorama e lançamentos, com links para as telas
   correspondentes. O agente é somente leitura e erro/timeout do provedor aparece
   como aviso amigável na conversa.
+
+- **`/privacidade`** — página pública com dados coletados, cookies, uso do
+  assistente via OpenRouter, direitos LGPD e segurança.
+- **`/offline`** — fallback do service worker quando a navegação ocorre sem rede.
+- **Acessibilidade** — skip link, `main#conteudo`, alvos de toque ≥44px nos
+  controles principais, foco visível e suporte a `prefers-reduced-motion`.
 
 Formulários usam sheets com validação inline em pt-BR; valores em BRL são
 convertidos para centavos no cliente (`parseBRLToCents`) e toda mutação recarrega
@@ -306,6 +324,11 @@ Smoke em produção:
 curl -s https://financas-domestica-web.fly.dev/healthz          # {"status":"ok"}
 curl -s -o /dev/null -w '%{http_code}\n' https://financas-domestica-web.fly.dev/   # 307 → /entrar
 curl -s -i https://financas-domestica-web.fly.dev/api/v1/me      # 401 unauthenticated
+curl -s https://financas-domestica-web.fly.dev/manifest.webmanifest   # 200 JSON (PWA)
+curl -s -o /dev/null -w '%{http_code}\n' https://financas-domestica-web.fly.dev/privacidade  # 200
+curl -s -o /dev/null -w '%{http_code}\n' https://financas-domestica-web.fly.dev/offline      # 200
+curl -s -o /dev/null -w '%{http_code}\n' -X POST -H 'Origin: https://evil.example' \
+  -H 'content-type: application/json' -d '{}' https://financas-domestica-web.fly.dev/api/v1/chat/threads # 403
 fly ips list -a financas-domestica-api                           # vazio (sem IP público)
 ```
 
@@ -317,12 +340,17 @@ fly ips list -a financas-domestica-api                           # vazio (sem IP
 | 2. Núcleo financeiro | categorias, contas, cartões e faturas, compras parceladas, lançamentos, entradas futuras, dívidas, dashboard — API (2A) + UI mobile (2B) | ✅ concluída |
 | 3. Inteligência determinística | score de saúde, fluxo de caixa, simulação de quitação (avalanche/snowball/custom), alertas + jobs | ✅ concluída |
 | 4. Agente especialista | chat assistant-ui + AI SDK + OpenRouter, ferramentas somente leitura, cards generativos, threads, uso/custo e rate limit | ✅ concluída |
-| 5. Polimento | PWA instalável, UX mobile, a11y, LGPD (exportação/exclusão), avaliação do agente, custos | próximo |
+| 5. Polimento | PWA instalável, UX mobile, a11y, LGPD (exportação/exclusão), avaliação do agente, custos | ✅ concluída |
+
+Fora do escopo da v1 (só após validação em uso real): Open Finance, escrita pelo
+agente e notificações push.
 
 ## Documentação
 
 - **Design (spec):** [`docs/superpowers/specs/2026-12-18-financas-domesticas-design.md`](docs/superpowers/specs/2026-12-18-financas-domesticas-design.md)
 - **Plano da Fase 1:** [`docs/superpowers/plans/2026-12-18-fase-1-fundacao-deploy.md`](docs/superpowers/plans/2026-12-18-fase-1-fundacao-deploy.md)
 - **Plano da Fase 4 (agente):** [`docs/superpowers/plans/2026-12-19-fase-4-agente-especialista.md`](docs/superpowers/plans/2026-12-19-fase-4-agente-especialista.md)
+- **Plano da Fase 5 (polimento):** [`docs/superpowers/plans/2026-12-19-fase-5-polimento.md`](docs/superpowers/plans/2026-12-19-fase-5-polimento.md)
+- **Avaliação do agente:** [`docs/agent-evaluation.md`](docs/agent-evaluation.md)
 - **Deploy e operação:** [`docs/deploy.md`](docs/deploy.md)
 - **Contrato da API:** [`apps/api/openapi.yaml`](apps/api/openapi.yaml)

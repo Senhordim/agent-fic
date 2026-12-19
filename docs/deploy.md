@@ -54,6 +54,10 @@ fly secrets set -a financas-domestica-web 'OPENROUTER_API_KEY=sk-or-...'
 # CHAT_RATE_LIMIT_PER_HOUR=20                   (limite por usuário/hora)
 ```
 
+> No dashboard do Fly, cole o valor **sem aspas**; via CLI, as aspas do shell não
+> entram no valor. O app remove aspas acidentais em `OPENROUTER_MODEL`/fallbacks,
+> mas o valor correto é, por exemplo, `z-ai/glm-5.3:free` (sem `'` ou `"`).
+
 Sem `OPENROUTER_API_KEY`, o restante do app continua funcionando e `POST /api/chat`
 responde 503 com `{"error":{"code":"assistant_unavailable",...}}`; a UI mostra um aviso
 amigável. O modelo é chamado via OpenRouter com `provider.data_collection = "deny"` e
@@ -99,6 +103,11 @@ fly ips allocate-v6 -a financas-domestica-web             # se ainda não houver
 - Check do app web: `GET /healthz` na porta 3000.
 - TLS é gerenciado pelo Fly no domínio `*.fly.dev`; para domínio próprio:
   `fly certs add seu.dominio.com -a financas-domestica-web`.
+- O Next aplica `src/proxy.ts` (same-origin) em mutações `/api/*` e serve
+  `public/sw.js` com `Cache-Control: no-store` e `Service-Worker-Allowed: /`;
+  `manifest.webmanifest` é gerado por `app/manifest.ts`.
+- Páginas públicas novas: `/privacidade` e `/offline`. Em `/mais/casa` ficam a
+  exportação JSON e a exclusão de casa/conta (LGPD).
 
 ## 6. Smoke test em produção
 
@@ -111,6 +120,21 @@ curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' https://financas-domest
 
 curl -s -i https://financas-domestica-web.fly.dev/api/v1/me
 # HTTP/2 401 + {"error":{"code":"unauthenticated","message":"sessão inválida ou expirada"}}
+
+curl -s https://financas-domestica-web.fly.dev/manifest.webmanifest
+# 200 application/manifest+json (PWA instalável)
+
+curl -s -o /dev/null -w '%{http_code}\n' https://financas-domestica-web.fly.dev/privacidade
+curl -s -o /dev/null -w '%{http_code}\n' https://financas-domestica-web.fly.dev/offline
+# 200 200
+
+curl -s -o /dev/null -w '%{http_code}\n' -X POST https://financas-domestica-web.fly.dev/api/v1/chat/threads \
+  -H 'content-type: application/json' -H 'Origin: https://evil.example' -d '{}'
+# 403 (guard same-origin do Next)
+
+curl -s -o /dev/null -w '%{http_code}\n' -X POST https://financas-domestica-web.fly.dev/api/chat \
+  -H 'content-type: application/json' -H 'Origin: https://evil.example' -d '{}'
+# 403
 
 curl -s -i -X POST https://financas-domestica-web.fly.dev/api/v1/auth/register \
   -H 'content-type: application/json' \

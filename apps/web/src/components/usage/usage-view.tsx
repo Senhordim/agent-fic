@@ -1,4 +1,5 @@
 import type { LLMUsageSummary } from "@/lib/types";
+import { formatDateBR } from "@/lib/format";
 
 const usd = new Intl.NumberFormat("pt-BR", {
   style: "currency",
@@ -29,6 +30,45 @@ export function UsageView({ summary }: { summary: LLMUsageSummary }) {
         </p>
       </div>
 
+      <section
+        className="space-y-3 rounded-xl border bg-card p-4"
+        data-testid="usage-today"
+      >
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-sm font-semibold">Hoje</h2>
+          <span className="text-[11px] text-muted-foreground">
+            {formatDateBR(summary.today.date)}
+          </span>
+        </div>
+        <dl className="grid grid-cols-2 gap-3">
+          <div>
+            <dt className="text-[11px] text-muted-foreground">Chamadas hoje</dt>
+            <dd className="text-lg font-semibold tabular-nums" data-testid="usage-today-calls">
+              {integer.format(summary.today.calls)}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-[11px] text-muted-foreground">Custo hoje</dt>
+            <dd className="text-lg font-semibold tabular-nums" data-testid="usage-today-cost">
+              {usd.format(summary.today.cost_usd)}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-[11px] text-muted-foreground">Tokens de entrada hoje</dt>
+            <dd className="text-sm font-semibold tabular-nums" data-testid="usage-today-input-tokens">
+              {integer.format(summary.today.input_tokens)}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-[11px] text-muted-foreground">Tokens de saída hoje</dt>
+            <dd className="text-sm font-semibold tabular-nums" data-testid="usage-today-output-tokens">
+              {integer.format(summary.today.output_tokens)}
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <h2 className="text-sm font-semibold">Mês de {monthLabel(summary.month)}</h2>
       <dl
         className="grid grid-cols-2 gap-3 rounded-xl border bg-card p-4"
         data-testid="usage-summary"
