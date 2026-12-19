@@ -107,7 +107,9 @@ fly ips allocate-v6 -a financas-domestica-web             # se ainda não houver
   `public/sw.js` com `Cache-Control: no-store` e `Service-Worker-Allowed: /`;
   `manifest.webmanifest` é gerado por `app/manifest.ts`.
 - Páginas públicas novas: `/privacidade` e `/offline`. Em `/mais/casa` ficam a
-  exportação JSON e a exclusão de casa/conta (LGPD).
+  exportação JSON e a exclusão de casa/conta (LGPD). A importação de extrato fica em
+  `/mais/importar-ofx` (upload até 2 MiB; parser OFX no Go; IA só sugere categoria via
+  Next/OpenRouter; arquivos `.ofx` reais não são versionados).
 
 ## 6. Smoke test em produção
 

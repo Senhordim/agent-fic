@@ -229,6 +229,15 @@ atualiza os snapshots mensais do score — agende com `fly machine run <imagem> 
 | `POST` | `/v1/me/password` | troca a senha (verifica a atual, revoga sessões e emite novo cookie) |
 | `POST` | `/v1/households/reset` | reset da casa (dono): apaga dados financeiros/conversas/uso e recria categorias padrão, mantendo login, casa e membros |
 | `GET` | `/v1/llm-usage/summary` | resumo mensal + bloco `today` (dia de São Paulo) de chamadas/tokens/custo |
+| `POST` | `/v1/ofx/preview` | lê extrato OFX de conta bancária (multipart, até 2 MiB) e devolve prévia conciliada: novos, já importados/conciliados e lançamentos do app fora do extrato |
+| `POST` | `/v1/ofx/import` | grava a importação conciliada em transação (idempotente por FITID); ações manter/excluir/ignorar nos ausentes; 409 para exclusão de lançamento vinculado |
+
+A importação OFX fica em `/mais/importar-ofx`: o Go lê valores/datas/FITID de forma
+determinística; a rota Next `/api/import/ofx/preview` usa o OpenRouter apenas para
+**sugerir categoria** (envia só descrição, tipo, FITID e categorias — nunca valores,
+datas ou conta) e cai nas sugestões determinísticas do Go se a IA falhar. O arquivo
+não é armazenado; reimportar não duplica. Arquivos `.ofx` reais ficam fora do git
+(`*.ofx` no `.gitignore`, exceto a fixture sintética dos testes).
 
 ### Fase 4 — agente especialista
 
@@ -273,7 +282,9 @@ Início · Movimentos · ＋ · Assistente · Mais):
 - **＋ (botão central)** — registro rápido em bottom sheet: Despesa, Receita,
   Compra no cartão (1..60x), Transferência, Entrada futura e Dívida.
 - **`/mais`** — **Perfil** (`/mais/perfil`: dados do usuário, troca de senha, reset da
-  conta para o dono e exclusão da conta), Casa (membros, convite, sair), Contas bancárias, Cartões de crédito
+  conta para o dono e exclusão da conta), **Importar OFX**
+  (`/mais/importar-ofx`: upload do extrato, prévia com categorias sugeridas pela IA,
+  revisão de ausentes com manter/excluir/ignorar e confirmação), Casa (membros, convite, sair), Contas bancárias, Cartões de crédito
   (detalhe com faturas/itemização e pagamento total ou parcial), Entradas futuras
   (criar, editar, receber, cancelar), Dívidas (criar, pagar, atualizar saldo
   devedor com histórico, quitar, excluir, e **Simular quitação** em
