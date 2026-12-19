@@ -50,9 +50,15 @@ export function useToast(): ToastContextValue {
 }
 
 const variantStyles: Record<ToastVariant, string> = {
-  success: "border-success/30 bg-success text-white",
-  error: "border-destructive/30 bg-destructive text-white",
-  info: "border-info/30 bg-info text-white",
+  success: "border-l-4 border-l-brand bg-card text-foreground",
+  error: "border-l-4 border-l-destructive bg-card text-foreground",
+  info: "border-l-4 border-l-amber bg-card text-foreground",
+};
+
+const iconStyles: Record<ToastVariant, string> = {
+  success: "text-brand",
+  error: "text-destructive",
+  info: "text-amber-foreground",
 };
 
 export function ToastProvider({ children }: { children: ReactNode }) {
@@ -115,11 +121,14 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               data-variant={t.variant}
               role={t.variant === "error" ? "alert" : "status"}
               className={cn(
-                "pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-xl border px-4 py-3 text-sm shadow-lg",
+                "pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-lg border bg-card px-4 py-3 text-sm text-foreground shadow-card",
                 variantStyles[t.variant],
               )}
             >
-              <VariantIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+              <VariantIcon
+                className={cn("mt-0.5 size-5 shrink-0", iconStyles[t.variant])}
+                aria-hidden="true"
+              />
               <div className="min-w-0 flex-1">
                 <p className="font-medium">{t.title}</p>
                 {t.description && (

@@ -33,7 +33,7 @@ export default function MaisPage() {
       <h1 className="text-lg font-semibold md:text-2xl">Mais</h1>
       <ul className="grid gap-2 md:grid-cols-2 lg:grid-cols-3">
         {links.map(({ href, label, description, icon: Icon }) => (
-          <li key={href} className="overflow-hidden rounded-xl border bg-card">
+          <li key={href} className="overflow-hidden rounded-lg border bg-card shadow-card dark:shadow-none">
             <Link href={href} className="flex h-full items-center gap-3 px-4 py-3.5 active:bg-muted md:hover:bg-muted/50">
               <Icon className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
               <span className="flex-1">

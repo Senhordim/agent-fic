@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ApiError, browserApi } from "@/lib/api";
 import type { AuthResponse } from "@/lib/types";
+import { SecurityNote } from "@/components/auth/security-note";
 
 export function LoginForm() {
   const router = useRouter();
@@ -68,15 +69,16 @@ export function LoginForm() {
       <p aria-live="polite" className="min-h-5 text-sm text-destructive">
         {error}
       </p>
-      <Button type="submit" className="h-11 w-full" disabled={loading}>
+      <Button type="submit" variant="brand" className="w-full" disabled={loading}>
         {loading ? "Entrando..." : "Entrar"}
       </Button>
       <p className="text-center text-sm text-muted-foreground">
         Ainda não tem conta?{" "}
-        <Link href="/criar-conta" className="font-medium text-foreground underline underline-offset-4">
+        <Link href="/criar-conta" className="font-semibold text-brand-text underline underline-offset-4">
           Criar conta
         </Link>
       </p>
+      <SecurityNote className="pt-1" />
     </form>
   );
 }

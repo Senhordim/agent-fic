@@ -2,14 +2,14 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Finanças Domésticas",
-    short_name: "Finanças",
-    description: "Sistema financeiro doméstico com agente especialista.",
+    name: "Agentfic — Finanças Domésticas",
+    short_name: "Agentfic",
+    description: "Gestão financeira familiar com agente especialista.",
     start_url: "/inicio",
     scope: "/",
     display: "standalone",
-    background_color: "#ffffff",
-    theme_color: "#0f766e",
+    background_color: "#F4F6FA",
+    theme_color: "#0B2545",
     lang: "pt-BR",
     orientation: "portrait",
     icons: [

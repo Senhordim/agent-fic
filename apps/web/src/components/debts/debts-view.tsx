@@ -81,7 +81,7 @@ export function DebtsView({ debts }: { debts: Debt[] }) {
             Total ativo:{" "}
             <span className="font-medium text-foreground">{formatBRL(activeTotal)}</span>
           </p>
-          <ul className="divide-y overflow-hidden rounded-xl border bg-card">
+          <ul className="divide-y overflow-hidden rounded-lg border bg-card shadow-card dark:shadow-none">
             {active.map((d) => (
               <DebtItem key={d.id} debt={d} />
             ))}
@@ -92,7 +92,7 @@ export function DebtsView({ debts }: { debts: Debt[] }) {
       {settled.length > 0 && (
         <section className="space-y-2">
           <h2 className="text-sm font-semibold">Quitadas</h2>
-          <ul className="divide-y overflow-hidden rounded-xl border bg-card opacity-80">
+          <ul className="divide-y overflow-hidden rounded-lg border bg-card shadow-card dark:shadow-none opacity-80">
             {settled.map((d) => (
               <DebtItem key={d.id} debt={d} />
             ))}

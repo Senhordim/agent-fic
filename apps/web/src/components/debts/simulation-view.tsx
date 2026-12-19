@@ -28,7 +28,7 @@ function StrategyCard({
   return (
     <article
       data-testid={`strategy-${keyName}`}
-      className="space-y-2 rounded-xl border bg-card p-4"
+      className="space-y-2 rounded-lg border bg-card shadow-card dark:shadow-none p-4"
     >
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-sm font-semibold">{labels[keyName] ?? keyName}</h2>
@@ -39,7 +39,7 @@ function StrategyCard({
         )}
       </div>
       {result.unpayable && (
-        <p className="text-xs font-medium text-red-600">
+        <p className="text-xs font-medium text-destructive">
           Não quita em 600 meses com esses pagamentos.
         </p>
       )}
@@ -122,7 +122,7 @@ export function SimulationView({ debts }: { debts: { id: string; name: string }[
         </p>
       ) : (
         <>
-          <form onSubmit={onSubmit} className="space-y-3 rounded-xl border bg-card p-4">
+          <form onSubmit={onSubmit} className="space-y-3 rounded-lg border bg-card shadow-card dark:shadow-none p-4">
             <div className="space-y-1.5">
               <Label htmlFor="sim-extra">Aporte extra mensal</Label>
               <Input
@@ -148,7 +148,7 @@ export function SimulationView({ debts }: { debts: { id: string; name: string }[
           {result && (
             <div className="space-y-3">
               {result.alert && (
-                <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
+                <p className="rounded-lg bg-amber-soft px-3 py-2 text-xs font-medium text-amber-foreground">
                   {result.alert}
                 </p>
               )}

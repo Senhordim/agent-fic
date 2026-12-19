@@ -1,0 +1,55 @@
+# Kit de marca — AGENTFIC
+Sistema de gestão financeira familiar · AI-first agentic
+
+## O símbolo
+O monograma **A** é construído sobre uma rede geométrica simples: duas hastes firmes (confiança
+financeira da família), uma barra transversal em amarelo âmbar (decisão/orçamento) e um disco no
+ápice — a **faísca do agente**, o toque de IA que observa e age por você. O selo arredondado segue
+a linguagem dos ícones de aplicativo, e o degradê ciano→esmeralda traduz dinheiro crescendo com calma.
+
+## Novas peças deste pedido
+
+Incluídas neste pacote:
+- `mockup-app-home.png` — tela inicial do app.
+- `mockup-app-splash.png` — splash/login mobile.
+- `mockup-site.png` — página inicial do site em janela de navegador.
+- `manual-marca-agentfic.md` — Manual de Marca completo.
+- `Manual-de-Marca-Agentfic.pdf` — Manual de Marca diagramado (A4, 5 páginas).
+
+## Arquivos deste kit
+| Arquivo | Uso |
+|---|---|
+| `agentfic-logo.svg` | Logo principal horizontal (com tagline), vetorial. |
+| `agentfic-logo-notag.svg` | Versão sem tagline (interface, rodapés). |
+| `agentfic-logo-dark.svg` | Versão para fundos escuros. |
+| `agentfic-logo-stacked.svg` | Versão vertical empilhada (selo em cima). |
+| `agentfic-logo-stacked-dark.svg` | Versão vertical para fundos escuros. |
+| `agentfic-logo-mono-dark.svg` / `-mono-light.svg` | Versões monocromáticas 1 cor (impressão, gravação, fundos exigentes). |
+| `agentfic-mark.svg` | Símbolo/selo isolado, com degradê. |
+| `agentfic-mark-mono-dark.svg` / `-mono-light.svg` | Símbolo monocromático (fundo claro / fundo escuro). |
+| `agentfic-logo-*-2000.png`, `*-1200.png` | Logos rasterizadas em alta resolução (PNG transparente). |
+| `agentfic-mark-1024/512/180/64.png` | Ícone do app em tamanhos prontos (App Store/Play Store usam 1024 e derivados). |
+| `preview-sheet-light.jpg`, `preview-sheet-dark.jpg`, `preview-marks.jpg` | Pranchas de apresentação da marca. |
+
+## Paleta
+| Cor | Hex | Papel |
+|---|---|---|
+| Azul profundo (tinta) | `#0B2545` | Texto sobre fundo claro; base monocromática escura. |
+| Esmeralda (destino) | `#059669` | Sufixo "fic"; gradiente do selo; destaques positivos. |
+| Ciano (origem do gradiente) | `#0E7490` | Gradiente do selo. |
+| Menta (traço interno) | `#CCFBF1` | Hastes do 'A' dentro do selo. |
+| Âmbar (faísca) | `#FBBF24` | Nó/disc + barra central do 'A'. |
+| Cinza-azulado (tagline) | `#5B7A99` | Tagline sobre fundo claro. |
+| Fundo escuro | `#0B2545` | Fundos escuros oficiais da marca. |
+
+## Tipografia
+Stack oficial: **Liberation Sans / Arial / Helvetica, sans-serif** — métrica consistente em qualquer sistema.
+Em projetos digitais pode-se evoluir para Poppins/Montserrat mantendo peso 700 no nome e 400 na tagline,
+desde que preservados o entreletra ligeiramente apertado no wordmark e o espaçamento amplo na tagline.
+
+## Boas práticas rápidas
+- Área de respiro mínima: o equivalente à largura de uma haste do 'A' em cada lado do bloco.
+- Tamanho mínimo para leitura confortável da tagline: ~180 px de largura da logo inteira.
+- Em fundos escuros use sempre a versão `-dark`; em fundos claros, as versões padrão ou `-mono-dark`.
+- Monocromáticas são ideais para impressão 1 cor, bordados, carimbos e gravuras.
+- Evite esticar, rotacionar, aplicar sombras ou mudar as cores institucionais.

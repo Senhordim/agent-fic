@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 export function ProjectionCard({ cashflow }: { cashflow: Cashflow }) {
   const events = cashflow.events.slice(0, 5);
   return (
-    <section className="space-y-3 rounded-xl border bg-card p-4" data-testid="projection-card">
+    <section className="space-y-3 rounded-lg border bg-card shadow-card dark:shadow-none p-4" data-testid="projection-card">
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-sm font-semibold">Próximos {cashflow.days} dias</h2>
         <span className="text-[11px] text-muted-foreground">compromissos conhecidos</span>
@@ -32,7 +32,7 @@ export function ProjectionCard({ cashflow }: { cashflow: Cashflow }) {
       </p>
 
       {cashflow.first_negative_date && (
-        <p className="rounded-lg bg-red-50 px-3 py-2 text-xs font-medium text-red-700 dark:bg-red-950/40 dark:text-red-300">
+        <p className="rounded-lg bg-destructive/10 px-3 py-2 text-xs font-medium text-destructive">
           Saldo pode ficar negativo em {formatDateBR(cashflow.first_negative_date)}
         </p>
       )}
@@ -52,7 +52,7 @@ export function ProjectionCard({ cashflow }: { cashflow: Cashflow }) {
               <span
                 className={cn(
                   "shrink-0 text-xs font-semibold tabular-nums",
-                  e.counts_as === "income" ? "text-emerald-600" : "text-foreground",
+                  e.counts_as === "income" ? "text-brand" : "text-foreground",
                 )}
               >
                 {e.counts_as === "income" ? "+ " : "- "}

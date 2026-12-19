@@ -23,7 +23,8 @@ export default async function InicioPage() {
 
   return (
     <div className="px-4 py-5 md:px-6 md:py-8">
-      <h1 className="mb-4 text-lg font-semibold md:text-2xl">Início</h1>
+      <p className="text-eyebrow mb-1">Finanças da família</p>
+      <h1 className="mb-4 text-2xl font-bold tracking-[-0.015em] md:text-3xl">Início</h1>
 
       <InstallPrompt />
 
@@ -39,7 +40,7 @@ export default async function InicioPage() {
               Ver todos
             </Link>
           </div>
-          <ul className="divide-y overflow-hidden rounded-xl border bg-card">
+          <ul className="divide-y overflow-hidden rounded-lg border bg-card shadow-card dark:shadow-none">
             {unreadAlerts.map((a) => (
               <li key={a.id}>
                 <AlertItem alert={a} />
@@ -50,9 +51,9 @@ export default async function InicioPage() {
       )}
 
       <section className="grid gap-3">
-        <div className="rounded-xl border border-primary/25 bg-secondary p-4">
-          <p className="text-xs font-medium text-secondary-foreground/80">Saldo total</p>
-          <p className="text-2xl font-semibold tabular-nums text-primary" data-testid="balance-total">
+        <div className="rounded-xl bg-brand-gradient p-5 text-white shadow-card dark:shadow-none">
+          <p className="text-xs font-medium text-white/85">Saldo total</p>
+          <p className="mt-1 text-3xl font-bold tracking-[-0.02em] tabular-nums md:text-display" data-testid="balance-total">
             {formatBRL(d.balance_total_cents)}
           </p>
         </div>
@@ -88,7 +89,7 @@ export default async function InicioPage() {
             .
           </p>
         ) : (
-          <ul className="divide-y overflow-hidden rounded-xl border bg-card">
+          <ul className="divide-y overflow-hidden rounded-lg border bg-card shadow-card dark:shadow-none">
             {d.accounts.map((a) => (
               <li key={a.id} className="flex items-center justify-between px-4 py-3">
                 <span className="text-sm">{a.name}</span>
@@ -103,12 +104,12 @@ export default async function InicioPage() {
         <div className="space-y-5 lg:col-span-4">
       <ProjectionCard cashflow={cashflow} />
 
-      <section className="rounded-xl border bg-card p-4">
+      <section className="rounded-lg border bg-card shadow-card dark:shadow-none p-4">
         <h2 className="text-sm font-semibold">Resumo do mês</h2>
         <div className="mt-3 grid grid-cols-3 gap-2 text-center">
           <div>
             <p className="text-[11px] text-muted-foreground">Receitas</p>
-            <p className="text-sm font-semibold tabular-nums text-emerald-600">
+            <p className="text-sm font-semibold tabular-nums text-brand">
               {formatBRL(d.month_summary.income_cents)}
             </p>
           </div>
@@ -142,7 +143,7 @@ export default async function InicioPage() {
               const pct =
                 c.limit_cents > 0 ? Math.min(100, Math.round((c.used_cents / c.limit_cents) * 100)) : 0;
               return (
-                <li key={c.id} className="rounded-xl border bg-card p-4">
+                <li key={c.id} className="rounded-lg border bg-card shadow-card dark:shadow-none p-4">
                   <div className="flex items-center justify-between gap-2">
                     <Link
                       href={`/mais/cartoes/${c.id}`}
@@ -178,7 +179,7 @@ export default async function InicioPage() {
             Nenhum movimento ainda. Toque no ＋ para registrar.
           </p>
         ) : (
-          <ul className="divide-y overflow-hidden rounded-xl border bg-card">
+          <ul className="divide-y overflow-hidden rounded-lg border bg-card shadow-card dark:shadow-none">
             {d.recent_movements.map((m) => (
               <li key={`${m.entry_type}-${m.id}`}>
                 <MovementRow movement={m} />

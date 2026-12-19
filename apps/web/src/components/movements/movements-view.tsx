@@ -185,7 +185,7 @@ export function MovementsView({
       <h1 className="text-lg font-semibold md:text-2xl">Movimentos</h1>
 
       <div className="grid gap-4 lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start">
-        <div className="space-y-2 rounded-xl border bg-card p-3 lg:sticky lg:top-4" data-testid="movements-filters">
+        <div className="space-y-2 rounded-lg border bg-card shadow-card dark:shadow-none p-3 lg:sticky lg:top-4" data-testid="movements-filters">
         <div className="grid grid-cols-3 gap-1 rounded-lg bg-muted p-1">
           {tabs.map((t) => (
             <button
@@ -299,7 +299,7 @@ export function MovementsView({
               <h2 className="px-1 pb-1 text-xs font-semibold capitalize text-muted-foreground">
                 {formatDateShort(g.date)}
               </h2>
-              <ul className="divide-y overflow-hidden rounded-xl border bg-card">
+              <ul className="divide-y overflow-hidden rounded-lg border bg-card shadow-card dark:shadow-none">
                 {g.items.map((m) => (
                   <li key={`${m.entry_type}-${m.id}`}>
                     <MovementRow movement={m} onClick={() => setSelected(m)} />

@@ -32,9 +32,9 @@ const bandLabels: Record<string, string> = {
 };
 
 const bandClasses: Record<string, string> = {
-  saudavel: "bg-emerald-100 text-emerald-700",
-  atencao: "bg-amber-100 text-amber-800",
-  critico: "bg-red-100 text-red-700",
+  saudavel: "bg-brand-soft text-brand-text",
+  atencao: "bg-amber-soft text-amber-foreground",
+  critico: "bg-destructive/10 text-destructive",
 };
 
 const severityLabels: Record<string, string> = {
@@ -45,8 +45,8 @@ const severityLabels: Record<string, string> = {
 
 const severityClasses: Record<string, string> = {
   info: "bg-muted text-muted-foreground",
-  warning: "bg-amber-100 text-amber-800",
-  critical: "bg-red-100 text-red-700",
+  warning: "bg-amber-soft text-amber-foreground",
+  critical: "bg-destructive/10 text-destructive",
 };
 
 const debtStatusLabels: Record<string, string> = {
@@ -59,7 +59,7 @@ function ToolLoading({ testId }: { testId: string }) {
   return (
     <section
       data-testid={testId}
-      className="mt-2 space-y-2 rounded-xl border bg-card p-3"
+      className="mt-2 space-y-2 rounded-lg border bg-card shadow-card dark:shadow-none p-3"
       aria-label="Carregando dados"
     >
       <Skeleton className="h-3 w-1/3" />
@@ -73,7 +73,7 @@ function ToolError({ testId, message }: { testId: string; message: string }) {
   return (
     <section
       data-testid={testId}
-      className="mt-2 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300"
+      className="mt-2 flex items-start gap-2 rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive"
     >
       <CircleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
       <p className="min-w-0">{message || "Não foi possível consultar estes dados."}</p>
@@ -93,7 +93,7 @@ function ToolFrame({
   return (
     <section
       data-testid={testId}
-      className="mt-2 space-y-2 rounded-xl border bg-card p-3 text-xs shadow-sm"
+      className="mt-2 space-y-2 rounded-lg border bg-card shadow-card dark:shadow-none p-3 text-xs shadow-sm"
     >
       <h3 className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
         {title}
@@ -296,7 +296,7 @@ function SimulationToolCard(props: ToolCallMessagePartProps) {
               )}
             </div>
             {alert && (
-              <p className="flex items-start gap-1.5 rounded-lg bg-amber-50 px-2 py-1.5 text-[11px] text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
+              <p className="flex items-start gap-1.5 rounded-lg bg-amber-soft px-2 py-1.5 text-[11px] text-amber-foreground">
                 <AlertTriangle className="mt-0.5 size-3 shrink-0" aria-hidden="true" />
                 {alert}
               </p>
@@ -340,7 +340,7 @@ function CashflowToolCard(props: ToolCallMessagePartProps) {
                     <div
                       key={`${str(b.date)}-${i}`}
                       className={`min-w-0 flex-1 rounded-t-sm ${
-                        bal < 0 ? "bg-red-500" : "bg-emerald-500"
+                        bal < 0 ? "bg-destructive" : "bg-brand"
                       }`}
                       style={{ height: `${pct}%` }}
                     />
@@ -356,7 +356,7 @@ function CashflowToolCard(props: ToolCallMessagePartProps) {
               em {formatDateBR(str(d.lowest_balance_date))}
             </p>
             {firstNegative && (
-              <p className="rounded-lg bg-red-50 px-2 py-1.5 text-[11px] font-medium text-red-700 dark:bg-red-950/40 dark:text-red-300">
+              <p className="rounded-lg bg-destructive/10 px-2 py-1.5 text-[11px] font-medium text-destructive">
                 Saldo pode ficar negativo em {formatDateBR(firstNegative)}
               </p>
             )}
@@ -403,7 +403,7 @@ function SpendingToolCard(props: ToolCallMessagePartProps) {
                       </div>
                       <div className="flex items-center justify-between gap-2 text-[10px] text-muted-foreground">
                         <span>{num(it.share_pct)}% do total</span>
-                        <span className={change !== null && change > 0 ? "text-red-600" : ""}>
+                        <span className={change !== null && change > 0 ? "text-destructive" : ""}>
                           {change === null
                             ? "sem média anterior"
                             : `${change > 0 ? "+" : ""}${change}% vs média`}
@@ -652,7 +652,7 @@ function MovementsToolCard(props: ToolCallMessagePartProps) {
                     </div>
                     <span
                       className={`shrink-0 tabular-nums ${
-                        str(m.kind) === "income" ? "text-emerald-600" : "text-foreground"
+                        str(m.kind) === "income" ? "text-brand" : "text-foreground"
                       }`}
                     >
                       {str(m.kind) === "income" ? "+ " : "- "}

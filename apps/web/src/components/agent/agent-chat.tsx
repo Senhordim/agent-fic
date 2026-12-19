@@ -56,7 +56,7 @@ function AssistantErrorText() {
     <p
       role="alert"
       data-testid="agent-error"
-      className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700 dark:bg-red-950/40 dark:text-red-300"
+      className="rounded-lg bg-destructive/10 px-3 py-2 text-xs text-destructive"
     >
       {chatErrorMessage(error)}
     </p>
@@ -79,12 +79,12 @@ function ThinkingIndicator() {
       data-testid="agent-thinking"
       role="status"
       aria-live="polite"
-      className="flex items-center gap-2 px-1 py-2 text-xs font-medium text-primary"
+      className="flex items-center gap-2 px-1 py-2 text-xs font-medium text-brand-text"
     >
       <span className="inline-flex items-center gap-1" aria-hidden="true">
-        <span className="size-1.5 animate-bounce rounded-full bg-primary [animation-delay:-0.3s]" />
-        <span className="size-1.5 animate-bounce rounded-full bg-primary [animation-delay:-0.15s]" />
-        <span className="size-1.5 animate-bounce rounded-full bg-primary" />
+        <span className="size-1.5 animate-bounce rounded-full bg-brand [animation-delay:-0.3s]" />
+        <span className="size-1.5 animate-bounce rounded-full bg-brand [animation-delay:-0.15s]" />
+        <span className="size-1.5 animate-bounce rounded-full bg-brand" />
       </span>
       Assistente pensando...
     </div>
@@ -184,7 +184,7 @@ export function AgentChat({
           </Button>
         </div>
         {createError && (
-          <p className="px-3 pt-2 text-xs text-red-600">{createError}</p>
+          <p className="px-3 pt-2 text-xs text-destructive">{createError}</p>
         )}
 
         <ThreadPrimitive.Root className="flex min-h-0 flex-1 flex-col">

@@ -32,7 +32,7 @@ export default async function CartoesPage() {
               <li key={c.id}>
                 <Link
                   href={`/mais/cartoes/${c.id}`}
-                  className="block space-y-2 rounded-xl border bg-card p-4 active:bg-muted"
+                  className="block space-y-2 rounded-lg border bg-card shadow-card dark:shadow-none p-4 active:bg-muted"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-sm font-medium">{c.name}</span>

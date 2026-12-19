@@ -1,18 +1,13 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { AuthShell } from "@/components/auth/auth-shell";
 import { RegisterForm } from "@/components/auth/register-form";
 
 export default function CriarContaPage() {
   return (
-    <main className="mx-auto w-full max-w-sm px-4 pt-16">
-      <Card>
-        <CardHeader>
-          <CardTitle>Criar conta</CardTitle>
-          <CardDescription>Comece a organizar as finanças da sua casa.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <RegisterForm />
-        </CardContent>
-      </Card>
-    </main>
+    <AuthShell
+      title="Crie sua conta"
+      subtitle="Comece a organizar as finanças da sua família."
+    >
+      <RegisterForm />
+    </AuthShell>
   );
 }

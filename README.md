@@ -364,8 +364,13 @@ fly ips list -a financas-domestica-api                           # vazio (sem IP
 Fora do escopo da v1 (só após validação em uso real): Open Finance, escrita pelo
 agente e notificações push.
 
+## Design
+
+O design system oficial está em [`DESIGN.md`](DESIGN.md) (Manual de Marca Agentfic v2.0): tokens de cor claro/escuro, tipografia Inter/Poppins, logo oficial do kit de marca em `apps/web/public/brand/`, botões `brand` em degradê, cards com sombra suave no light, tema Claro/Escuro/Sistema (`next-themes`), ícones lucide e microcopy acolhedora. O app usa os tokens semânticos de `apps/web/src/app/globals.css` (sem cores hardcoded nos componentes).
+
 ## Documentação
 
+- **Design system (marca):** [`DESIGN.md`](DESIGN.md)
 - **Design (spec):** [`docs/superpowers/specs/2026-12-18-financas-domesticas-design.md`](docs/superpowers/specs/2026-12-18-financas-domesticas-design.md)
 - **Plano da Fase 1:** [`docs/superpowers/plans/2026-12-18-fase-1-fundacao-deploy.md`](docs/superpowers/plans/2026-12-18-fase-1-fundacao-deploy.md)
 - **Plano da Fase 4 (agente):** [`docs/superpowers/plans/2026-12-19-fase-4-agente-especialista.md`](docs/superpowers/plans/2026-12-19-fase-4-agente-especialista.md)

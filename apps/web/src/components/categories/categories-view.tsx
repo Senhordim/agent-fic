@@ -41,7 +41,7 @@ export function CategoriesView({ categories }: { categories: Category[] }) {
               Nenhuma categoria de {g.label.toLowerCase()}.
             </p>
           ) : (
-            <ul className="divide-y overflow-hidden rounded-xl border bg-card">
+            <ul className="divide-y overflow-hidden rounded-lg border bg-card shadow-card dark:shadow-none">
               {g.items.map((c) => (
                 <li key={c.id} className="flex items-center gap-3 px-4 py-2.5">
                   <span

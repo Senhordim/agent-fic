@@ -62,11 +62,11 @@ export function AgentThreadsDrawer({
             <Plus className="size-4" aria-hidden="true" />
             {creating ? "Criando..." : "Nova conversa"}
           </Button>
-          {error && <p className="text-xs text-red-600">{error}</p>}
+          {error && <p className="text-xs text-destructive">{error}</p>}
           {threads.length === 0 ? (
             <p className="text-xs text-muted-foreground">Nenhuma conversa ainda.</p>
           ) : (
-            <ul className="divide-y overflow-hidden rounded-xl border bg-card">
+            <ul className="divide-y overflow-hidden rounded-lg border bg-card shadow-card dark:shadow-none">
               {threads.map((t) => (
                 <li key={t.id}>
                   <Link

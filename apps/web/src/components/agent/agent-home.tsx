@@ -41,10 +41,10 @@ export function AgentHome({ threads }: { threads: ChatThread[] }) {
         </p>
       </div>
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-destructive">{error}</p>}
 
       {threads.length === 0 ? (
-        <div className="space-y-3 rounded-xl border border-dashed bg-card p-5 text-center">
+        <div className="space-y-3 rounded-lg border border-dashed bg-card p-5 text-center">
           <MessageSquare className="mx-auto size-8 text-muted-foreground" aria-hidden="true" />
           <div className="space-y-1">
             <p className="text-sm font-medium">Nenhuma conversa ainda</p>
@@ -64,7 +64,7 @@ export function AgentHome({ threads }: { threads: ChatThread[] }) {
             <Plus className="size-4" aria-hidden="true" />
             {creating ? "Criando..." : "Nova conversa"}
           </Button>
-          <ul className="divide-y overflow-hidden rounded-xl border bg-card">
+          <ul className="divide-y overflow-hidden rounded-lg border bg-card shadow-card dark:shadow-none">
             {threads.map((t) => (
               <li key={t.id}>
                 <Link

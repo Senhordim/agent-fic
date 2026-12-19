@@ -9,9 +9,9 @@ const severityLabels: Record<string, string> = {
 };
 
 const severityClasses: Record<string, string> = {
-  info: "bg-sky-100 text-sky-800",
-  warning: "bg-amber-100 text-amber-800",
-  critical: "bg-red-100 text-red-700",
+  info: "bg-accent text-accent-foreground",
+  warning: "bg-amber-soft text-amber-foreground",
+  critical: "bg-destructive/10 text-destructive",
 };
 
 export function AlertItem({

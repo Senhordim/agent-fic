@@ -31,7 +31,7 @@ export function UsageView({ summary }: { summary: LLMUsageSummary }) {
       </div>
 
       <section
-        className="space-y-3 rounded-xl border bg-card p-4"
+        className="space-y-3 rounded-lg border bg-card shadow-card dark:shadow-none p-4"
         data-testid="usage-today"
       >
         <div className="flex items-center justify-between gap-2">
@@ -70,7 +70,7 @@ export function UsageView({ summary }: { summary: LLMUsageSummary }) {
 
       <h2 className="text-sm font-semibold">Mês de {monthLabel(summary.month)}</h2>
       <dl
-        className="grid grid-cols-2 gap-3 rounded-xl border bg-card p-4"
+        className="grid grid-cols-2 gap-3 rounded-lg border bg-card shadow-card dark:shadow-none p-4"
         data-testid="usage-summary"
       >
         <div>

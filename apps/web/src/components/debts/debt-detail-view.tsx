@@ -256,8 +256,8 @@ export function DebtDetailView({
           <span
             className={
               isActive
-                ? "rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800"
-                : "rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-700"
+                ? "rounded-full bg-amber-soft px-2 py-0.5 text-[11px] font-semibold text-amber-foreground"
+                : "rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-semibold text-brand-text"
             }
           >
             {isActive ? "Ativa" : "Quitada"}
@@ -265,14 +265,14 @@ export function DebtDetailView({
         </div>
       </div>
 
-      <section className="rounded-xl border bg-card p-4">
+      <section className="rounded-lg border bg-card shadow-card dark:shadow-none p-4">
         <p className="text-xs text-muted-foreground">Saldo devedor</p>
         <p className="text-2xl font-semibold tabular-nums" data-testid="debt-balance">
           {formatBRL(d.outstanding_balance_cents)}
         </p>
       </section>
 
-      <dl className="divide-y overflow-hidden rounded-xl border bg-card">
+      <dl className="divide-y overflow-hidden rounded-lg border bg-card shadow-card dark:shadow-none">
         {info.map(([label, value]) => (
           <div key={label} className="flex items-center justify-between gap-3 px-4 py-2.5">
             <dt className="text-xs text-muted-foreground">{label}</dt>
@@ -325,7 +325,7 @@ export function DebtDetailView({
             Nenhum pagamento ou atualização ainda.
           </p>
         ) : (
-          <ul className="divide-y overflow-hidden rounded-xl border bg-card">
+          <ul className="divide-y overflow-hidden rounded-lg border bg-card shadow-card dark:shadow-none">
             {history.map((h) => (
               <li key={h.key} className="px-4 py-3">
                 <div className="flex items-start justify-between gap-2">

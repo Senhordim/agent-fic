@@ -10,13 +10,14 @@ import {
   Sparkles,
   Menu,
   UserCircle,
-  Wallet,
   PanelLeftClose,
   PanelLeftOpen,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { Logo } from "@/components/brand/logo";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { QuickAddSheet } from "@/components/quick-add/quick-add-sheet";
 
 const SIDEBAR_STORAGE_KEY = "fd-sidebar-collapsed";
@@ -70,7 +71,7 @@ function NavLink({
       aria-current={active ? "page" : undefined}
       className={cn(
         "flex h-14 flex-col items-center justify-center gap-1 rounded-lg text-[11px] font-medium transition-colors",
-        active ? "text-primary" : "text-muted-foreground",
+        active ? "text-brand" : "text-muted-foreground",
       )}
     >
       <Icon className="size-5" aria-hidden="true" />
@@ -102,8 +103,8 @@ function SideNavLink({
         "flex h-11 items-center gap-3 rounded-lg text-sm font-medium transition-colors",
         collapsed ? "w-11 justify-center px-0" : "px-3",
         active
-          ? "bg-secondary text-primary"
-          : "text-muted-foreground hover:bg-muted hover:text-foreground",
+          ? "bg-brand-soft text-brand-text"
+          : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
       )}
     >
       <Icon className="size-5 shrink-0" aria-hidden="true" />
@@ -161,13 +162,14 @@ export function AppShell({
         >
           <Link
             href="/inicio"
-            aria-label="Finanças Domésticas"
-            className="flex items-center gap-2 rounded-lg p-1 text-base font-semibold"
+            aria-label="Agentfic — Início"
+            className="flex items-center rounded-md p-1"
           >
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-              <Wallet className="size-5" aria-hidden="true" />
-            </span>
-            {!collapsed && <span>Finanças Domésticas</span>}
+            {collapsed ? (
+              <Logo variant="mark" className="size-9" />
+            ) : (
+              <Logo variant="notag" className="h-9 w-auto" />
+            )}
           </Link>
           <button
             type="button"
@@ -190,7 +192,7 @@ export function AppShell({
           <Button
             type="button"
             size="icon"
-            className="mt-5 size-11"
+            className="mt-5 size-11 bg-brand-gradient text-white hover:brightness-105"
             onClick={() => setQuickAddOpen(true)}
             aria-label="Novo lançamento"
             title="Novo lançamento"
@@ -199,10 +201,11 @@ export function AppShell({
           </Button>
         ) : (
           <Button
-            className="mt-5 h-11 w-full justify-start gap-2"
+            variant="brand"
+            className="mt-5 w-full justify-start"
             onClick={() => setQuickAddOpen(true)}
           >
-            <Plus className="size-4" aria-hidden="true" />
+            <Plus className="size-5" aria-hidden="true" />
             Novo lançamento
           </Button>
         )}
@@ -244,43 +247,55 @@ export function AppShell({
           />
         </nav>
 
-        <div className={cn("mt-auto border-t pt-4", collapsed ? "w-full" : "w-full")}>
-          <Link
-            href="/mais/perfil"
-            aria-label="Perfil"
-            title={collapsed ? userName : householdName}
+        <div className="mt-auto w-full border-t pt-4">
+          <div
             className={cn(
-              "flex items-center rounded-lg transition-colors hover:bg-muted",
-              collapsed ? "justify-center px-0 py-2" : "gap-3 px-2 py-2",
+              "flex items-center gap-1",
+              collapsed ? "flex-col" : "flex-row",
             )}
           >
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-secondary text-sm font-semibold text-primary">
-              {initials}
-            </span>
-            {!collapsed && (
-              <>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-medium">{userName}</span>
-                  <span className="block truncate text-xs text-muted-foreground">
-                    Perfil e conta
+            <Link
+              href="/mais/perfil"
+              aria-label="Perfil"
+              title={collapsed ? userName : householdName}
+              className={cn(
+                "flex items-center rounded-md py-2 transition-colors hover:bg-accent",
+                collapsed ? "justify-center px-0" : "min-w-0 flex-1 gap-3 px-2",
+              )}
+            >
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-soft text-sm font-semibold text-brand-text">
+                {initials}
+              </span>
+              {!collapsed && (
+                <>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-medium">{userName}</span>
+                    <span className="block truncate text-xs text-muted-foreground">
+                      Perfil e conta
+                    </span>
                   </span>
-                </span>
-                <UserCircle
-                  className="size-4 shrink-0 text-muted-foreground"
-                  aria-hidden="true"
-                />
-              </>
-            )}
-          </Link>
+                  <UserCircle
+                    className="size-4 shrink-0 text-muted-foreground"
+                    aria-hidden="true"
+                  />
+                </>
+              )}
+            </Link>
+            <ThemeToggle />
+          </div>
         </div>
       </aside>
 
       <div className="flex min-h-dvh min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex items-center justify-between border-b bg-background/95 px-4 py-2.5 backdrop-blur md:hidden">
-          <div className="min-w-0">
-            <p className="truncate text-sm font-semibold leading-tight">Olá, {userName}</p>
-            <p className="truncate text-xs text-muted-foreground">{householdName}</p>
+        <header className="sticky top-0 z-20 flex items-center justify-between gap-2 border-b bg-card/85 px-4 py-2.5 backdrop-blur md:hidden">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <Logo variant="mark" className="size-8" />
+            <div className="min-w-0">
+              <p className="truncate text-sm font-bold leading-tight">Olá, {userName}</p>
+              <p className="truncate text-xs text-muted-foreground">{householdName}</p>
+            </div>
           </div>
+          <ThemeToggle className="-mr-2" />
         </header>
 
         <main
@@ -294,7 +309,7 @@ export function AppShell({
         <nav
           data-testid="mobile-bottom-nav"
           aria-label="Navegação principal"
-          className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 backdrop-blur md:hidden"
+          className="fixed inset-x-0 bottom-0 z-30 border-t bg-card/95 backdrop-blur md:hidden"
         >
           <div className="mx-auto grid h-16 max-w-md grid-cols-5 items-center px-1">
             <NavLink href="/inicio" label="Início" icon={Home} active={isActive("/inicio")} />
@@ -309,7 +324,7 @@ export function AppShell({
                 type="button"
                 aria-label="Adicionar"
                 onClick={() => setQuickAddOpen(true)}
-                className="-mt-6 flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition active:scale-95"
+                className="-mt-6 flex size-14 items-center justify-center rounded-full bg-brand-gradient text-white shadow-card transition active:scale-[.98]"
               >
                 <Plus className="size-7" aria-hidden="true" />
               </button>

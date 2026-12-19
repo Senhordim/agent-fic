@@ -75,7 +75,7 @@ export function AlertsView({
           Nenhum alerta.
         </p>
       ) : (
-        <ul className="divide-y overflow-hidden rounded-xl border bg-card">
+        <ul className="divide-y overflow-hidden rounded-lg border bg-card shadow-card dark:shadow-none">
           {alerts.map((a) => (
             <li key={a.id}>
               <AlertItem

@@ -47,7 +47,7 @@ export function AccountsView({ accounts }: { accounts: BankAccount[] }) {
           <p className="text-xs text-muted-foreground">
             Saldo total: <span className="font-medium text-foreground">{formatBRL(total)}</span>
           </p>
-          <ul className="divide-y overflow-hidden rounded-xl border bg-card">
+          <ul className="divide-y overflow-hidden rounded-lg border bg-card shadow-card dark:shadow-none">
             {accounts.map((a) => (
               <li key={a.id} className="flex items-center gap-3 px-4 py-3">
                 <div className="min-w-0 flex-1">

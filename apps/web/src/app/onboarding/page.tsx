@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { ApiError, serverApi } from "@/lib/api-server";
 import type { MeResponse } from "@/lib/types";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { AuthShell } from "@/components/auth/auth-shell";
 import {
   AcceptInviteForm,
   CreateHouseholdForm,
@@ -24,35 +25,35 @@ export default async function OnboardingPage() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-sm space-y-6 px-4 py-8">
-      <div className="space-y-1">
-        <h1 className="text-xl font-semibold">Vamos começar</h1>
-        <p className="text-sm text-muted-foreground">
-          Crie a casa da sua família ou entre com um convite.
-        </p>
+    <AuthShell
+      title="Vamos começar"
+      subtitle="Crie a casa da sua família ou entre com um convite."
+      wide
+    >
+      <div className="space-y-5">
+        <Card>
+          <CardHeader>
+            <CardTitle>Criar minha casa</CardTitle>
+            <CardDescription>
+              Você será dono(a) da casa e poderá convidar outras pessoas.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <CreateHouseholdForm />
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>Entrar com um convite</CardTitle>
+            <CardDescription>
+              Recebeu um código? Digite abaixo para entrar na casa.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <AcceptInviteForm />
+          </CardContent>
+        </Card>
       </div>
-      <Card>
-        <CardHeader>
-          <CardTitle>Criar minha casa</CardTitle>
-          <CardDescription>
-            Você será dono(a) da casa e poderá convidar outras pessoas.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <CreateHouseholdForm />
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader>
-          <CardTitle>Entrar com um convite</CardTitle>
-          <CardDescription>
-            Recebeu um código? Digite abaixo para entrar na casa.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <AcceptInviteForm />
-        </CardContent>
-      </Card>
-    </main>
+    </AuthShell>
   );
 }

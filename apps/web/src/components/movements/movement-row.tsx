@@ -44,7 +44,7 @@ export function MovementRow({
       <span
         className={cn(
           "shrink-0 text-sm font-semibold tabular-nums",
-          isIncome ? "text-emerald-600" : "text-foreground",
+          isIncome ? "text-brand" : "text-foreground",
         )}
       >
         {isIncome ? "+ " : "- "}

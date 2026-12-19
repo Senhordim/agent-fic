@@ -170,8 +170,8 @@ export function FutureIncomesView({
   }
 
   const statusBadge: Record<string, { label: string; cls: string }> = {
-    expected: { label: "Prevista", cls: "bg-sky-100 text-sky-800" },
-    received: { label: "Recebida", cls: "bg-emerald-100 text-emerald-700" },
+    expected: { label: "Prevista", cls: "bg-accent text-accent-foreground" },
+    received: { label: "Recebida", cls: "bg-brand-soft text-brand-text" },
     cancelled: { label: "Cancelada", cls: "bg-muted text-muted-foreground" },
   };
 
@@ -217,7 +217,7 @@ export function FutureIncomesView({
           {filtered.map((i) => {
             const badge = statusBadge[i.status] ?? statusBadge.expected;
             return (
-              <li key={i.id} className="space-y-3 rounded-xl border bg-card p-4">
+              <li key={i.id} className="space-y-3 rounded-lg border bg-card shadow-card dark:shadow-none p-4">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium">{i.description}</p>

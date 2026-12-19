@@ -228,7 +228,7 @@ export function ProfileView({
             <p aria-live="polite" role="alert" className="min-h-5 text-sm text-destructive">
               {passwordError}
             </p>
-            <p aria-live="polite" role="status" className="min-h-5 text-sm text-emerald-700 md:col-span-2">
+            <p aria-live="polite" role="status" className="min-h-5 text-sm text-brand-text md:col-span-2">
               {passwordSuccess}
             </p>
             <Button type="submit" className="h-11 w-full" disabled={changing}>
@@ -295,7 +295,7 @@ export function ProfileView({
         </CardContent>
       </Card>
 
-      <p aria-live="polite" role="status" className="min-h-5 text-sm text-emerald-700 md:col-span-2">
+      <p aria-live="polite" role="status" className="min-h-5 text-sm text-brand-text md:col-span-2">
         {message}
       </p>
       <p aria-live="polite" role="alert" className="min-h-5 text-sm text-destructive md:col-span-2">

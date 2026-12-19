@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ApiError, browserApi } from "@/lib/api";
 import type { AuthResponse } from "@/lib/types";
+import { SecurityNote } from "@/components/auth/security-note";
 
 export function RegisterForm() {
   const router = useRouter();
@@ -97,7 +98,7 @@ export function RegisterForm() {
           Li e aceito a{" "}
           <Link
             href="/privacidade"
-            className="font-medium text-foreground underline underline-offset-2"
+            className="font-semibold text-brand-text underline underline-offset-2"
           >
             Política de Privacidade
           </Link>
@@ -107,15 +108,16 @@ export function RegisterForm() {
       <p aria-live="polite" className="min-h-5 text-sm text-destructive">
         {error}
       </p>
-      <Button type="submit" className="h-11 w-full" disabled={loading}>
+      <Button type="submit" variant="brand" className="w-full" disabled={loading}>
         {loading ? "Criando conta..." : "Criar conta"}
       </Button>
       <p className="text-center text-sm text-muted-foreground">
         Já tenho conta?{" "}
-        <Link href="/entrar" className="font-medium text-foreground underline underline-offset-4">
+        <Link href="/entrar" className="font-semibold text-brand-text underline underline-offset-4">
           Entrar
         </Link>
       </p>
+      <SecurityNote className="pt-1" />
     </form>
   );
 }

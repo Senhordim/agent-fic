@@ -22,11 +22,11 @@ import { Field, FormFooter, NativeSelect } from "@/components/quick-add/quick-ad
 
 function invoiceStatus(inv: Invoice): { label: string; cls: string } {
   if (inv.total_cents > 0 && inv.paid_cents >= inv.total_cents) {
-    return { label: "Paga", cls: "bg-emerald-100 text-emerald-700" };
+    return { label: "Paga", cls: "bg-brand-soft text-brand-text" };
   }
-  if (inv.paid_cents > 0) return { label: "Parcial", cls: "bg-amber-100 text-amber-800" };
+  if (inv.paid_cents > 0) return { label: "Parcial", cls: "bg-amber-soft text-amber-foreground" };
   if (inv.is_closed) return { label: "Fechada", cls: "bg-orange-100 text-orange-800" };
-  return { label: "Em aberto", cls: "bg-sky-100 text-sky-800" };
+  return { label: "Em aberto", cls: "bg-accent text-accent-foreground" };
 }
 
 function PayInvoiceSheet({
@@ -161,7 +161,7 @@ export function CardDetailView({
         </p>
       </div>
 
-      <section className="rounded-xl border bg-card p-4">
+      <section className="rounded-lg border bg-card shadow-card dark:shadow-none p-4">
         <div className="grid grid-cols-3 gap-2 text-center">
           <div>
             <p className="text-[11px] text-muted-foreground">Limite</p>
@@ -191,7 +191,7 @@ export function CardDetailView({
           invoices.map((inv) => {
             const st = invoiceStatus(inv);
             return (
-              <article key={inv.closing_date} className="space-y-2 rounded-xl border bg-card p-4">
+              <article key={inv.closing_date} className="space-y-2 rounded-lg border bg-card shadow-card dark:shadow-none p-4">
                 <div className="flex items-center justify-between gap-2">
                   <div>
                     <p className="text-sm font-medium">Fecha {formatDateBR(inv.closing_date)}</p>

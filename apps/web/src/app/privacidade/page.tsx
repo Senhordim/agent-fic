@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
+import { Logo } from "@/components/brand/logo";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 export const metadata: Metadata = {
   title: "Política de Privacidade — Finanças Domésticas",
@@ -9,14 +11,21 @@ export const metadata: Metadata = {
 
 export default function PrivacidadePage() {
   return (
-    <main className="mx-auto w-full max-w-md px-4 py-8 md:max-w-2xl md:px-6 md:py-12">
+    <div className="min-h-dvh bg-background">
+      <header className="flex items-center justify-between border-b bg-card/85 px-4 py-3 backdrop-blur md:px-8">
+        <Link href="/inicio" aria-label="Agentfic">
+          <Logo variant="notag" className="h-9 w-auto" />
+        </Link>
+        <ThemeToggle />
+      </header>
+      <main className="mx-auto w-full max-w-2xl px-5 py-8 md:px-8 md:py-12">
       <Link
         href="/entrar"
-        className="inline-flex items-center gap-0.5 text-xs text-muted-foreground"
+        className="inline-flex items-center gap-0.5 text-xs text-muted-foreground hover:text-brand-text"
       >
         <ChevronLeft className="size-3.5" aria-hidden="true" /> Voltar
       </Link>
-      <article className="mt-3 space-y-5 text-sm leading-relaxed">
+      <article className="mt-4 space-y-6 rounded-lg border bg-card p-6 text-sm leading-relaxed shadow-card dark:shadow-none">
         <header className="space-y-1">
           <h1 className="text-xl font-semibold md:text-2xl">Política de Privacidade</h1>
           <p className="text-xs text-muted-foreground">
@@ -91,6 +100,7 @@ export default function PrivacidadePage() {
           ao entrar na sua conta.
         </p>
       </article>
-    </main>
+      </main>
+    </div>
   );
 }

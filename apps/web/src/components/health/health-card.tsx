@@ -7,16 +7,16 @@ const bandLabels: Record<string, string> = {
 };
 
 const bandClasses: Record<string, string> = {
-  saudavel: "bg-emerald-100 text-emerald-700",
-  atencao: "bg-amber-100 text-amber-800",
-  critico: "bg-red-100 text-red-700",
+  saudavel: "bg-brand-soft text-brand-text",
+  atencao: "bg-amber-soft text-amber-foreground",
+  critico: "bg-destructive/10 text-destructive",
 };
 
 export function HealthCard({ health }: { health: HealthScore }) {
   if (health.status !== "ok" || health.score === undefined) {
     return (
       <section
-        className="rounded-xl border border-dashed bg-card p-4"
+        className="rounded-lg border border-dashed bg-card p-4"
         data-testid="health-score"
       >
         <h2 className="text-sm font-semibold">Saúde financeira</h2>
@@ -36,7 +36,7 @@ export function HealthCard({ health }: { health: HealthScore }) {
   const bandCls = bandClasses[band] ?? "bg-muted text-muted-foreground";
 
   return (
-    <section className="space-y-3 rounded-xl border bg-card p-4" data-testid="health-score">
+    <section className="space-y-3 rounded-lg border bg-card shadow-card dark:shadow-none p-4" data-testid="health-score">
       <div className="flex items-start justify-between gap-2">
         <div>
           <h2 className="text-sm font-semibold">Saúde financeira</h2>
@@ -51,7 +51,7 @@ export function HealthCard({ health }: { health: HealthScore }) {
       </div>
 
       <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
-        <div className="h-full rounded-full bg-primary" style={{ width: `${score}%` }} />
+        <div className="h-full rounded-full bg-brand" style={{ width: `${score}%` }} />
       </div>
 
       {health.components && (
