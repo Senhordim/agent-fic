@@ -134,7 +134,7 @@ func SimulateDebts(debts []SimDebt, order []uuid.UUID, extraMonthlyCents int64) 
 	}
 	states := make([]*state, len(debts))
 	indexByID := make(map[uuid.UUID]*state, len(debts))
-	var budget int64 = extraMonthlyCents
+	budget := extraMonthlyCents
 	for i, d := range debts {
 		bps := 0
 		if d.RateMonthlyBps != nil {

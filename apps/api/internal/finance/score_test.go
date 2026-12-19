@@ -144,7 +144,7 @@ func TestBandForAndRank(t *testing.T) {
 			t.Errorf("BandFor(%d) = %q, want %q", s, got, want)
 		}
 	}
-	if !(BandRank(BandSaudavel) > BandRank(BandAtencao) && BandRank(BandAtencao) > BandRank(BandCritico)) {
+	if BandRank(BandSaudavel) <= BandRank(BandAtencao) || BandRank(BandAtencao) <= BandRank(BandCritico) {
 		t.Error("BandRank deve ordenar saudavel > atencao > critico")
 	}
 }
