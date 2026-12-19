@@ -81,5 +81,6 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /v1/movements", s.requireAuth(s.requireHousehold(s.handleListMovements)))
 	mux.HandleFunc("GET /v1/dashboard", s.requireAuth(s.requireHousehold(s.handleGetDashboard)))
 	mux.HandleFunc("GET /v1/health-score", s.requireAuth(s.requireHousehold(s.handleHealthScore)))
+	mux.HandleFunc("GET /v1/cashflow", s.requireAuth(s.requireHousehold(s.handleCashflow)))
 	return mux
 }
