@@ -49,15 +49,12 @@ export function AgentThreadsDrawer({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent
-        side="right"
-        className="w-[85%] max-w-sm gap-3 overflow-y-auto p-0"
-      >
-        <SheetHeader className="gap-1 border-b p-4 pr-12 text-left">
+      <SheetContent size="sm">
+        <SheetHeader className="gap-1 border-b pb-3 text-left">
           <SheetTitle>Conversas</SheetTitle>
           <SheetDescription>Seu histórico com o assistente</SheetDescription>
         </SheetHeader>
-        <div className="space-y-3 px-4 pb-6">
+        <div className="space-y-3">
           <Button className="h-11 w-full" onClick={newThread} disabled={creating}>
             <Plus className="size-4" aria-hidden="true" />
             {creating ? "Criando..." : "Nova conversa"}

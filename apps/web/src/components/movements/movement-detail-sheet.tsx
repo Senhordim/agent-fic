@@ -119,12 +119,9 @@ export function MovementDetailSheet({
           }
         }}
       >
-        <SheetContent
-          side="bottom"
-          className="mx-auto w-full max-w-md gap-3 rounded-t-2xl px-4 pb-6"
-        >
+        <SheetContent>
           <SheetHeader className="gap-1 text-left">
-            <SheetTitle className="pr-8 text-base">{parsed.title}</SheetTitle>
+            <SheetTitle className="text-base">{parsed.title}</SheetTitle>
             <SheetDescription className="sr-only">Detalhe do movimento</SheetDescription>
           </SheetHeader>
           <dl className="divide-y overflow-hidden rounded-lg border">
