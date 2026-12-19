@@ -86,10 +86,7 @@ function ReceiveSheet({
 
   return (
     <Sheet open onOpenChange={(o) => !o && onClose()}>
-      <SheetContent
-        side="bottom"
-        className="mx-auto max-h-[92dvh] w-full max-w-md gap-3 overflow-y-auto rounded-t-2xl px-4 pb-6"
-      >
+      <SheetContent>
         <SheetHeader className="gap-1 text-left">
           <SheetTitle className="text-base">Receber “{item.description}”</SheetTitle>
           <SheetDescription className="text-xs">
