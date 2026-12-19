@@ -6,6 +6,9 @@ primary_region = "gru"
   [build.args]
     INTERNAL_API_URL = "http://financas-domestica-api.internal:8080"
 
+[deploy]
+  strategy = "bluegreen"
+
 [env]
   NODE_ENV = "production"
   INTERNAL_API_URL = "http://financas-domestica-api.internal:8080"
