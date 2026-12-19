@@ -146,3 +146,15 @@ func DeleteCategory(ctx context.Context, pool *pgxpool.Pool, householdID, id uui
 	}
 	return nil
 }
+
+// FindCategoryByNameKind busca uma categoria da casa por nome (case-insensitive) e kind.
+func FindCategoryByNameKind(ctx context.Context, pool *pgxpool.Pool, householdID uuid.UUID, name, kind string) (uuid.UUID, error) {
+	var id uuid.UUID
+	err := pool.QueryRow(ctx,
+		`SELECT id FROM categories WHERE household_id = $1 AND kind = $2 AND lower(name) = lower($3)
+		  ORDER BY archived_at IS NULL DESC, created_at ASC LIMIT 1`, householdID, kind, name).Scan(&id)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return uuid.Nil, ErrNotFound
+	}
+	return id, err
+}
