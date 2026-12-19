@@ -148,6 +148,30 @@ fly logs -a financas-domestica-web
 Para voltar: faça checkout do commit anterior e `fly deploy --remote-only`, ou
 `fly deploy --image <imagem-da-release-anterior>` a partir da pasta do app.
 
+## 10. Job agendado de alertas
+
+A imagem da API inclui o binário `/jobs` (`cmd/jobs`), que avalia as regras de alerta e
+atualiza os snapshots mensais de saúde financeira de todas as casas. Ele é idempotente
+(dedupe por household/período), então pode rodar quantas vezes quiser.
+
+Crie uma Machine agendada uma única vez (a cada hora), usando a imagem já deployada da API
+e a mesma organização/região:
+
+```bash
+# descubra a imagem atual da API
+fly image show -a financas-domestica-api --json | jq -r '.ImageRef' 2>/dev/null || fly releases -a financas-domestica-api
+fly machine run <IMAGEM_DA_API> /jobs --schedule hourly --app financas-domestica-api --region gru
+# confira
+fly machine list -a financas-domestica-api
+```
+
+- O comando posicional `/jobs` sobrescreve o `CMD ["/api"]` da imagem.
+- O job usa o segredo `DATABASE_URL` do app (defina `-e DATABASE_URL=...` se a sua
+  instalação não herdar os segredos no `fly machine run`).
+- Também é possível rodar uma vez a qualquer momento: `fly machine run <IMAGEM> /jobs -a financas-domestica-api --region gru --restart no`.
+- Alternativamente, o inbox de alertas (`GET /v1/alerts`) avalia as regras sob demanda a
+  cada abertura, então os alertas aparecem mesmo sem o job ter rodado.
+
 ## Notas de custo e região
 
 - Dois apps em `gru`, uma máquina cada (`shared-cpu-1x`), `min_machines_running = 1`

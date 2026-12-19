@@ -1,11 +1,17 @@
 package httpapi
 
 import (
+	"encoding/json"
+	"errors"
 	"net/http"
 	"strconv"
+	"time"
+
+	"github.com/google/uuid"
 
 	"agentfic/api/internal/finance"
 	"agentfic/api/internal/intel"
+	"agentfic/api/internal/store"
 )
 
 func (s *Server) handleHealthScore(w http.ResponseWriter, r *http.Request, ac authCtx) {
@@ -63,4 +69,95 @@ func (s *Server) handleCashflow(w http.ResponseWriter, r *http.Request, ac authC
 		"buckets":                buckets,
 		"events":                 events,
 	})
+}
+
+func (s *Server) handleSimulateDebts(w http.ResponseWriter, r *http.Request, ac authCtx) {
+	var req struct {
+		Strategy          string      `json:"strategy"`
+		CustomOrder       []uuid.UUID `json:"custom_order"`
+		ExtraMonthlyCents int64       `json:"extra_monthly_cents"`
+	}
+	if !decodeJSON(w, r, &req) {
+		return
+	}
+	res, err := intel.Simulate(r.Context(), s.pool, *ac.HouseholdID, finance.Today(s.now()), intel.SimulateRequest{
+		Strategy: req.Strategy, CustomOrder: req.CustomOrder, ExtraMonthlyCents: req.ExtraMonthlyCents,
+	})
+	if err != nil {
+		var ve intel.ValidationError
+		if errors.As(err, &ve) {
+			writeError(w, http.StatusBadRequest, codeValidation, ve.Message)
+			return
+		}
+		s.internalError(w, r, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, res)
+}
+
+func alertToJSON(a store.Alert) map[string]any {
+	var readAt any
+	if a.ReadAt != nil {
+		readAt = a.ReadAt.UTC().Format(time.RFC3339)
+	}
+	data := json.RawMessage(a.Data)
+	if len(data) == 0 {
+		data = json.RawMessage("{}")
+	}
+	return map[string]any{
+		"id": a.ID.String(), "type": a.Type, "severity": a.Severity, "title": a.Title, "body": a.Body,
+		"data": data, "dedupe_key": a.DedupeKey, "period": a.Period, "read_at": readAt,
+		"created_at": a.CreatedAt.UTC().Format(time.RFC3339),
+	}
+}
+
+func (s *Server) handleListAlerts(w http.ResponseWriter, r *http.Request, ac authCtx) {
+	if _, err := intel.Evaluate(r.Context(), s.pool, *ac.HouseholdID, s.now()); err != nil {
+		s.internalError(w, r, err)
+		return
+	}
+	q := r.URL.Query().Get("unread")
+	unreadOnly := q == "true" || q == "1"
+	items, err := store.ListAlerts(r.Context(), s.pool, *ac.HouseholdID, unreadOnly)
+	if err != nil {
+		s.internalError(w, r, err)
+		return
+	}
+	unread, err := store.CountUnreadAlerts(r.Context(), s.pool, *ac.HouseholdID)
+	if err != nil {
+		s.internalError(w, r, err)
+		return
+	}
+	out := make([]map[string]any, 0, len(items))
+	for _, a := range items {
+		out = append(out, alertToJSON(a))
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"items": out, "unread_count": unread})
+}
+
+func (s *Server) handleReadAlert(w http.ResponseWriter, r *http.Request, ac authCtx) {
+	id, err := uuid.Parse(r.PathValue("id"))
+	if err != nil {
+		writeError(w, http.StatusNotFound, codeNotFound, "alerta não encontrado")
+		return
+	}
+	a, err := store.MarkAlertRead(r.Context(), s.pool, *ac.HouseholdID, id, s.now())
+	if err != nil {
+		if errors.Is(err, store.ErrNotFound) {
+			writeError(w, http.StatusNotFound, codeNotFound, "alerta não encontrado")
+			return
+		}
+		s.internalError(w, r, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, alertToJSON(a))
+}
+
+func (s *Server) handleReadAllAlerts(w http.ResponseWriter, r *http.Request, ac authCtx) {
+	n, err := store.MarkAllAlertsRead(r.Context(), s.pool, *ac.HouseholdID, s.now())
+	if err != nil {
+		s.internalError(w, r, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"updated": n})
 }
