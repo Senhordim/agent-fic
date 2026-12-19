@@ -1,5 +1,10 @@
-import { PlaceholderPage } from "@/components/shell/placeholder-page";
+import { serverApi } from "@/lib/api-server";
+import type { BankAccount } from "@/lib/types";
+import { AccountsView } from "@/components/accounts/accounts-view";
 
-export default function Page() {
-  return <PlaceholderPage title="Contas bancárias" text="Em breve." />;
+export const dynamic = "force-dynamic";
+
+export default async function ContasPage() {
+  const data = await serverApi<{ items: BankAccount[] }>("/v1/bank-accounts");
+  return <AccountsView accounts={data.items} />;
 }

@@ -1,0 +1,79 @@
+"use client";
+
+import { useState } from "react";
+import { Pencil, Plus } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import type { Category } from "@/lib/types";
+import { CategoryFormSheet } from "@/components/categories/category-form-sheet";
+
+export function CategoriesView({ categories }: { categories: Category[] }) {
+  const [open, setOpen] = useState(false);
+  const [editing, setEditing] = useState<Category | null>(null);
+
+  function openNew() {
+    setEditing(null);
+    setOpen(true);
+  }
+  function openEdit(c: Category) {
+    setEditing(c);
+    setOpen(true);
+  }
+
+  const groups: { kind: string; label: string; items: Category[] }[] = [
+    { kind: "expense", label: "Despesas", items: categories.filter((c) => c.kind === "expense") },
+    { kind: "income", label: "Receitas", items: categories.filter((c) => c.kind === "income") },
+  ];
+
+  return (
+    <div className="space-y-4 px-4 py-5">
+      <div className="flex items-center justify-between gap-2">
+        <h1 className="text-lg font-semibold">Categorias</h1>
+        <Button className="h-11" onClick={openNew}>
+          <Plus className="size-4" aria-hidden="true" /> Nova categoria
+        </Button>
+      </div>
+
+      {groups.map((g) => (
+        <section key={g.kind} className="space-y-2">
+          <h2 className="text-sm font-semibold">{g.label}</h2>
+          {g.items.length === 0 ? (
+            <p className="rounded-xl border border-dashed p-3 text-xs text-muted-foreground">
+              Nenhuma categoria de {g.label.toLowerCase()}.
+            </p>
+          ) : (
+            <ul className="divide-y overflow-hidden rounded-xl border bg-card">
+              {g.items.map((c) => (
+                <li key={c.id} className="flex items-center gap-3 px-4 py-2.5">
+                  <span
+                    className="size-3.5 shrink-0 rounded-full"
+                    style={{ backgroundColor: c.color }}
+                    aria-hidden="true"
+                  />
+                  <span className="min-w-0 flex-1 truncate text-sm">{c.name}</span>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="size-11 shrink-0"
+                    aria-label={`Editar ${c.name}`}
+                    onClick={() => openEdit(c)}
+                  >
+                    <Pencil className="size-4" aria-hidden="true" />
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ))}
+
+      {open && (
+        <CategoryFormSheet
+          key={editing?.id ?? "new"}
+          open={open}
+          onOpenChange={setOpen}
+          category={editing}
+        />
+      )}
+    </div>
+  );
+}
