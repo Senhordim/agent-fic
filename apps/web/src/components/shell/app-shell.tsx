@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Home, List, Plus, Sparkles, Menu, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { QuickAddSheet } from "@/components/shell/quick-add-sheet";
+import { QuickAddSheet } from "@/components/quick-add/quick-add-sheet";
 
 function NavLink({
   href,
