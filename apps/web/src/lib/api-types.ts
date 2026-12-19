@@ -158,6 +158,414 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lista categorias da casa */
+        get: operations["listCategories"];
+        put?: never;
+        /** Cria categoria */
+        post: operations["createCategory"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/categories/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Apaga categoria sem uso */
+        delete: operations["deleteCategory"];
+        options?: never;
+        head?: never;
+        /** Atualiza/arquiva categoria */
+        patch: operations["updateCategory"];
+        trace?: never;
+    };
+    "/v1/bank-accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lista contas bancárias com saldo */
+        get: operations["listBankAccounts"];
+        put?: never;
+        /** Cria conta bancária */
+        post: operations["createBankAccount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/bank-accounts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Conta bancária com saldo */
+        get: operations["getBankAccount"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Atualiza/arquiva conta */
+        patch: operations["updateBankAccount"];
+        trace?: never;
+    };
+    "/v1/transactions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lista lançamentos de contas */
+        get: operations["listTransactions"];
+        put?: never;
+        /** Cria lançamento manual */
+        post: operations["createTransaction"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/transactions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Detalhe do lançamento */
+        get: operations["getTransaction"];
+        put?: never;
+        post?: never;
+        /** Exclui lançamento manual ou transferência (grupo) */
+        delete: operations["deleteTransaction"];
+        options?: never;
+        head?: never;
+        /** Edita lançamento manual (vinculados → 409) */
+        patch: operations["updateTransaction"];
+        trace?: never;
+    };
+    "/v1/transfers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Transferência entre contas */
+        post: operations["createTransfer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/credit-cards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lista cartões com limite usado */
+        get: operations["listCreditCards"];
+        put?: never;
+        /** Cria cartão de crédito */
+        post: operations["createCreditCard"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/credit-cards/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Detalhe do cartão */
+        get: operations["getCreditCard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Atualiza/arquiva cartão */
+        patch: operations["updateCreditCard"];
+        trace?: never;
+    };
+    "/v1/credit-cards/{id}/invoices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Faturas derivadas do cartão */
+        get: operations["listCardInvoices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/credit-cards/{id}/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Paga fatura (total ou parcial) */
+        post: operations["payCardInvoice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/purchases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lista compras no cartão */
+        get: operations["listPurchases"];
+        put?: never;
+        /** Cria compra parcelada no cartão */
+        post: operations["createPurchase"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/purchases/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Detalhe da compra */
+        get: operations["getPurchase"];
+        put?: never;
+        post?: never;
+        /** Exclui compra */
+        delete: operations["deletePurchase"];
+        options?: never;
+        head?: never;
+        /** Edita compra (recalcula faturas) */
+        patch: operations["updatePurchase"];
+        trace?: never;
+    };
+    "/v1/future-incomes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lista entradas futuras */
+        get: operations["listFutureIncomes"];
+        put?: never;
+        /** Cria entrada futura */
+        post: operations["createFutureIncome"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/future-incomes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Exclui entrada futura (não recebida) */
+        delete: operations["deleteFutureIncome"];
+        options?: never;
+        head?: never;
+        /** Edita entrada futura prevista */
+        patch: operations["updateFutureIncome"];
+        trace?: never;
+    };
+    "/v1/future-incomes/{id}/receive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Recebe entrada futura (cria transação) */
+        post: operations["receiveFutureIncome"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/future-incomes/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancela entrada futura prevista */
+        post: operations["cancelFutureIncome"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/debts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lista dívidas declaradas */
+        get: operations["listDebts"];
+        put?: never;
+        /** Declara dívida */
+        post: operations["createDebt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/debts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Dívida, histórico de saldo e pagamentos */
+        get: operations["getDebt"];
+        put?: never;
+        post?: never;
+        /** Exclui dívida (pagamentos permanecem como despesa) */
+        delete: operations["deleteDebt"];
+        options?: never;
+        head?: never;
+        /** Edita dívida ativa */
+        patch: operations["updateDebt"];
+        trace?: never;
+    };
+    "/v1/debts/{id}/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Registra pagamento de dívida */
+        post: operations["payDebt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/debts/{id}/balance-updates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Atualiza saldo devedor declarado */
+        post: operations["updateDebtBalance"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/movements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Movimentos unificados (transações + compras) */
+        get: operations["listMovements"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Dashboard básico */
+        get: operations["getDashboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -229,8 +637,493 @@ export interface components {
         AcceptInviteRequest: {
             code: string;
         };
+        Category: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @enum {string} */
+            kind: "income" | "expense";
+            color: string;
+            icon: string;
+            /** Format: date-time */
+            archived_at: string | null;
+            /** Format: date-time */
+            created_at: string;
+        };
+        CategoryInput: {
+            name: string;
+            /** @enum {string} */
+            kind: "income" | "expense";
+            color?: string;
+            icon?: string;
+        };
+        CategoryUpdate: {
+            name?: string;
+            color?: string;
+            icon?: string;
+            archived?: boolean;
+        };
+        BankAccount: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            institution: string;
+            /** @enum {string} */
+            type: "checking" | "savings" | "cash" | "other";
+            /** Format: int64 */
+            initial_balance_cents: number;
+            /** Format: int64 */
+            balance_cents: number;
+            /** Format: date-time */
+            archived_at: string | null;
+            /** Format: date-time */
+            created_at: string;
+        };
+        BankAccountInput: {
+            name: string;
+            institution?: string;
+            /** @enum {string} */
+            type: "checking" | "savings" | "cash" | "other";
+            /** Format: int64 */
+            initial_balance_cents?: number;
+        };
+        BankAccountUpdate: {
+            name?: string;
+            institution?: string;
+            /** @enum {string} */
+            type?: "checking" | "savings" | "cash" | "other";
+            /** Format: int64 */
+            initial_balance_cents?: number;
+            archived?: boolean;
+        };
+        Transaction: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "income" | "expense";
+            /** Format: int64 */
+            amount_cents: number;
+            /** Format: date */
+            occurred_on: string;
+            description: string;
+            category: components["schemas"]["Category"] | null;
+            /** Format: uuid */
+            bank_account_id: string;
+            bank_account_name: string;
+            /** Format: uuid */
+            transfer_group_id: string | null;
+            /** Format: uuid */
+            card_payment_id: string | null;
+            /** Format: uuid */
+            future_income_id: string | null;
+            /** Format: uuid */
+            debt_id: string | null;
+            /** Format: date-time */
+            created_at: string;
+        };
+        TransactionInput: {
+            /** @enum {string} */
+            kind: "income" | "expense";
+            /** Format: int64 */
+            amount_cents: number;
+            /** Format: date */
+            occurred_on: string;
+            description: string;
+            /** Format: uuid */
+            category_id: string;
+            /** Format: uuid */
+            bank_account_id: string;
+        };
+        TransactionUpdate: {
+            /** Format: int64 */
+            amount_cents?: number;
+            /** Format: date */
+            occurred_on?: string;
+            description?: string;
+            /** Format: uuid */
+            category_id?: string;
+            /** Format: uuid */
+            bank_account_id?: string;
+        };
+        TransferRequest: {
+            /** Format: uuid */
+            from_account_id: string;
+            /** Format: uuid */
+            to_account_id: string;
+            /** Format: int64 */
+            amount_cents: number;
+            /** Format: date */
+            occurred_on: string;
+            description?: string;
+        };
+        TransferResponse: {
+            /** Format: uuid */
+            transfer_group_id: string;
+            from: components["schemas"]["Transaction"];
+            to: components["schemas"]["Transaction"];
+        };
+        CreditCard: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            issuer: string;
+            /** Format: int64 */
+            limit_cents: number;
+            closing_day: number;
+            due_day: number;
+            /** Format: uuid */
+            payment_account_id: string | null;
+            /** Format: int64 */
+            used_cents: number;
+            /** Format: int64 */
+            available_cents: number;
+            /** Format: date-time */
+            archived_at: string | null;
+            /** Format: date-time */
+            created_at: string;
+        };
+        CreditCardInput: {
+            name: string;
+            issuer?: string;
+            /** Format: int64 */
+            limit_cents: number;
+            closing_day: number;
+            due_day: number;
+            /** Format: uuid */
+            payment_account_id?: string | null;
+        };
+        CreditCardUpdate: {
+            name?: string;
+            issuer?: string;
+            /** Format: int64 */
+            limit_cents?: number;
+            closing_day?: number;
+            due_day?: number;
+            /** Format: uuid */
+            payment_account_id?: string;
+            clear_payment_account?: boolean;
+            archived?: boolean;
+        };
+        Purchase: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            credit_card_id: string;
+            credit_card_name: string;
+            description: string;
+            /** Format: uuid */
+            category_id: string;
+            category: components["schemas"]["Category"];
+            /** Format: int64 */
+            total_amount_cents: number;
+            installments_count: number;
+            /** Format: date */
+            purchase_date: string;
+            /** Format: date-time */
+            created_at: string;
+        };
+        PurchaseInput: {
+            /** Format: uuid */
+            credit_card_id: string;
+            description: string;
+            /** Format: uuid */
+            category_id: string;
+            /** Format: int64 */
+            total_amount_cents: number;
+            installments_count: number;
+            /** Format: date */
+            purchase_date: string;
+        };
+        PurchaseUpdate: {
+            /** Format: uuid */
+            credit_card_id?: string;
+            description?: string;
+            /** Format: uuid */
+            category_id?: string;
+            /** Format: int64 */
+            total_amount_cents?: number;
+            installments_count?: number;
+            /** Format: date */
+            purchase_date?: string;
+        };
+        InstallmentItem: {
+            /** Format: uuid */
+            purchase_id: string;
+            description: string;
+            category: components["schemas"]["Category"];
+            installment_number: number;
+            installments_count: number;
+            /** Format: int64 */
+            amount_cents: number;
+            /** Format: date */
+            purchase_date: string;
+        };
+        Invoice: {
+            /** Format: date */
+            closing_date: string;
+            /** Format: date */
+            due_date: string;
+            /** Format: int64 */
+            total_cents: number;
+            /** Format: int64 */
+            paid_cents: number;
+            /** Format: int64 */
+            outstanding_cents: number;
+            is_closed: boolean;
+            items: components["schemas"]["InstallmentItem"][];
+        };
+        CardPayment: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            credit_card_id: string;
+            /** Format: date */
+            closing_date: string;
+            /** Format: uuid */
+            bank_account_id: string;
+            /** Format: int64 */
+            amount_cents: number;
+            /** Format: date */
+            paid_on: string;
+            /** Format: date-time */
+            created_at: string;
+        };
+        CardPaymentInput: {
+            /** Format: date */
+            closing_date: string;
+            /** Format: uuid */
+            bank_account_id: string;
+            /** Format: int64 */
+            amount_cents?: number | null;
+            /** Format: date */
+            paid_on?: string;
+        };
+        CardPaymentResponse: {
+            payment: components["schemas"]["CardPayment"];
+            transaction: components["schemas"]["Transaction"];
+        };
+        FutureIncome: {
+            /** Format: uuid */
+            id: string;
+            description: string;
+            /** Format: int64 */
+            amount_cents: number;
+            /** Format: date */
+            expected_on: string;
+            /** @enum {string} */
+            recurrence: "once" | "monthly";
+            /** @enum {string} */
+            status: "expected" | "received" | "cancelled";
+            category: components["schemas"]["Category"];
+            /** Format: uuid */
+            received_transaction_id: string | null;
+            /** Format: date-time */
+            created_at: string;
+        };
+        FutureIncomeInput: {
+            description: string;
+            /** Format: int64 */
+            amount_cents: number;
+            /** Format: date */
+            expected_on: string;
+            /** Format: uuid */
+            category_id: string;
+            /** @enum {string} */
+            recurrence: "once" | "monthly";
+        };
+        FutureIncomeUpdate: {
+            description?: string;
+            /** Format: int64 */
+            amount_cents?: number;
+            /** Format: date */
+            expected_on?: string;
+            /** Format: uuid */
+            category_id?: string;
+            /** @enum {string} */
+            recurrence?: "once" | "monthly";
+        };
+        ReceiveFutureIncomeInput: {
+            /** Format: uuid */
+            bank_account_id: string;
+            /** Format: date */
+            occurred_on?: string;
+            /** Format: int64 */
+            amount_cents?: number | null;
+        };
+        ReceiveFutureIncomeResponse: {
+            future_income: components["schemas"]["FutureIncome"];
+            transaction: components["schemas"]["Transaction"];
+        };
+        Debt: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            creditor: string;
+            /** @enum {string} */
+            kind: "loan" | "financing" | "personal" | "revolving" | "other";
+            /** Format: int64 */
+            outstanding_balance_cents: number;
+            interest_rate_monthly_bps: number | null;
+            /** Format: int64 */
+            installment_amount_cents: number | null;
+            installments_remaining: number | null;
+            due_day: number | null;
+            /** @enum {string} */
+            status: "active" | "settled";
+            notes: string;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            updated_at: string;
+        };
+        DebtInput: {
+            name: string;
+            creditor?: string;
+            /** @enum {string} */
+            kind: "loan" | "financing" | "personal" | "revolving" | "other";
+            /** Format: int64 */
+            outstanding_balance_cents: number;
+            interest_rate_monthly_bps?: number | null;
+            /** Format: int64 */
+            installment_amount_cents?: number | null;
+            installments_remaining?: number | null;
+            due_day?: number | null;
+            notes?: string;
+        };
+        DebtUpdate: {
+            name?: string;
+            creditor?: string;
+            /** @enum {string} */
+            kind?: "loan" | "financing" | "personal" | "revolving" | "other";
+            interest_rate_monthly_bps?: number;
+            /** Format: int64 */
+            installment_amount_cents?: number;
+            installments_remaining?: number;
+            due_day?: number;
+            notes?: string;
+        };
+        DebtBalanceUpdate: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int64 */
+            previous_balance_cents: number;
+            /** Format: int64 */
+            new_balance_cents: number;
+            note: string;
+            /** Format: date-time */
+            created_at: string;
+        };
+        DebtBalanceUpdateInput: {
+            /** Format: int64 */
+            new_balance_cents: number;
+            note?: string;
+        };
+        DebtBalanceUpdateResponse: {
+            debt: components["schemas"]["Debt"];
+            update: components["schemas"]["DebtBalanceUpdate"];
+        };
+        DebtPaymentInput: {
+            /** Format: uuid */
+            bank_account_id: string;
+            /** Format: int64 */
+            amount_cents: number;
+            /** Format: date */
+            occurred_on?: string;
+            /** Format: uuid */
+            category_id?: string;
+            description?: string;
+        };
+        DebtPaymentResponse: {
+            debt: components["schemas"]["Debt"];
+            transaction: components["schemas"]["Transaction"];
+        };
+        DebtDetailResponse: {
+            debt: components["schemas"]["Debt"];
+            balance_updates: components["schemas"]["DebtBalanceUpdate"][];
+            payments: components["schemas"]["Transaction"][];
+        };
+        Movement: {
+            /** @enum {string} */
+            entry_type: "transaction" | "purchase";
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "income" | "expense";
+            description: string;
+            /** Format: int64 */
+            amount_cents: number;
+            /** Format: date */
+            occurred_on: string;
+            category: components["schemas"]["Category"] | null;
+            /** Format: uuid */
+            bank_account_id: string | null;
+            bank_account_name: string;
+            /** Format: uuid */
+            credit_card_id: string | null;
+            credit_card_name: string;
+            /** Format: uuid */
+            transfer_group_id: string | null;
+            /** Format: uuid */
+            card_payment_id: string | null;
+            /** Format: date-time */
+            created_at: string;
+        };
+        DashboardAccount: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            type: string;
+            /** Format: int64 */
+            balance_cents: number;
+        };
+        DashboardCard: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Format: int64 */
+            limit_cents: number;
+            /** Format: int64 */
+            used_cents: number;
+            /** Format: int64 */
+            available_cents: number;
+            current_invoice: components["schemas"]["Invoice"];
+        };
+        MonthSummary: {
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            /** Format: int64 */
+            income_cents: number;
+            /** Format: int64 */
+            expense_cents: number;
+            /** Format: int64 */
+            net_cents: number;
+        };
+        Dashboard: {
+            month: string;
+            /** Format: int64 */
+            balance_total_cents: number;
+            accounts: components["schemas"]["DashboardAccount"][];
+            /** Format: int64 */
+            cards_used_total_cents: number;
+            cards: components["schemas"]["DashboardCard"][];
+            /** Format: int64 */
+            debts_active_total_cents: number;
+            month_summary: components["schemas"]["MonthSummary"];
+            recent_movements: components["schemas"]["Movement"][];
+        };
     };
     responses: {
+        /** @description Conflito (duplicidade, estado inválido, em uso ou vínculo) */
+        Conflict: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["Error"];
+            };
+        };
         /** @description Requisição inválida */
         BadRequest: {
             headers: {
@@ -277,7 +1170,15 @@ export interface components {
             };
         };
     };
-    parameters: never;
+    parameters: {
+        Id: string;
+        From: string;
+        To: string;
+        Search: string;
+        Limit: number;
+        Cursor: string;
+        IdempotencyKey: string;
+    };
     requestBodies: never;
     headers: never;
     pathItems: never;
@@ -567,6 +1468,1142 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+        };
+    };
+    listCategories: {
+        parameters: {
+            query?: {
+                kind?: "income" | "expense";
+                include_archived?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Categorias */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["Category"][];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    createCategory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CategoryInput"];
+            };
+        };
+        responses: {
+            /** @description Criada */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Category"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    deleteCategory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Apagada */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    updateCategory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CategoryUpdate"];
+            };
+        };
+        responses: {
+            /** @description Atualizada */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Category"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    listBankAccounts: {
+        parameters: {
+            query?: {
+                include_archived?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Contas */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["BankAccount"][];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    createBankAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BankAccountInput"];
+            };
+        };
+        responses: {
+            /** @description Criada */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankAccount"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    getBankAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Conta */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankAccount"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateBankAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BankAccountUpdate"];
+            };
+        };
+        responses: {
+            /** @description Atualizada */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankAccount"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    listTransactions: {
+        parameters: {
+            query?: {
+                from?: components["parameters"]["From"];
+                to?: components["parameters"]["To"];
+                kind?: "income" | "expense";
+                category_id?: string;
+                bank_account_id?: string;
+                search?: components["parameters"]["Search"];
+                limit?: components["parameters"]["Limit"];
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Lançamentos */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["Transaction"][];
+                        next_cursor: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    createTransaction: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransactionInput"];
+            };
+        };
+        responses: {
+            /** @description Criado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Transaction"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    getTransaction: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Lançamento */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Transaction"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteTransaction: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Excluído */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    updateTransaction: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransactionUpdate"];
+            };
+        };
+        responses: {
+            /** @description Atualizado */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Transaction"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    createTransfer: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransferRequest"];
+            };
+        };
+        responses: {
+            /** @description Transferência criada */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransferResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    listCreditCards: {
+        parameters: {
+            query?: {
+                include_archived?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Cartões */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["CreditCard"][];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    createCreditCard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreditCardInput"];
+            };
+        };
+        responses: {
+            /** @description Criado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreditCard"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    getCreditCard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Cartão */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreditCard"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateCreditCard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreditCardUpdate"];
+            };
+        };
+        responses: {
+            /** @description Atualizado */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreditCard"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    listCardInvoices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Faturas */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["Invoice"][];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    payCardInvoice: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CardPaymentInput"];
+            };
+        };
+        responses: {
+            /** @description Pagamento registrado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CardPaymentResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    listPurchases: {
+        parameters: {
+            query?: {
+                from?: components["parameters"]["From"];
+                to?: components["parameters"]["To"];
+                credit_card_id?: string;
+                category_id?: string;
+                search?: components["parameters"]["Search"];
+                limit?: components["parameters"]["Limit"];
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Compras */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["Purchase"][];
+                        next_cursor: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    createPurchase: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PurchaseInput"];
+            };
+        };
+        responses: {
+            /** @description Criada */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Purchase"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    getPurchase: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Compra */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Purchase"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deletePurchase: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Excluída */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updatePurchase: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PurchaseUpdate"];
+            };
+        };
+        responses: {
+            /** @description Atualizada */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Purchase"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    listFutureIncomes: {
+        parameters: {
+            query?: {
+                status?: "expected" | "received" | "cancelled";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Entradas futuras */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["FutureIncome"][];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    createFutureIncome: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FutureIncomeInput"];
+            };
+        };
+        responses: {
+            /** @description Criada */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FutureIncome"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    deleteFutureIncome: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Excluída */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    updateFutureIncome: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FutureIncomeUpdate"];
+            };
+        };
+        responses: {
+            /** @description Atualizada */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FutureIncome"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    receiveFutureIncome: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReceiveFutureIncomeInput"];
+            };
+        };
+        responses: {
+            /** @description Recebida */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceiveFutureIncomeResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    cancelFutureIncome: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Cancelada */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FutureIncome"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    listDebts: {
+        parameters: {
+            query?: {
+                status?: "active" | "settled";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Dívidas */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["Debt"][];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    createDebt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DebtInput"];
+            };
+        };
+        responses: {
+            /** @description Criada */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Debt"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    getDebt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Detalhe */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DebtDetailResponse"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteDebt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Excluída */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateDebt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DebtUpdate"];
+            };
+        };
+        responses: {
+            /** @description Atualizada */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Debt"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    payDebt: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DebtPaymentInput"];
+            };
+        };
+        responses: {
+            /** @description Pagamento registrado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DebtPaymentResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    updateDebtBalance: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DebtBalanceUpdateInput"];
+            };
+        };
+        responses: {
+            /** @description Saldo atualizado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DebtBalanceUpdateResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    listMovements: {
+        parameters: {
+            query?: {
+                from?: components["parameters"]["From"];
+                to?: components["parameters"]["To"];
+                kind?: "income" | "expense";
+                category_id?: string;
+                bank_account_id?: string;
+                credit_card_id?: string;
+                search?: components["parameters"]["Search"];
+                limit?: components["parameters"]["Limit"];
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Movimentos */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["Movement"][];
+                        next_cursor: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    getDashboard: {
+        parameters: {
+            query?: {
+                month?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Dashboard */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Dashboard"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
 }

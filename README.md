@@ -149,10 +149,12 @@ make e2e           # ./scripts/e2e.sh: banco + migrate + API + build/web + Playw
 - Contrato: `pnpm --dir apps/web gen:api` regenera `src/lib/api-types.ts` a partir
   de `apps/api/openapi.yaml`; o CI falha se houver divergência.
 
-## API — Fase 1
+## API
 
 Autenticação por cookie de sessão (ou `Authorization: Bearer <token>`). Contrato
-completo em `apps/api/openapi.yaml`.
+completo em `apps/api/openapi.yaml`. Listagens paginadas retornam
+`{"items":[...],"next_cursor":...}`; escritas financeiras POST aceitam
+`Idempotency-Key` (replay devolve `Idempotent-Replayed: true`).
 
 | Método | Rota | Descrição |
 |---|---|---|
@@ -167,6 +169,22 @@ completo em `apps/api/openapi.yaml`.
 | `DELETE` | `/v1/households/members/{userId}` | remove membro (owner) |
 | `DELETE` | `/v1/households` | apaga a casa em cascata (owner) |
 | `GET` | `/healthz` · `/readyz` | liveness · readiness (inclui ping no banco) |
+
+### Fase 2A — núcleo financeiro
+
+| Método | Rotas | Descrição |
+|---|---|---|
+| `GET/POST` · `PATCH/DELETE` | `/v1/categories`, `/v1/categories/{id}` | categorias (11 padrão semeadas na casa), arquivar, excluir só sem uso |
+| `GET/POST` · `GET/PATCH` | `/v1/bank-accounts`, `/v1/bank-accounts/{id}` | contas com saldo derivado (inicial + receitas − despesas) |
+| `GET/POST` · `GET/PATCH/DELETE` | `/v1/transactions`, `/v1/transactions/{id}` | lançamentos manuais; vinculados não editam/excluem direto |
+| `POST` | `/v1/transfers` | transferência entre contas (2 linhas, mesmo `transfer_group_id`) |
+| `GET/POST` · `GET/PATCH` | `/v1/credit-cards`, `/v1/credit-cards/{id}` | cartões com `used_cents`/`available_cents` |
+| `GET` · `POST` | `/v1/credit-cards/{id}/invoices` · `/v1/credit-cards/{id}/payments` | faturas derivadas por ciclo (parcelas/pagamentos) e pagamento total/parcial |
+| `GET/POST` · `GET/PATCH/DELETE` | `/v1/purchases`, `/v1/purchases/{id}` | compras parceladas (1..60x, sobra na 1ª parcela) |
+| `GET/POST` · `PATCH/DELETE` · `POST` | `/v1/future-incomes`, `/v1/future-incomes/{id}`, `.../receive`, `.../cancel` | entradas futuras (`once`/`monthly`), receber gera transação e avança a data |
+| `GET/POST` · `GET/PATCH/DELETE` · `POST` | `/v1/debts`, `/v1/debts/{id}`, `.../payments`, `.../balance-updates` | dívidas declaradas, pagamentos (categoria "Dívidas" por padrão) e histórico de saldo |
+| `GET` | `/v1/movements` | movimentos unificados (transações + compras) com filtros e cursor |
+| `GET` | `/v1/dashboard` | saldos, cartões/fatura corrente, dívidas ativas, resumo do mês e últimos movimentos |
 
 ## Deploy
 

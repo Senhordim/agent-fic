@@ -214,7 +214,1086 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+  /v1/categories:
+    get:
+      operationId: listCategories
+      summary: Lista categorias da casa
+      parameters:
+        - name: kind
+          in: query
+          schema:
+            type: string
+            enum: [income, expense]
+        - name: include_archived
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Categorias
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Category"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    post:
+      operationId: createCategory
+      summary: Cria categoria
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CategoryInput"
+      responses:
+        "201":
+          description: Criada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Category"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/categories/{id}:
+    patch:
+      operationId: updateCategory
+      summary: Atualiza/arquiva categoria
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CategoryUpdate"
+      responses:
+        "200":
+          description: Atualizada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Category"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+    delete:
+      operationId: deleteCategory
+      summary: Apaga categoria sem uso
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "204":
+          description: Apagada
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/bank-accounts:
+    get:
+      operationId: listBankAccounts
+      summary: Lista contas bancárias com saldo
+      parameters:
+        - name: include_archived
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Contas
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/BankAccount"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    post:
+      operationId: createBankAccount
+      summary: Cria conta bancária
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BankAccountInput"
+      responses:
+        "201":
+          description: Criada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BankAccount"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/bank-accounts/{id}:
+    get:
+      operationId: getBankAccount
+      summary: Conta bancária com saldo
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Conta
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BankAccount"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      operationId: updateBankAccount
+      summary: Atualiza/arquiva conta
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BankAccountUpdate"
+      responses:
+        "200":
+          description: Atualizada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BankAccount"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/transactions:
+    get:
+      operationId: listTransactions
+      summary: Lista lançamentos de contas
+      parameters:
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+        - name: kind
+          in: query
+          schema:
+            type: string
+            enum: [income, expense]
+        - name: category_id
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: bank_account_id
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - $ref: "#/components/parameters/Search"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Cursor"
+      responses:
+        "200":
+          description: Lançamentos
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, next_cursor]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Transaction"
+                  next_cursor:
+                    type: [string, "null"]
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    post:
+      operationId: createTransaction
+      summary: Cria lançamento manual
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransactionInput"
+      responses:
+        "201":
+          description: Criado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/transactions/{id}:
+    get:
+      operationId: getTransaction
+      summary: Detalhe do lançamento
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Lançamento
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      operationId: updateTransaction
+      summary: Edita lançamento manual (vinculados → 409)
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransactionUpdate"
+      responses:
+        "200":
+          description: Atualizado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+    delete:
+      operationId: deleteTransaction
+      summary: Exclui lançamento manual ou transferência (grupo)
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "204":
+          description: Excluído
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/transfers:
+    post:
+      operationId: createTransfer
+      summary: Transferência entre contas
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransferRequest"
+      responses:
+        "201":
+          description: Transferência criada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransferResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/credit-cards:
+    get:
+      operationId: listCreditCards
+      summary: Lista cartões com limite usado
+      parameters:
+        - name: include_archived
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Cartões
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/CreditCard"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    post:
+      operationId: createCreditCard
+      summary: Cria cartão de crédito
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreditCardInput"
+      responses:
+        "201":
+          description: Criado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreditCard"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/credit-cards/{id}:
+    get:
+      operationId: getCreditCard
+      summary: Detalhe do cartão
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Cartão
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreditCard"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      operationId: updateCreditCard
+      summary: Atualiza/arquiva cartão
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreditCardUpdate"
+      responses:
+        "200":
+          description: Atualizado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreditCard"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/credit-cards/{id}/invoices:
+    get:
+      operationId: listCardInvoices
+      summary: Faturas derivadas do cartão
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Faturas
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Invoice"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/credit-cards/{id}/payments:
+    post:
+      operationId: payCardInvoice
+      summary: Paga fatura (total ou parcial)
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CardPaymentInput"
+      responses:
+        "201":
+          description: Pagamento registrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CardPaymentResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/purchases:
+    get:
+      operationId: listPurchases
+      summary: Lista compras no cartão
+      parameters:
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+        - name: credit_card_id
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: category_id
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - $ref: "#/components/parameters/Search"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Cursor"
+      responses:
+        "200":
+          description: Compras
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, next_cursor]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Purchase"
+                  next_cursor:
+                    type: [string, "null"]
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    post:
+      operationId: createPurchase
+      summary: Cria compra parcelada no cartão
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PurchaseInput"
+      responses:
+        "201":
+          description: Criada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Purchase"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/purchases/{id}:
+    get:
+      operationId: getPurchase
+      summary: Detalhe da compra
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Compra
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Purchase"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      operationId: updatePurchase
+      summary: Edita compra (recalcula faturas)
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PurchaseUpdate"
+      responses:
+        "200":
+          description: Atualizada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Purchase"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      operationId: deletePurchase
+      summary: Exclui compra
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "204":
+          description: Excluída
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/future-incomes:
+    get:
+      operationId: listFutureIncomes
+      summary: Lista entradas futuras
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [expected, received, cancelled]
+      responses:
+        "200":
+          description: Entradas futuras
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/FutureIncome"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    post:
+      operationId: createFutureIncome
+      summary: Cria entrada futura
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FutureIncomeInput"
+      responses:
+        "201":
+          description: Criada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FutureIncome"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/future-incomes/{id}:
+    patch:
+      operationId: updateFutureIncome
+      summary: Edita entrada futura prevista
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FutureIncomeUpdate"
+      responses:
+        "200":
+          description: Atualizada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FutureIncome"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+    delete:
+      operationId: deleteFutureIncome
+      summary: Exclui entrada futura (não recebida)
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "204":
+          description: Excluída
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/future-incomes/{id}/receive:
+    post:
+      operationId: receiveFutureIncome
+      summary: Recebe entrada futura (cria transação)
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReceiveFutureIncomeInput"
+      responses:
+        "200":
+          description: Recebida
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReceiveFutureIncomeResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/future-incomes/{id}/cancel:
+    post:
+      operationId: cancelFutureIncome
+      summary: Cancela entrada futura prevista
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Cancelada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FutureIncome"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/debts:
+    get:
+      operationId: listDebts
+      summary: Lista dívidas declaradas
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [active, settled]
+      responses:
+        "200":
+          description: Dívidas
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Debt"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    post:
+      operationId: createDebt
+      summary: Declara dívida
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DebtInput"
+      responses:
+        "201":
+          description: Criada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Debt"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/debts/{id}:
+    get:
+      operationId: getDebt
+      summary: Dívida, histórico de saldo e pagamentos
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Detalhe
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DebtDetailResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      operationId: updateDebt
+      summary: Edita dívida ativa
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DebtUpdate"
+      responses:
+        "200":
+          description: Atualizada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Debt"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+    delete:
+      operationId: deleteDebt
+      summary: Exclui dívida (pagamentos permanecem como despesa)
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "204":
+          description: Excluída
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/debts/{id}/payments:
+    post:
+      operationId: payDebt
+      summary: Registra pagamento de dívida
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DebtPaymentInput"
+      responses:
+        "201":
+          description: Pagamento registrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DebtPaymentResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/debts/{id}/balance-updates:
+    post:
+      operationId: updateDebtBalance
+      summary: Atualiza saldo devedor declarado
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DebtBalanceUpdateInput"
+      responses:
+        "201":
+          description: Saldo atualizado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DebtBalanceUpdateResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+  /v1/movements:
+    get:
+      operationId: listMovements
+      summary: Movimentos unificados (transações + compras)
+      parameters:
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+        - name: kind
+          in: query
+          schema:
+            type: string
+            enum: [income, expense]
+        - name: category_id
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: bank_account_id
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: credit_card_id
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - $ref: "#/components/parameters/Search"
+        - $ref: "#/components/parameters/Limit"
+        - $ref: "#/components/parameters/Cursor"
+      responses:
+        "200":
+          description: Movimentos
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, next_cursor]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Movement"
+                  next_cursor:
+                    type: [string, "null"]
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/dashboard:
+    get:
+      operationId: getDashboard
+      summary: Dashboard básico
+      parameters:
+        - name: month
+          in: query
+          schema:
+            type: string
+            pattern: "^\\d{4}-\\d{2}$"
+      responses:
+        "200":
+          description: Dashboard
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Dashboard"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
 components:
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    From:
+      name: from
+      in: query
+      schema:
+        type: string
+        format: date
+    To:
+      name: to
+      in: query
+      schema:
+        type: string
+        format: date
+    Search:
+      name: search
+      in: query
+      schema:
+        type: string
+    Limit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 50
+    Cursor:
+      name: cursor
+      in: query
+      schema:
+        type: string
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 255
   securitySchemes:
     cookieAuth:
       type: apiKey
@@ -224,6 +1303,12 @@ components:
       type: http
       scheme: bearer
   responses:
+    Conflict:
+      description: Conflito (duplicidade, estado inválido, em uso ou vínculo)
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
     BadRequest:
       description: Requisição inválida
       content:
@@ -388,3 +1473,432 @@ components:
       properties:
         code:
           type: string
+    Category:
+      type: object
+      required: [id, name, kind, color, icon, archived_at, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        kind: { type: string, enum: [income, expense] }
+        color: { type: string }
+        icon: { type: string }
+        archived_at: { type: [string, "null"], format: date-time }
+        created_at: { type: string, format: date-time }
+    CategoryInput:
+      type: object
+      required: [name, kind]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 40 }
+        kind: { type: string, enum: [income, expense] }
+        color: { type: string, pattern: "^#[0-9a-fA-F]{6}$" }
+        icon: { type: string }
+    CategoryUpdate:
+      type: object
+      properties:
+        name: { type: string }
+        color: { type: string }
+        icon: { type: string }
+        archived: { type: boolean }
+    BankAccount:
+      type: object
+      required: [id, name, institution, type, initial_balance_cents, balance_cents, archived_at, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        institution: { type: string }
+        type: { type: string, enum: [checking, savings, cash, other] }
+        initial_balance_cents: { type: integer, format: int64 }
+        balance_cents: { type: integer, format: int64 }
+        archived_at: { type: [string, "null"], format: date-time }
+        created_at: { type: string, format: date-time }
+    BankAccountInput:
+      type: object
+      required: [name, type]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 80 }
+        institution: { type: string }
+        type: { type: string, enum: [checking, savings, cash, other] }
+        initial_balance_cents: { type: integer, format: int64 }
+    BankAccountUpdate:
+      type: object
+      properties:
+        name: { type: string }
+        institution: { type: string }
+        type: { type: string, enum: [checking, savings, cash, other] }
+        initial_balance_cents: { type: integer, format: int64 }
+        archived: { type: boolean }
+    Transaction:
+      type: object
+      required: [id, kind, amount_cents, occurred_on, description, category, bank_account_id, bank_account_name, transfer_group_id, card_payment_id, future_income_id, debt_id, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        kind: { type: string, enum: [income, expense] }
+        amount_cents: { type: integer, format: int64 }
+        occurred_on: { type: string, format: date }
+        description: { type: string }
+        category:
+          anyOf:
+            - $ref: "#/components/schemas/Category"
+            - type: "null"
+        bank_account_id: { type: string, format: uuid }
+        bank_account_name: { type: string }
+        transfer_group_id: { type: [string, "null"], format: uuid }
+        card_payment_id: { type: [string, "null"], format: uuid }
+        future_income_id: { type: [string, "null"], format: uuid }
+        debt_id: { type: [string, "null"], format: uuid }
+        created_at: { type: string, format: date-time }
+    TransactionInput:
+      type: object
+      required: [kind, amount_cents, occurred_on, description, category_id, bank_account_id]
+      properties:
+        kind: { type: string, enum: [income, expense] }
+        amount_cents: { type: integer, format: int64 }
+        occurred_on: { type: string, format: date }
+        description: { type: string }
+        category_id: { type: string, format: uuid }
+        bank_account_id: { type: string, format: uuid }
+    TransactionUpdate:
+      type: object
+      properties:
+        amount_cents: { type: integer, format: int64 }
+        occurred_on: { type: string, format: date }
+        description: { type: string }
+        category_id: { type: string, format: uuid }
+        bank_account_id: { type: string, format: uuid }
+    TransferRequest:
+      type: object
+      required: [from_account_id, to_account_id, amount_cents, occurred_on]
+      properties:
+        from_account_id: { type: string, format: uuid }
+        to_account_id: { type: string, format: uuid }
+        amount_cents: { type: integer, format: int64 }
+        occurred_on: { type: string, format: date }
+        description: { type: string }
+    TransferResponse:
+      type: object
+      required: [transfer_group_id, from, to]
+      properties:
+        transfer_group_id: { type: string, format: uuid }
+        from: { $ref: "#/components/schemas/Transaction" }
+        to: { $ref: "#/components/schemas/Transaction" }
+    CreditCard:
+      type: object
+      required: [id, name, issuer, limit_cents, closing_day, due_day, payment_account_id, used_cents, available_cents, archived_at, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        issuer: { type: string }
+        limit_cents: { type: integer, format: int64 }
+        closing_day: { type: integer }
+        due_day: { type: integer }
+        payment_account_id: { type: [string, "null"], format: uuid }
+        used_cents: { type: integer, format: int64 }
+        available_cents: { type: integer, format: int64 }
+        archived_at: { type: [string, "null"], format: date-time }
+        created_at: { type: string, format: date-time }
+    CreditCardInput:
+      type: object
+      required: [name, limit_cents, closing_day, due_day]
+      properties:
+        name: { type: string }
+        issuer: { type: string }
+        limit_cents: { type: integer, format: int64 }
+        closing_day: { type: integer, minimum: 1, maximum: 28 }
+        due_day: { type: integer, minimum: 1, maximum: 28 }
+        payment_account_id: { type: [string, "null"], format: uuid }
+    CreditCardUpdate:
+      type: object
+      properties:
+        name: { type: string }
+        issuer: { type: string }
+        limit_cents: { type: integer, format: int64 }
+        closing_day: { type: integer }
+        due_day: { type: integer }
+        payment_account_id: { type: string, format: uuid }
+        clear_payment_account: { type: boolean }
+        archived: { type: boolean }
+    Purchase:
+      type: object
+      required: [id, credit_card_id, credit_card_name, description, category_id, category, total_amount_cents, installments_count, purchase_date, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        credit_card_id: { type: string, format: uuid }
+        credit_card_name: { type: string }
+        description: { type: string }
+        category_id: { type: string, format: uuid }
+        category: { $ref: "#/components/schemas/Category" }
+        total_amount_cents: { type: integer, format: int64 }
+        installments_count: { type: integer, minimum: 1, maximum: 60 }
+        purchase_date: { type: string, format: date }
+        created_at: { type: string, format: date-time }
+    PurchaseInput:
+      type: object
+      required: [credit_card_id, description, category_id, total_amount_cents, installments_count, purchase_date]
+      properties:
+        credit_card_id: { type: string, format: uuid }
+        description: { type: string, maxLength: 120 }
+        category_id: { type: string, format: uuid }
+        total_amount_cents: { type: integer, format: int64 }
+        installments_count: { type: integer, minimum: 1, maximum: 60 }
+        purchase_date: { type: string, format: date }
+    PurchaseUpdate:
+      type: object
+      properties:
+        credit_card_id: { type: string, format: uuid }
+        description: { type: string, maxLength: 120 }
+        category_id: { type: string, format: uuid }
+        total_amount_cents: { type: integer, format: int64 }
+        installments_count: { type: integer, minimum: 1, maximum: 60 }
+        purchase_date: { type: string, format: date }
+    InstallmentItem:
+      type: object
+      required: [purchase_id, description, category, installment_number, installments_count, amount_cents, purchase_date]
+      properties:
+        purchase_id: { type: string, format: uuid }
+        description: { type: string }
+        category: { $ref: "#/components/schemas/Category" }
+        installment_number: { type: integer }
+        installments_count: { type: integer }
+        amount_cents: { type: integer, format: int64 }
+        purchase_date: { type: string, format: date }
+    Invoice:
+      type: object
+      required: [closing_date, due_date, total_cents, paid_cents, outstanding_cents, is_closed, items]
+      properties:
+        closing_date: { type: string, format: date }
+        due_date: { type: string, format: date }
+        total_cents: { type: integer, format: int64 }
+        paid_cents: { type: integer, format: int64 }
+        outstanding_cents: { type: integer, format: int64 }
+        is_closed: { type: boolean }
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/InstallmentItem"
+    CardPayment:
+      type: object
+      required: [id, credit_card_id, closing_date, bank_account_id, amount_cents, paid_on, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        credit_card_id: { type: string, format: uuid }
+        closing_date: { type: string, format: date }
+        bank_account_id: { type: string, format: uuid }
+        amount_cents: { type: integer, format: int64 }
+        paid_on: { type: string, format: date }
+        created_at: { type: string, format: date-time }
+    CardPaymentInput:
+      type: object
+      required: [closing_date, bank_account_id]
+      properties:
+        closing_date: { type: string, format: date }
+        bank_account_id: { type: string, format: uuid }
+        amount_cents: { type: [integer, "null"], format: int64 }
+        paid_on: { type: string, format: date }
+    CardPaymentResponse:
+      type: object
+      required: [payment, transaction]
+      properties:
+        payment: { $ref: "#/components/schemas/CardPayment" }
+        transaction: { $ref: "#/components/schemas/Transaction" }
+    FutureIncome:
+      type: object
+      required: [id, description, amount_cents, expected_on, recurrence, status, category, received_transaction_id, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        description: { type: string }
+        amount_cents: { type: integer, format: int64 }
+        expected_on: { type: string, format: date }
+        recurrence: { type: string, enum: [once, monthly] }
+        status: { type: string, enum: [expected, received, cancelled] }
+        category: { $ref: "#/components/schemas/Category" }
+        received_transaction_id: { type: [string, "null"], format: uuid }
+        created_at: { type: string, format: date-time }
+    FutureIncomeInput:
+      type: object
+      required: [description, amount_cents, expected_on, category_id, recurrence]
+      properties:
+        description: { type: string, maxLength: 120 }
+        amount_cents: { type: integer, format: int64 }
+        expected_on: { type: string, format: date }
+        category_id: { type: string, format: uuid }
+        recurrence: { type: string, enum: [once, monthly] }
+    FutureIncomeUpdate:
+      type: object
+      properties:
+        description: { type: string }
+        amount_cents: { type: integer, format: int64 }
+        expected_on: { type: string, format: date }
+        category_id: { type: string, format: uuid }
+        recurrence: { type: string, enum: [once, monthly] }
+    ReceiveFutureIncomeInput:
+      type: object
+      required: [bank_account_id]
+      properties:
+        bank_account_id: { type: string, format: uuid }
+        occurred_on: { type: string, format: date }
+        amount_cents: { type: [integer, "null"], format: int64 }
+    ReceiveFutureIncomeResponse:
+      type: object
+      required: [future_income, transaction]
+      properties:
+        future_income: { $ref: "#/components/schemas/FutureIncome" }
+        transaction: { $ref: "#/components/schemas/Transaction" }
+    Debt:
+      type: object
+      required: [id, name, creditor, kind, outstanding_balance_cents, interest_rate_monthly_bps, installment_amount_cents, installments_remaining, due_day, status, notes, created_at, updated_at]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        creditor: { type: string }
+        kind: { type: string, enum: [loan, financing, personal, revolving, other] }
+        outstanding_balance_cents: { type: integer, format: int64 }
+        interest_rate_monthly_bps: { type: [integer, "null"] }
+        installment_amount_cents: { type: [integer, "null"], format: int64 }
+        installments_remaining: { type: [integer, "null"] }
+        due_day: { type: [integer, "null"] }
+        status: { type: string, enum: [active, settled] }
+        notes: { type: string }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    DebtInput:
+      type: object
+      required: [name, kind, outstanding_balance_cents]
+      properties:
+        name: { type: string, maxLength: 80 }
+        creditor: { type: string }
+        kind: { type: string, enum: [loan, financing, personal, revolving, other] }
+        outstanding_balance_cents: { type: integer, format: int64, minimum: 0 }
+        interest_rate_monthly_bps: { type: [integer, "null"] }
+        installment_amount_cents: { type: [integer, "null"], format: int64 }
+        installments_remaining: { type: [integer, "null"] }
+        due_day: { type: [integer, "null"] }
+        notes: { type: string }
+    DebtUpdate:
+      type: object
+      properties:
+        name: { type: string }
+        creditor: { type: string }
+        kind: { type: string, enum: [loan, financing, personal, revolving, other] }
+        interest_rate_monthly_bps: { type: integer }
+        installment_amount_cents: { type: integer, format: int64 }
+        installments_remaining: { type: integer }
+        due_day: { type: integer }
+        notes: { type: string }
+    DebtBalanceUpdate:
+      type: object
+      required: [id, previous_balance_cents, new_balance_cents, note, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        previous_balance_cents: { type: integer, format: int64 }
+        new_balance_cents: { type: integer, format: int64 }
+        note: { type: string }
+        created_at: { type: string, format: date-time }
+    DebtBalanceUpdateInput:
+      type: object
+      required: [new_balance_cents]
+      properties:
+        new_balance_cents: { type: integer, format: int64, minimum: 0 }
+        note: { type: string }
+    DebtBalanceUpdateResponse:
+      type: object
+      required: [debt, update]
+      properties:
+        debt: { $ref: "#/components/schemas/Debt" }
+        update: { $ref: "#/components/schemas/DebtBalanceUpdate" }
+    DebtPaymentInput:
+      type: object
+      required: [bank_account_id, amount_cents]
+      properties:
+        bank_account_id: { type: string, format: uuid }
+        amount_cents: { type: integer, format: int64 }
+        occurred_on: { type: string, format: date }
+        category_id: { type: string, format: uuid }
+        description: { type: string }
+    DebtPaymentResponse:
+      type: object
+      required: [debt, transaction]
+      properties:
+        debt: { $ref: "#/components/schemas/Debt" }
+        transaction: { $ref: "#/components/schemas/Transaction" }
+    DebtDetailResponse:
+      type: object
+      required: [debt, balance_updates, payments]
+      properties:
+        debt: { $ref: "#/components/schemas/Debt" }
+        balance_updates:
+          type: array
+          items:
+            $ref: "#/components/schemas/DebtBalanceUpdate"
+        payments:
+          type: array
+          items:
+            $ref: "#/components/schemas/Transaction"
+    Movement:
+      type: object
+      required: [entry_type, id, kind, description, amount_cents, occurred_on, category, bank_account_id, bank_account_name, credit_card_id, credit_card_name, transfer_group_id, card_payment_id, created_at]
+      properties:
+        entry_type: { type: string, enum: [transaction, purchase] }
+        id: { type: string, format: uuid }
+        kind: { type: string, enum: [income, expense] }
+        description: { type: string }
+        amount_cents: { type: integer, format: int64 }
+        occurred_on: { type: string, format: date }
+        category:
+          anyOf:
+            - $ref: "#/components/schemas/Category"
+            - type: "null"
+        bank_account_id: { type: [string, "null"], format: uuid }
+        bank_account_name: { type: string }
+        credit_card_id: { type: [string, "null"], format: uuid }
+        credit_card_name: { type: string }
+        transfer_group_id: { type: [string, "null"], format: uuid }
+        card_payment_id: { type: [string, "null"], format: uuid }
+        created_at: { type: string, format: date-time }
+    DashboardAccount:
+      type: object
+      required: [id, name, type, balance_cents]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        type: { type: string }
+        balance_cents: { type: integer, format: int64 }
+    DashboardCard:
+      type: object
+      required: [id, name, limit_cents, used_cents, available_cents, current_invoice]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        limit_cents: { type: integer, format: int64 }
+        used_cents: { type: integer, format: int64 }
+        available_cents: { type: integer, format: int64 }
+        current_invoice: { $ref: "#/components/schemas/Invoice" }
+    MonthSummary:
+      type: object
+      required: [from, to, income_cents, expense_cents, net_cents]
+      properties:
+        from: { type: string, format: date }
+        to: { type: string, format: date }
+        income_cents: { type: integer, format: int64 }
+        expense_cents: { type: integer, format: int64 }
+        net_cents: { type: integer, format: int64 }
+    Dashboard:
+      type: object
+      required: [month, balance_total_cents, accounts, cards_used_total_cents, cards, debts_active_total_cents, month_summary, recent_movements]
+      properties:
+        month: { type: string }
+        balance_total_cents: { type: integer, format: int64 }
+        accounts:
+          type: array
+          items:
+            $ref: "#/components/schemas/DashboardAccount"
+        cards_used_total_cents: { type: integer, format: int64 }
+        cards:
+          type: array
+          items:
+            $ref: "#/components/schemas/DashboardCard"
+        debts_active_total_cents: { type: integer, format: int64 }
+        month_summary: { $ref: "#/components/schemas/MonthSummary" }
+        recent_movements:
+          type: array
+          items:
+            $ref: "#/components/schemas/Movement"
