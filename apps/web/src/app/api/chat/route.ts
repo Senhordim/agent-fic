@@ -194,9 +194,12 @@ export async function POST(req: NextRequest): Promise<Response> {
         0,
       );
     },
-    onError: () => {
-      // Loga apenas a mensagem, sem corpo de requisição nem credenciais.
-      console.error("[agent] erro ao gerar resposta do assistente");
+    onError: ({ error }) => {
+      // Loga apenas status/mensagem do provedor, sem corpo de requisição nem credenciais.
+      const statusCode = (error as { statusCode?: unknown } | undefined)?.statusCode;
+      const status = typeof statusCode === "number" ? ` (HTTP ${statusCode})` : "";
+      const message = (error instanceof Error ? error.message : "").slice(0, 300);
+      console.error(`[agent] erro ao gerar resposta do assistente${status}: ${message}`);
     },
   });
 

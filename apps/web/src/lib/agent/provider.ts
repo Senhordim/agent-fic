@@ -7,14 +7,18 @@ export class MissingOpenRouterKeyError extends Error {
   }
 }
 
+function cleanModelId(raw: string | undefined): string {
+  return (raw ?? "").trim().replace(/^["']+|["']+$/g, "").trim();
+}
+
 export function chatModelId(): string {
-  return process.env.OPENROUTER_MODEL?.trim() || "openai/gpt-5-mini";
+  return cleanModelId(process.env.OPENROUTER_MODEL) || "openai/gpt-5-mini";
 }
 
 function fallbackModels(): string[] {
   return (process.env.OPENROUTER_MODEL_FALLBACKS ?? "")
     .split(",")
-    .map((m) => m.trim())
+    .map((m) => cleanModelId(m))
     .filter(Boolean);
 }
 
