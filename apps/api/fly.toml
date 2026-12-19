@@ -5,6 +5,7 @@ primary_region = "gru"
   dockerfile = "Dockerfile"
 
 [deploy]
+  strategy = "bluegreen"
   release_command = "/migrate up"
 
 [env]

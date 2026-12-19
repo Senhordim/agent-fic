@@ -77,6 +77,10 @@ define `OPENROUTER_API_KEY=test-key`, `OPENROUTER_BASE_URL=http://127.0.0.1:4010
 `OPENROUTER_MODEL=fake/model` e `CHAT_RATE_LIMIT_PER_HOUR=2` — `OPENROUTER_BASE_URL`
 nunca deve ser configurado em produção.
 
+Os apps Fly usam `[deploy] strategy = "bluegreen"` em `fly.toml`: durante cada deploy
+uma máquina nova sobe ao lado da atual, passa no health check e só então recebe tráfego,
+evitando a janela de indisponibilidade do restart em máquina única.
+
 O limite de `CHAT_RATE_LIMIT_PER_HOUR` é compartilhado por todas as chamadas LLM do
 usuário (chat, categorização com IA e sugestão de categorias no preview OFX) e é
 reservado atomicamente em `llm_usage` antes de chamar o OpenRouter; chamadas abortadas
