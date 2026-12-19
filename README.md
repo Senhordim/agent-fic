@@ -4,11 +4,11 @@ Sistema financeiro doméstico **mobile-first** (PWA) com um **agente especialist
 analisa os dados reais da casa, monta estratégia de quitação de dívidas e avisa
 quando a saúde financeira pede atenção.
 
-> **Status:** Fases 1 e 2 concluídas e no ar no Fly.io — fundação (auth, casa,
-> convites, deploy) e núcleo financeiro completo (API + UI mobile: contas,
-> categorias, lançamentos, transferências, cartões/faturas, entradas futuras,
-> dívidas, dashboard e movimentos). Fases 3–5 (inteligência determinística,
-> agente especialista, polimento) têm plano próprio a partir da spec.
+> **Status:** Fases 1–3 concluídas e no ar no Fly.io — fundação (auth, casa,
+> convites, deploy), núcleo financeiro (API + UI mobile) e inteligência
+> determinística (score de saúde, fluxo de caixa, simulação de quitação, alertas
+> com job agendado). Fases 4–5 (agente especialista e polimento) têm plano
+> próprio a partir da spec.
 
 - **Produção:** https://financas-domestica-web.fly.dev
 - **Banco:** Neon Postgres em São Paulo (`sa-east-1`), branch `production`
@@ -210,9 +210,10 @@ atualiza os snapshots mensais do score — agende com `fly machine run <imagem> 
 PWA mobile-first em `apps/web` (viewport base 390×844, navegação inferior fixa:
 Início · Movimentos · ＋ · Assistente · Mais):
 
-- **`/inicio`** — dashboard: saldo total, faturas em aberto, dívidas ativas, contas,
-  resumo do mês (receitas, despesas, sobra), cartões (limite usado e fatura
-  corrente) e últimos movimentos.
+- **`/inicio`** — dashboard: saúde financeira (score/faixa/componentes), alertas
+  não lidos, saldo total, faturas em aberto, dívidas ativas, projeção dos próximos
+  30 dias (compromissos conhecidos), contas, resumo do mês, cartões (limite usado e
+  fatura corrente) e últimos movimentos.
 - **`/movimentos`** — lista unificada (lançamentos + compras no cartão) com abas
   Tudo/Receitas/Despesas, filtros de período, categoria, conta, cartão, busca,
   paginação por cursor e detalhe com exclusão (transferências em grupo; itens
@@ -222,7 +223,9 @@ Início · Movimentos · ＋ · Assistente · Mais):
 - **`/mais`** — Casa (membros, convite, sair), Contas bancárias, Cartões de crédito
   (detalhe com faturas/itemização e pagamento total ou parcial), Entradas futuras
   (criar, editar, receber, cancelar), Dívidas (criar, pagar, atualizar saldo
-  devedor com histórico, quitar, excluir) e Categorias.
+  devedor com histórico, quitar, excluir, e **Simular quitação** em
+  `/mais/dividas/simulacao` com comparação avalanche × snowball), Categorias e
+  **Alertas** (`/mais/alertas`: inbox com severidade, marcar como lido/todos).
 - **`/agente`** — placeholder; o assistente especialista chega na Fase 4.
 
 Formulários usam sheets com validação inline em pt-BR; valores em BRL são
@@ -265,8 +268,8 @@ fly ips list -a financas-domestica-api                           # vazio (sem IP
 |---|---|---|
 | 1. Fundação & deploy | monorepo, auth/casa/convites, Postgres, Docker, Fly, CI/CD | ✅ concluída |
 | 2. Núcleo financeiro | categorias, contas, cartões e faturas, compras parceladas, lançamentos, entradas futuras, dívidas, dashboard — API (2A) + UI mobile (2B) | ✅ concluída |
-| 3. Inteligência determinística | score de saúde, fluxo de caixa, simulação de quitação (avalanche/snowball/custom), alertas + jobs | próximo |
-| 4. Agente especialista | chat assistant-ui + AI SDK + OpenRouter, ferramentas somente leitura, cards generativos, threads | planejado |
+| 3. Inteligência determinística | score de saúde, fluxo de caixa, simulação de quitação (avalanche/snowball/custom), alertas + jobs | ✅ concluída |
+| 4. Agente especialista | chat assistant-ui + AI SDK + OpenRouter, ferramentas somente leitura, cards generativos, threads | próximo |
 | 5. Polimento | PWA instalável, UX mobile, a11y, LGPD (exportação/exclusão), avaliação do agente, custos | planejado |
 
 ## Documentação

@@ -58,8 +58,14 @@ export function DebtsView({ debts }: { debts: Debt[] }) {
 
   return (
     <div className="space-y-4 px-4 py-5">
-      <div className="flex items-center justify-between gap-2">
-        <h1 className="text-lg font-semibold">Dívidas</h1>
+      <h1 className="text-lg font-semibold">Dívidas</h1>
+      <div className="grid grid-cols-2 gap-2">
+        <Link
+          href="/mais/dividas/simulacao"
+          className="inline-flex h-11 items-center justify-center rounded-lg border border-border bg-background px-3 text-sm font-medium"
+        >
+          Simular quitação
+        </Link>
         <Button className="h-11" onClick={() => setFormOpen(true)}>
           <Plus className="size-4" aria-hidden="true" /> Nova dívida
         </Button>

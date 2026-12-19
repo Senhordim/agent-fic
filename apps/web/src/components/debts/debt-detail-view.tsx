@@ -295,6 +295,12 @@ export function DebtDetailView({
 
       {isActive && (
         <div className="grid gap-2">
+          <Link
+            href="/mais/dividas/simulacao"
+            className="text-xs text-muted-foreground underline underline-offset-2"
+          >
+            Simular quitação
+          </Link>
           <Button className="h-11 w-full" onClick={() => setPayOpen(true)}>
             Registrar pagamento
           </Button>
