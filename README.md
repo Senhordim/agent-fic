@@ -226,6 +226,8 @@ atualiza os snapshots mensais do score — agende com `fly machine run <imagem> 
 |---|---|---|
 | `GET` | `/v1/households/export` | exporta todos os dados da casa em JSON (LGPD), sem hashes/segredos |
 | `DELETE` | `/v1/me` | exclui a conta em cascata; se dono, apaga também a casa |
+| `POST` | `/v1/me/password` | troca a senha (verifica a atual, revoga sessões e emite novo cookie) |
+| `POST` | `/v1/households/reset` | reset da casa (dono): apaga dados financeiros/conversas/uso e recria categorias padrão, mantendo login, casa e membros |
 | `GET` | `/v1/llm-usage/summary` | resumo mensal + bloco `today` (dia de São Paulo) de chamadas/tokens/custo |
 
 ### Fase 4 — agente especialista
@@ -270,7 +272,8 @@ Início · Movimentos · ＋ · Assistente · Mais):
   vinculados a fatura/entrada futura/dívida não são excluíveis).
 - **＋ (botão central)** — registro rápido em bottom sheet: Despesa, Receita,
   Compra no cartão (1..60x), Transferência, Entrada futura e Dívida.
-- **`/mais`** — Casa (membros, convite, sair), Contas bancárias, Cartões de crédito
+- **`/mais`** — **Perfil** (`/mais/perfil`: dados do usuário, troca de senha, reset da
+  conta para o dono e exclusão da conta), Casa (membros, convite, sair), Contas bancárias, Cartões de crédito
   (detalhe com faturas/itemização e pagamento total ou parcial), Entradas futuras
   (criar, editar, receber, cancelar), Dívidas (criar, pagar, atualizar saldo
   devedor com histórico, quitar, excluir, e **Simular quitação** em

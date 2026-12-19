@@ -9,10 +9,12 @@ import {
   ReceiptText,
   Sparkles,
   Tags,
+  UserCircle,
   type LucideIcon,
 } from "lucide-react";
 
 const links: { href: string; label: string; description: string; icon: LucideIcon }[] = [
+  { href: "/mais/perfil", label: "Perfil", description: "Seus dados, senha e conta", icon: UserCircle },
   { href: "/mais/casa", label: "Casa", description: "Membros e convite", icon: Users },
   { href: "/mais/alertas", label: "Alertas", description: "Avisos de saúde financeira", icon: Bell },
   { href: "/mais/contas", label: "Contas bancárias", description: "Saldos e contas", icon: Landmark },
