@@ -181,10 +181,11 @@ export function MovementsView({
   ];
 
   return (
-    <div className="space-y-3 px-4 py-5">
-      <h1 className="text-lg font-semibold">Movimentos</h1>
+    <div className="space-y-3 px-4 py-5 md:px-6 md:py-8">
+      <h1 className="text-lg font-semibold md:text-2xl">Movimentos</h1>
 
-      <div className="space-y-2 rounded-xl border bg-card p-3">
+      <div className="grid gap-4 lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start">
+        <div className="space-y-2 rounded-xl border bg-card p-3 lg:sticky lg:top-4" data-testid="movements-filters">
         <div className="grid grid-cols-3 gap-1 rounded-lg bg-muted p-1">
           {tabs.map((t) => (
             <button
@@ -276,8 +277,9 @@ export function MovementsView({
             </NativeSelect>
           </div>
         </div>
-      </div>
+        </div>
 
+        <div className="space-y-3" data-testid="movements-list">
       {error && (
         <p aria-live="polite" className="text-sm text-destructive">
           {error}
@@ -313,6 +315,8 @@ export function MovementsView({
           )}
         </div>
       )}
+        </div>
+      </div>
 
       <MovementDetailSheet
         movement={selected}

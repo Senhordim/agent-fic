@@ -25,9 +25,9 @@ export function CategoriesView({ categories }: { categories: Category[] }) {
   ];
 
   return (
-    <div className="space-y-4 px-4 py-5">
+    <div className="space-y-4 px-4 py-5 md:mx-auto md:max-w-4xl md:px-6 md:py-8">
       <div className="flex items-center justify-between gap-2">
-        <h1 className="text-lg font-semibold">Categorias</h1>
+        <h1 className="text-lg font-semibold md:text-2xl">Categorias</h1>
         <Button className="h-11" onClick={openNew}>
           <Plus className="size-4" aria-hidden="true" /> Nova categoria
         </Button>

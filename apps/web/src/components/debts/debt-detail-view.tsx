@@ -246,13 +246,13 @@ export function DebtDetailView({
   ];
 
   return (
-    <div className="space-y-5 px-4 py-5">
+    <div className="space-y-5 px-4 py-5 md:mx-auto md:max-w-4xl md:px-6 md:py-8">
       <div className="space-y-1">
         <Link href="/mais/dividas" className="inline-flex items-center gap-0.5 text-xs text-muted-foreground">
           <ChevronLeft className="size-3.5" aria-hidden="true" /> Dívidas
         </Link>
         <div className="flex items-center justify-between gap-2">
-          <h1 className="text-lg font-semibold">{d.name}</h1>
+          <h1 className="text-lg font-semibold md:text-2xl">{d.name}</h1>
           <span
             className={
               isActive

@@ -29,12 +29,12 @@ const links: { href: string; label: string; description: string; icon: LucideIco
 
 export default function MaisPage() {
   return (
-    <div className="space-y-4 px-4 py-5">
-      <h1 className="text-lg font-semibold">Mais</h1>
-      <ul className="divide-y overflow-hidden rounded-xl border bg-card">
+    <div className="space-y-4 px-4 py-5 md:px-6 md:py-8">
+      <h1 className="text-lg font-semibold md:text-2xl">Mais</h1>
+      <ul className="grid gap-2 md:grid-cols-2 lg:grid-cols-3">
         {links.map(({ href, label, description, icon: Icon }) => (
-          <li key={href}>
-            <Link href={href} className="flex items-center gap-3 px-4 py-3.5 active:bg-muted">
+          <li key={href} className="overflow-hidden rounded-xl border bg-card">
+            <Link href={href} className="flex h-full items-center gap-3 px-4 py-3.5 active:bg-muted md:hover:bg-muted/50">
               <Icon className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
               <span className="flex-1">
                 <span className="block text-sm font-medium">{label}</span>

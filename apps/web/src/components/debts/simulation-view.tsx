@@ -102,7 +102,7 @@ export function SimulationView({ debts }: { debts: { id: string; name: string }[
     : [];
 
   return (
-    <div className="space-y-4 px-4 py-5">
+    <div className="space-y-4 px-4 py-5 md:mx-auto md:max-w-4xl md:px-6 md:py-8">
       <div className="space-y-1">
         <Link
           href="/mais/dividas"
@@ -110,7 +110,7 @@ export function SimulationView({ debts }: { debts: { id: string; name: string }[
         >
           <ChevronLeft className="size-3.5" aria-hidden="true" /> Dívidas
         </Link>
-        <h1 className="text-lg font-semibold">Simular quitação</h1>
+        <h1 className="text-lg font-semibold md:text-2xl">Simular quitação</h1>
         <p className="text-xs text-muted-foreground">
           Compare estratégias mês a mês e veja quantos meses e quanto de juros cada uma custa.
         </p>

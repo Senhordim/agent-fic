@@ -46,10 +46,10 @@ export function AlertsView({
   }
 
   return (
-    <div className="space-y-4 px-4 py-5">
+    <div className="space-y-4 px-4 py-5 md:mx-auto md:max-w-4xl md:px-6 md:py-8">
       <div className="flex items-center justify-between gap-2">
         <div>
-          <h1 className="text-lg font-semibold">Alertas</h1>
+          <h1 className="text-lg font-semibold md:text-2xl">Alertas</h1>
           <p className="text-xs text-muted-foreground">
             {unreadCount === 0 ? "Nenhum alerta não lido" : `${unreadCount} não lido(s)`}
           </p>

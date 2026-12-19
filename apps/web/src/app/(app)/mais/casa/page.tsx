@@ -39,8 +39,8 @@ export default async function CasaPage() {
   const isOwner = current.household.role === "owner";
 
   return (
-    <div className="space-y-4 px-4 py-5">
-      <h1 className="text-lg font-semibold">Casa</h1>
+    <div className="space-y-4 px-4 py-5 md:mx-auto md:max-w-4xl md:px-6 md:py-8">
+      <h1 className="text-lg font-semibold md:text-2xl">Casa</h1>
       <Card>
         <CardHeader className="space-y-1">
           <h2 className="text-base font-semibold">{current.household.name}</h2>

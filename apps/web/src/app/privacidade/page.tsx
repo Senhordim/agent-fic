@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function PrivacidadePage() {
   return (
-    <main className="mx-auto w-full max-w-md px-4 py-8">
+    <main className="mx-auto w-full max-w-md px-4 py-8 md:max-w-2xl md:px-6 md:py-12">
       <Link
         href="/entrar"
         className="inline-flex items-center gap-0.5 text-xs text-muted-foreground"
@@ -18,7 +18,7 @@ export default function PrivacidadePage() {
       </Link>
       <article className="mt-3 space-y-5 text-sm leading-relaxed">
         <header className="space-y-1">
-          <h1 className="text-xl font-semibold">Política de Privacidade</h1>
+          <h1 className="text-xl font-semibold md:text-2xl">Política de Privacidade</h1>
           <p className="text-xs text-muted-foreground">
             Última atualização: dezembro de 2026.
           </p>

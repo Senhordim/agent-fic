@@ -121,15 +121,15 @@ export function ProfileView({
   }
 
   return (
-    <div className="space-y-4 px-4 py-5">
-      <div className="space-y-1">
-        <h1 className="text-lg font-semibold">Perfil</h1>
+    <div className="space-y-4 px-4 py-5 md:mx-auto md:grid md:max-w-4xl md:grid-cols-2 md:items-start md:gap-4 md:space-y-0 md:px-6 md:py-8">
+      <div className="space-y-1 md:col-span-2">
+        <h1 className="text-lg font-semibold md:text-2xl">Perfil</h1>
         <p className="text-xs text-muted-foreground">
           Seus dados, senha e opções da conta.
         </p>
       </div>
 
-      <Card data-testid="profile-data">
+      <Card data-testid="profile-data" className="md:col-span-1">
         <CardHeader className="space-y-1">
           <CardTitle className="flex items-center gap-2">
             <UserCircle className="size-4 text-muted-foreground" aria-hidden="true" />
@@ -175,7 +175,7 @@ export function ProfileView({
         </CardContent>
       </Card>
 
-      <Card>
+      <Card className="md:col-span-1">
         <CardHeader className="space-y-1">
           <CardTitle className="flex items-center gap-2">
             <KeyRound className="size-4 text-muted-foreground" aria-hidden="true" />
@@ -228,7 +228,7 @@ export function ProfileView({
             <p aria-live="polite" role="alert" className="min-h-5 text-sm text-destructive">
               {passwordError}
             </p>
-            <p aria-live="polite" role="status" className="min-h-5 text-sm text-emerald-700">
+            <p aria-live="polite" role="status" className="min-h-5 text-sm text-emerald-700 md:col-span-2">
               {passwordSuccess}
             </p>
             <Button type="submit" className="h-11 w-full" disabled={changing}>
@@ -241,7 +241,7 @@ export function ProfileView({
         </CardContent>
       </Card>
 
-      <Card data-testid="reset-account-card">
+      <Card data-testid="reset-account-card" className="md:col-span-1">
         <CardHeader className="space-y-1">
           <CardTitle className="flex items-center gap-2">
             <RotateCcw className="size-4 text-muted-foreground" aria-hidden="true" />
@@ -271,7 +271,7 @@ export function ProfileView({
         </CardContent>
       </Card>
 
-      <Card>
+      <Card className="md:col-span-1">
         <CardHeader className="space-y-1">
           <CardTitle className="flex items-center gap-2">
             <ShieldAlert className="size-4 text-muted-foreground" aria-hidden="true" />
@@ -295,10 +295,10 @@ export function ProfileView({
         </CardContent>
       </Card>
 
-      <p aria-live="polite" role="status" className="min-h-5 text-sm text-emerald-700">
+      <p aria-live="polite" role="status" className="min-h-5 text-sm text-emerald-700 md:col-span-2">
         {message}
       </p>
-      <p aria-live="polite" role="alert" className="min-h-5 text-sm text-destructive">
+      <p aria-live="polite" role="alert" className="min-h-5 text-sm text-destructive md:col-span-2">
         {error}
       </p>
 

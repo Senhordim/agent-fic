@@ -267,8 +267,10 @@ OpenAI-compatible (`scripts/fake-openrouter.mjs`) faz o papel do OpenRouter via
 
 ## Interface (Fases 2–5)
 
-PWA mobile-first em `apps/web` (viewport base 390×844, navegação inferior fixa:
-Início · Movimentos · ＋ · Assistente · Mais):
+PWA responsivo em `apps/web` (mobile-first, viewport base 390×844; no mobile usa
+navegação inferior fixa Início · Movimentos · ＋ · Assistente · Mais, e em telas
+`md+` troca para sidebar com navegação lateral, botão “Novo lançamento” e conteúdo
+centralizado mais largo; dashboard, movimentos e hub “Mais” reorganizam em colunas/grade):
 
 - **`/inicio`** — dashboard: prompt de instalação do PWA (quando o navegador
   oferece), saúde financeira (score/faixa/componentes), alertas não lidos, saldo

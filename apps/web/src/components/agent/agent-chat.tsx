@@ -131,7 +131,7 @@ export function AgentChat({
 
   return (
     <AssistantRuntimeProvider runtime={runtime}>
-      <div className="flex h-[calc(100dvh-10rem)] flex-col overflow-hidden">
+      <div className="flex h-[calc(100dvh-10rem)] flex-col overflow-hidden md:mx-auto md:h-[calc(100dvh-2rem)] md:max-w-4xl md:py-2">
         <div className="flex items-center gap-2 border-b px-3 py-2">
           <h1 className="min-w-0 flex-1 truncate text-sm font-semibold">{thread.title}</h1>
           <Button

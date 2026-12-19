@@ -13,9 +13,9 @@ export default async function CartoesPage() {
   ]);
 
   return (
-    <div className="space-y-4 px-4 py-5">
+    <div className="space-y-4 px-4 py-5 md:mx-auto md:max-w-4xl md:px-6 md:py-8">
       <div className="flex items-center justify-between gap-2">
-        <h1 className="text-lg font-semibold">Cartões de crédito</h1>
+        <h1 className="text-lg font-semibold md:text-2xl">Cartões de crédito</h1>
         <CreateCardButton accounts={accounts.items} />
       </div>
 

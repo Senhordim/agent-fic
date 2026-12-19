@@ -144,13 +144,13 @@ export function CardDetailView({
     card.limit_cents > 0 ? Math.min(100, Math.round((card.used_cents / card.limit_cents) * 100)) : 0;
 
   return (
-    <div className="space-y-5 px-4 py-5">
+    <div className="space-y-5 px-4 py-5 md:mx-auto md:max-w-4xl md:px-6 md:py-8">
       <div className="space-y-1">
         <Link href="/mais/cartoes" className="inline-flex items-center gap-0.5 text-xs text-muted-foreground">
           <ChevronLeft className="size-3.5" aria-hidden="true" /> Cartões
         </Link>
         <div className="flex items-center justify-between gap-2">
-          <h1 className="text-lg font-semibold">{card.name}</h1>
+          <h1 className="text-lg font-semibold md:text-2xl">{card.name}</h1>
           <Button variant="outline" className="h-11" onClick={() => setEditOpen(true)}>
             Editar
           </Button>

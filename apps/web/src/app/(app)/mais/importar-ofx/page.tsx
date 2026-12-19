@@ -12,7 +12,7 @@ export default async function ImportarOfxPage() {
     appApi<{ items: Category[] }>("/v1/categories?include_archived=false"),
   ]);
   return (
-    <div className="space-y-4 px-4 py-5">
+    <div className="space-y-4 px-4 py-5 md:mx-auto md:max-w-4xl md:px-6 md:py-8">
       <div className="space-y-1">
         <Link
           href="/mais"
@@ -20,7 +20,7 @@ export default async function ImportarOfxPage() {
         >
           <ChevronLeft className="size-3.5" aria-hidden="true" /> Mais
         </Link>
-        <h1 className="text-lg font-semibold">Importar OFX</h1>
+        <h1 className="text-lg font-semibold md:text-2xl">Importar OFX</h1>
         <p className="text-xs text-muted-foreground">
           Importe o extrato da conta bancária, revise a conciliação com o que já existe e
           confirme. Valores e datas vêm direto do arquivo; a IA só sugere categorias.

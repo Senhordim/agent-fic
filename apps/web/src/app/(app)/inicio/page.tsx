@@ -22,12 +22,14 @@ export default async function InicioPage() {
   const unreadAlerts = alerts.items.slice(0, 3);
 
   return (
-    <div className="space-y-5 px-4 py-5">
-      <h1 className="text-lg font-semibold">Início</h1>
+    <div className="px-4 py-5 md:px-6 md:py-8">
+      <h1 className="mb-4 text-lg font-semibold md:text-2xl">Início</h1>
 
       <InstallPrompt />
 
-      <HealthCard health={health} />
+      <div className="mt-4 grid gap-5 md:grid-cols-2 md:items-start lg:grid-cols-12 lg:gap-6">
+        <div className="space-y-5 lg:col-span-5">
+        <HealthCard health={health} />
 
       {unreadAlerts.length > 0 && (
         <section className="space-y-2">
@@ -96,7 +98,9 @@ export default async function InicioPage() {
           </ul>
         )}
       </section>
+        </div>
 
+        <div className="space-y-5 lg:col-span-4">
       <ProjectionCard cashflow={cashflow} />
 
       <section className="rounded-xl border bg-card p-4">
@@ -122,7 +126,9 @@ export default async function InicioPage() {
           </div>
         </div>
       </section>
+        </div>
 
+        <div className="space-y-5 md:col-span-2 lg:col-span-3">
       {d.cards.length > 0 && (
         <section className="space-y-2">
           <div className="flex items-center justify-between">
@@ -181,6 +187,8 @@ export default async function InicioPage() {
           </ul>
         )}
       </section>
+        </div>
+      </div>
     </div>
   );
 }

@@ -29,11 +29,11 @@ export function AgentHome({ threads }: { threads: ChatThread[] }) {
   }
 
   return (
-    <div className="space-y-4 px-4 py-5">
+    <div className="space-y-4 px-4 py-5 md:mx-auto md:max-w-3xl md:px-6 md:py-8">
       <div className="space-y-1">
         <div className="flex items-center gap-2">
           <Sparkles className="size-5 text-primary" aria-hidden="true" />
-          <h1 className="text-lg font-semibold">Assistente</h1>
+          <h1 className="text-lg font-semibold md:text-2xl">Assistente</h1>
         </div>
         <p className="text-xs text-muted-foreground">
           Converse sobre suas finanças, dívidas e metas. O assistente só consulta seus dados;
