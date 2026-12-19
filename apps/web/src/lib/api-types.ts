@@ -246,6 +246,41 @@ export interface paths {
         patch: operations["updateCategory"];
         trace?: never;
     };
+    "/v1/category-rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lista regras de categorização por favorecido */
+        get: operations["listCategoryRules"];
+        put?: never;
+        /** Cria ou atualiza regra "lembrar para este favorecido" */
+        post: operations["upsertCategoryRule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/category-rules/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Apaga regra de categorização */
+        delete: operations["deleteCategoryRule"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/bank-accounts": {
         parameters: {
             query?: never;
@@ -953,6 +988,27 @@ export interface components {
         AcceptInviteRequest: {
             code: string;
         };
+        CategoryRule: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "income" | "expense";
+            match_key: string;
+            /** Format: uuid */
+            category_id: string;
+            category: components["schemas"]["Category"];
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            updated_at: string;
+        };
+        CategoryRuleInput: {
+            description: string;
+            /** @enum {string} */
+            kind: "income" | "expense";
+            /** Format: uuid */
+            category_id: string;
+        };
         Category: {
             /** Format: uuid */
             id: string;
@@ -1434,6 +1490,8 @@ export interface components {
             debts_active_total_cents: number;
             month_summary: components["schemas"]["MonthSummary"];
             uncategorized_movements_count: number;
+            /** Format: date-time */
+            computed_at: string;
             recent_movements: components["schemas"]["Movement"][];
         };
         ScoreComponent: {
@@ -1515,6 +1573,8 @@ export interface components {
             first_negative_date: string | null;
             buckets: components["schemas"]["CashflowBucket"][];
             events: components["schemas"]["CashflowEvent"][];
+            /** Format: date-time */
+            computed_at: string;
         };
         SimulateRequest: {
             /** @enum {string} */
@@ -1595,6 +1655,8 @@ export interface components {
         AlertsResponse: {
             items: components["schemas"]["Alert"][];
             unread_count: number;
+            /** Format: date-time */
+            computed_at: string;
         };
         AlertReadAllResponse: {
             updated: number;
@@ -1677,6 +1739,8 @@ export interface components {
             /** Format: int64 */
             total_cents: number;
             items: components["schemas"]["SpendingCategoryItem"][];
+            /** Format: date-time */
+            computed_at: string;
         };
         HouseholdExportResponse: {
             version: number;
@@ -1689,6 +1753,9 @@ export interface components {
                 [key: string]: unknown;
             }[];
             categories: {
+                [key: string]: unknown;
+            }[];
+            category_rules: {
                 [key: string]: unknown;
             }[];
             bank_accounts: {
@@ -1768,7 +1835,7 @@ export interface components {
             /** Format: uuid */
             suggested_category_id: string | null;
             /** @enum {string} */
-            suggestion_source: "history" | "default" | "ai";
+            suggestion_source: "history" | "default" | "ai" | "rule";
         };
         OFXUnmatchedExisting: {
             /** Format: uuid */
@@ -2384,6 +2451,83 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
+        };
+    };
+    listCategoryRules: {
+        parameters: {
+            query?: {
+                kind?: "income" | "expense";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Regras */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["CategoryRule"][];
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    upsertCategoryRule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CategoryRuleInput"];
+            };
+        };
+        responses: {
+            /** @description Regra salva */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryRule"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    deleteCategoryRule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Apagada */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
         };
     };
     listBankAccounts: {

@@ -6,11 +6,12 @@ import (
 	"errors"
 	"strings"
 	"time"
-	"unicode/utf8"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+
+	"agentfic/api/internal/finance"
 )
 
 type ChatThread struct {
@@ -180,32 +181,81 @@ func PutChatMessages(ctx context.Context, pool *pgxpool.Pool, householdID, userI
 	return len(msgs), nil
 }
 
+func messageTexts(m ChatMessageInput) []string {
+	var parts []struct {
+		Type string `json:"type"`
+		Text string `json:"text"`
+	}
+	if json.Unmarshal(m.Parts, &parts) != nil {
+		return nil
+	}
+	out := make([]string, 0, len(parts))
+	for _, p := range parts {
+		if p.Type != "text" {
+			continue
+		}
+		if t := strings.Join(strings.Fields(p.Text), " "); t != "" {
+			out = append(out, t)
+		}
+	}
+	return out
+}
+
+func truncateTitle(s string, max int) string {
+	r := []rune(strings.TrimSpace(s))
+	if len(r) <= max {
+		return string(r)
+	}
+	cut := []rune(string(r[:max]))
+	for i := len(cut) - 1; i > max/2; i-- {
+		if cut[i] == ' ' {
+			return strings.TrimSpace(string(cut[:i])) + "…"
+		}
+	}
+	return strings.TrimSpace(string(cut)) + "…"
+}
+
+// deriveThreadTitle gera um título curto a partir do conteúdo da conversa
+// (pergunta + resposta), em vez de apenas repetir a primeira pergunta.
 func deriveThreadTitle(msgs []ChatMessageInput) string {
+	var userTexts, assistantTexts []string
 	for _, m := range msgs {
-		if m.Role != "user" {
-			continue
+		texts := messageTexts(m)
+		switch m.Role {
+		case "user":
+			userTexts = append(userTexts, texts...)
+		case "assistant":
+			assistantTexts = append(assistantTexts, texts...)
 		}
-		var parts []struct {
-			Type string `json:"type"`
-			Text string `json:"text"`
-		}
-		if json.Unmarshal(m.Parts, &parts) != nil {
-			continue
-		}
-		for _, p := range parts {
-			if p.Type != "text" {
-				continue
+	}
+	all := append(append([]string{}, userTexts...), assistantTexts...)
+	normalized := finance.NormalizeWords(strings.Join(all, " "))
+	topics := []struct {
+		title    string
+		keywords []string
+	}{
+		{"Saúde financeira", []string{"saude financeira", "score"}},
+		{"Dívidas e quitação", []string{"divida", "quitar", "quitacao", "parcela"}},
+		{"Fluxo de caixa do mês", []string{"sobra", "fim do mes", "fluxo de caixa", "orcamento"}},
+		{"Cartões e faturas", []string{"cartao", "fatura", "limite"}},
+		{"Gastos por categoria", []string{"gasto", "categoria", "gastos"}},
+		{"Metas financeiras", []string{"meta", "objetivo", "reserva"}},
+		{"Saldos das contas", []string{"saldo", "conta", "contas"}},
+	}
+	for _, topic := range topics {
+		for _, kw := range topic.keywords {
+			if strings.Contains(normalized, kw) {
+				return topic.title
 			}
-			t := strings.Join(strings.Fields(p.Text), " ")
-			if t == "" {
-				continue
-			}
-			if utf8.RuneCountInString(t) > 60 {
-				r := []rune(t)
-				return string(r[:60]) + "…"
-			}
-			return t
 		}
+	}
+	if len(assistantTexts) > 0 {
+		if s := strings.TrimSpace(assistantTexts[0]); s != "" {
+			return truncateTitle(s, 60)
+		}
+	}
+	if len(userTexts) > 0 {
+		return truncateTitle(userTexts[0], 60)
 	}
 	return ""
 }

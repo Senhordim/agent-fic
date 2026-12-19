@@ -38,6 +38,7 @@ test("agente: cria conversa, recebe card de saúde, persiste e lista", async ({ 
   await expect(page.getByText("Sua saúde financeira está equilibrada.")).toBeVisible({
     timeout: 15000,
   });
+  await expect(page.getByRole("button", { name: "Copiar resposta" })).toBeVisible();
   const card = page.getByTestId("tool-health");
   await expect(card).toBeVisible();
   await expect(card).toContainText("Saudável");
@@ -54,7 +55,7 @@ test("agente: cria conversa, recebe card de saúde, persiste e lista", async ({ 
   await page.goto("/agente");
   await page.waitForLoadState("networkidle");
   await expect(
-    page.getByRole("link", { name: /Como está minha saúde financeira\?/ }),
+    page.getByRole("link", { name: /Saúde financeira/ }),
   ).toBeVisible();
 
   // Nova conversa cria uma segunda thread

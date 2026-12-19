@@ -27,6 +27,7 @@ type alertDTO struct {
 type alertsResponseDTO struct {
 	Items       []alertDTO `json:"items"`
 	UnreadCount int        `json:"unread_count"`
+	ComputedAt  string     `json:"computed_at"`
 }
 
 func getAlerts(t *testing.T, h http.Handler, cookie *http.Cookie, q string) alertsResponseDTO {
@@ -64,6 +65,9 @@ func TestAlertsGetIsIdempotentAndDeduped(t *testing.T) {
 	first := getAlerts(t, h, cookie, "")
 	if len(first.Items) != 1 || first.UnreadCount != 1 {
 		t.Fatalf("primeira leitura = %+v, want 1 alerta não lido", first)
+	}
+	if first.ComputedAt == "" {
+		t.Error("alerts.computed_at ausente")
 	}
 	a := first.Items[0]
 	if a.Type != "future_income_overdue" || a.Severity != "warning" || a.Period != "2026-12-14" || a.ReadAt != nil || a.Title == "" || a.Body == "" {
@@ -168,7 +172,7 @@ func TestAlertRules(t *testing.T) {
 		res := getAlerts(t, h, cookie, "")
 		if len(res.Items) != 1 || res.Items[0].Type != "negative_cashflow" || res.Items[0].Severity != "critical" {
 			t.Errorf("crítico = %+v", res.Items)
-		} else if res.Items[0].Title != "Sua conta fica negativa hoje" {
+		} else if res.Items[0].Title != "Seu saldo fica negativo hoje" {
 			t.Errorf("título de hoje = %q", res.Items[0].Title)
 		}
 
@@ -189,7 +193,7 @@ func TestAlertRules(t *testing.T) {
 		createTxAPI(t, h, cookie3, map[string]any{"kind": "expense", "amount_cents": 10000, "occurred_on": "2026-12-10", "description": "Mercado", "category_id": mercado3, "bank_account_id": acc3.ID})
 		res3 := getAlerts(t, h, cookie3, "")
 		a3 := findAlert(res3.Items, "negative_cashflow")
-		if a3 == nil || a3.Title != "Sua conta está negativa" || a3.Severity != "critical" {
+		if a3 == nil || a3.Title != "Seu saldo está negativo" || a3.Severity != "critical" {
 			t.Errorf("saldo atual negativo = %+v", res3.Items)
 		}
 	})

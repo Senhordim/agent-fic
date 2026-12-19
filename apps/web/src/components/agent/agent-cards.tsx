@@ -358,8 +358,8 @@ function CashflowToolCard(props: ToolCallMessagePartProps) {
             {firstNegative && (
               <p className="rounded-lg bg-destructive/10 px-2 py-1.5 text-[11px] font-medium text-destructive">
                 {num(d.starting_balance_cents) < 0 || firstNegative <= str(d.from)
-                  ? "Sua conta está negativa"
-                  : `Saldo pode ficar negativo em ${formatDateBR(firstNegative)}`}
+                  ? "Seu saldo está negativo"
+                  : `Seu saldo pode ficar negativo em ${formatDateBR(firstNegative)}`}
               </p>
             )}
             <SeeMoreLink href="/inicio" label="Ver projeção" />

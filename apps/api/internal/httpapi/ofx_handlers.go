@@ -165,6 +165,19 @@ func (s *Server) handleOFXPreview(w http.ResponseWriter, r *http.Request, ac aut
 		s.internalError(w, r, err)
 		return
 	}
+	rules, err := store.ListCategoryRules(r.Context(), s.pool, *ac.HouseholdID, "")
+	if err != nil {
+		s.internalError(w, r, err)
+		return
+	}
+	ruleByKey := make(map[string]uuid.UUID, len(rules))
+	for _, rule := range rules {
+		c, ok := catByID[rule.CategoryID]
+		if !ok || c.Kind != rule.Kind || c.ArchivedAt != nil {
+			continue
+		}
+		ruleByKey[rule.Kind+"|"+rule.MatchKey] = rule.CategoryID
+	}
 	history := make(map[string]map[string]map[uuid.UUID]int)
 	for _, h := range historyRows {
 		byDesc := history[h.Kind]
@@ -198,7 +211,13 @@ func (s *Server) handleOFXPreview(w http.ResponseWriter, r *http.Request, ac aut
 			matchedTxn = id.String()
 		}
 		fallback := defaultOFXCategory(categories, e.Kind)
-		suggested, source := ofxPreviewSuggestion(history, catByID, e.Kind, e.Description, fallback)
+		var suggested uuid.UUID
+		var source string
+		if ruleCat, ok := ruleByKey[e.Kind+"|"+finance.CounterpartyKey(e.Description)]; ok {
+			suggested, source = ruleCat, "rule"
+		} else {
+			suggested, source = ofxPreviewSuggestion(history, catByID, e.Kind, e.Description, fallback)
+		}
 		var suggestedJSON any
 		if suggested != uuid.Nil {
 			suggestedJSON = suggested.String()

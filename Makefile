@@ -35,4 +35,4 @@ e2e:
 
 ci: db-up
 	cd apps/api && go vet ./... && TEST_DATABASE_URL=$(TEST_DATABASE_URL) go test -race ./...
-	cd apps/web && pnpm install --frozen-lockfile && pnpm gen:api && pnpm lint && pnpm typecheck && pnpm build
+	cd apps/web && pnpm install --frozen-lockfile && pnpm gen:api && pnpm test && pnpm lint && pnpm typecheck && pnpm build

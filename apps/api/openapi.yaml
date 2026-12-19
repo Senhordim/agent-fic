@@ -367,6 +367,72 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+  /v1/category-rules:
+    get:
+      operationId: listCategoryRules
+      summary: Lista regras de categorização por favorecido
+      parameters:
+        - name: kind
+          in: query
+          schema:
+            type: string
+            enum: [income, expense]
+      responses:
+        "200":
+          description: Regras
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/CategoryRule"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    post:
+      operationId: upsertCategoryRule
+      summary: Cria ou atualiza regra "lembrar para este favorecido"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CategoryRuleInput"
+      responses:
+        "200":
+          description: Regra salva
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CategoryRule"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/category-rules/{id}:
+    delete:
+      operationId: deleteCategoryRule
+      summary: Apaga regra de categorização
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "204":
+          description: Apagada
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
   /v1/bank-accounts:
     get:
       operationId: listBankAccounts
@@ -1930,6 +1996,24 @@ components:
       properties:
         code:
           type: string
+    CategoryRule:
+      type: object
+      required: [id, kind, match_key, category_id, category, created_at, updated_at]
+      properties:
+        id: { type: string, format: uuid }
+        kind: { type: string, enum: [income, expense] }
+        match_key: { type: string }
+        category_id: { type: string, format: uuid }
+        category: { $ref: "#/components/schemas/Category" }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    CategoryRuleInput:
+      type: object
+      required: [description, kind, category_id]
+      properties:
+        description: { type: string, maxLength: 500 }
+        kind: { type: string, enum: [income, expense] }
+        category_id: { type: string, format: uuid }
     Category:
       type: object
       required: [id, name, kind, color, icon, archived_at, created_at]
@@ -2343,7 +2427,7 @@ components:
         net_cents: { type: integer, format: int64 }
     Dashboard:
       type: object
-      required: [month, balance_total_cents, accounts, cards_used_total_cents, cards, debts_active_total_cents, month_summary, uncategorized_movements_count, recent_movements]
+      required: [month, balance_total_cents, accounts, cards_used_total_cents, cards, debts_active_total_cents, month_summary, uncategorized_movements_count, computed_at, recent_movements]
       properties:
         month: { type: string }
         balance_total_cents: { type: integer, format: int64 }
@@ -2359,6 +2443,7 @@ components:
         debts_active_total_cents: { type: integer, format: int64 }
         month_summary: { $ref: "#/components/schemas/MonthSummary" }
         uncategorized_movements_count: { type: integer }
+        computed_at: { type: string, format: date-time }
         recent_movements:
           type: array
           items:
@@ -2424,7 +2509,7 @@ components:
         balance_cents: { type: integer, format: int64 }
     CashflowResponse:
       type: object
-      required: [days, from, to, starting_balance_cents, ending_balance_cents, lowest_balance_cents, lowest_balance_date, first_negative_date, buckets, events]
+      required: [days, from, to, starting_balance_cents, ending_balance_cents, lowest_balance_cents, lowest_balance_date, first_negative_date, buckets, events, computed_at]
       properties:
         days: { type: integer }
         from: { type: string, format: date }
@@ -2442,6 +2527,7 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/CashflowEvent"
+        computed_at: { type: string, format: date-time }
     SimulateRequest:
       type: object
       required: [strategy]
@@ -2531,13 +2617,14 @@ components:
         created_at: { type: string, format: date-time }
     AlertsResponse:
       type: object
-      required: [items, unread_count]
+      required: [items, unread_count, computed_at]
       properties:
         items:
           type: array
           items:
             $ref: "#/components/schemas/Alert"
         unread_count: { type: integer }
+        computed_at: { type: string, format: date-time }
     AlertReadAllResponse:
       type: object
       required: [updated]
@@ -2643,7 +2730,7 @@ components:
         share_pct: { type: number }
     SpendingByCategoryResponse:
       type: object
-      required: [from, to, total_cents, items]
+      required: [from, to, total_cents, items, computed_at]
       properties:
         from: { type: string, format: date }
         to: { type: string, format: date }
@@ -2652,9 +2739,10 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/SpendingCategoryItem"
+        computed_at: { type: string, format: date-time }
     HouseholdExportResponse:
       type: object
-      required: [version, exported_at, household, members, categories, bank_accounts, transactions, credit_cards, purchases, card_payments, future_incomes, debts, debt_balance_updates, alerts, health_score_snapshots, chat_threads, chat_messages, llm_usage]
+      required: [version, exported_at, household, members, categories, category_rules, bank_accounts, transactions, credit_cards, purchases, card_payments, future_incomes, debts, debt_balance_updates, alerts, health_score_snapshots, chat_threads, chat_messages, llm_usage]
       properties:
         version: { type: integer }
         exported_at: { type: string, format: date-time }
@@ -2663,6 +2751,9 @@ components:
           type: array
           items: { type: object, additionalProperties: true }
         categories:
+          type: array
+          items: { type: object, additionalProperties: true }
+        category_rules:
           type: array
           items: { type: object, additionalProperties: true }
         bank_accounts:
@@ -2746,7 +2837,7 @@ components:
         suggested_category_id: { type: [string, "null"], format: uuid }
         suggestion_source:
           type: string
-          enum: [history, default, ai]
+          enum: [history, default, ai, rule]
     OFXUnmatchedExisting:
       type: object
       required: [id, occurred_on, kind, amount_cents, description, category, can_delete, delete_block_reason]

@@ -35,6 +35,7 @@ func TestSpendingByCategory(t *testing.T) {
 		From       string `json:"from"`
 		To         string `json:"to"`
 		TotalCents int64  `json:"total_cents"`
+		ComputedAt string `json:"computed_at"`
 		Items      []struct {
 			Category struct {
 				ID   string `json:"id"`
@@ -49,7 +50,7 @@ func TestSpendingByCategory(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &out); err != nil {
 		t.Fatalf("decode: %v", err)
 	}
-	if out.From != "2026-12-01" || out.To != "2026-12-19" || out.TotalCents != 50000 {
+	if out.From != "2026-12-01" || out.To != "2026-12-19" || out.TotalCents != 50000 || out.ComputedAt == "" {
 		t.Fatalf("cabeçalho = %+v", out)
 	}
 	if len(out.Items) != 2 {

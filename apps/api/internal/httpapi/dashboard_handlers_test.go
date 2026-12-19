@@ -36,6 +36,7 @@ type dashboardDTO struct {
 		NetCents     int64  `json:"net_cents"`
 	} `json:"month_summary"`
 	UncategorizedMovementsCount int           `json:"uncategorized_movements_count"`
+	ComputedAt                  string        `json:"computed_at"`
 	RecentMovements             []movementDTO `json:"recent_movements"`
 }
 
@@ -90,6 +91,9 @@ func TestDashboard(t *testing.T) {
 	d := getDashboardAPI(t, h, cookie, "")
 	if d.Month != "2026-12" {
 		t.Errorf("month = %q, want 2026-12", d.Month)
+	}
+	if d.ComputedAt != "2026-12-19T15:00:00Z" {
+		t.Errorf("computed_at = %q, want 2026-12-19T15:00:00Z", d.ComputedAt)
 	}
 	// A = 10000+5000-2000-1000(transf)-1000(fatura)-1500(dívida)+2000(bônus)-99900(aplicação)+50000(resgate) = -38400; B = 1000
 	if d.BalanceTotalCents != -37400 {

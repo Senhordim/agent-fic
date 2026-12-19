@@ -3,12 +3,15 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
+  Check,
+  Copy,
   History,
   Plus,
   SendHorizontal,
   Sparkles,
 } from "lucide-react";
 import {
+  ActionBarPrimitive,
   AssistantRuntimeProvider,
   ComposerPrimitive,
   MessagePrimitive,
@@ -27,6 +30,7 @@ import { chatErrorMessage, createChatThread } from "@/lib/agent/client";
 import type { ChatMessage, ChatThread } from "@/lib/types";
 import { agentToolComponents, CompactToolFallback } from "./agent-cards";
 import { AgentThreadsDrawer } from "./agent-threads-drawer";
+import { MarkdownMessage } from "./markdown-message";
 
 const SUGGESTIONS = [
   "Como está minha saúde financeira?",
@@ -38,8 +42,12 @@ function ChatTextPart({ text }: TextMessagePartProps) {
   return <span className="whitespace-pre-wrap break-words">{text}</span>;
 }
 
+function AssistantTextPart({ text }: TextMessagePartProps) {
+  return <MarkdownMessage text={text} />;
+}
+
 const assistantPartComponents = {
-  Text: ChatTextPart,
+  Text: AssistantTextPart,
   tools: {
     by_name: agentToolComponents,
     Fallback: CompactToolFallback,
@@ -86,7 +94,7 @@ function ThinkingIndicator() {
         <span className="size-1.5 animate-bounce rounded-full bg-brand [animation-delay:-0.15s]" />
         <span className="size-1.5 animate-bounce rounded-full bg-brand" />
       </span>
-      Assistente pensando...
+      Assistente digitando...
     </div>
   );
 }
@@ -104,11 +112,28 @@ function UserMessage() {
 function AssistantMessage() {
   return (
     <MessagePrimitive.Root className="flex justify-start py-1.5">
-      <div className="w-full max-w-[92%] space-y-1 text-sm">
+      <div className="w-full min-w-0 max-w-[92%] space-y-1 text-sm">
         <MessagePrimitive.Parts components={assistantPartComponents} />
         <MessagePrimitive.Error>
           <AssistantErrorText />
         </MessagePrimitive.Error>
+        <div className="flex items-center justify-start pt-0.5">
+          <ActionBarPrimitive.Root hideWhenRunning>
+            <ActionBarPrimitive.Copy
+              copiedDuration={2000}
+              aria-label="Copiar resposta"
+              title="Copiar resposta"
+              className="group inline-flex size-11 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            >
+              <Copy className="size-4 group-data-[copied=true]:hidden" aria-hidden="true" />
+              <Check
+                className="hidden size-4 text-brand-text group-data-[copied=true]:block"
+                aria-hidden="true"
+              />
+              <span className="sr-only">Copiar resposta</span>
+            </ActionBarPrimitive.Copy>
+          </ActionBarPrimitive.Root>
+        </div>
       </div>
     </MessagePrimitive.Root>
   );
@@ -188,7 +213,11 @@ export function AgentChat({
         )}
 
         <ThreadPrimitive.Root className="flex min-h-0 flex-1 flex-col">
-          <ThreadPrimitive.Viewport className="flex-1 overflow-y-auto px-3 py-2">
+          <ThreadPrimitive.Viewport
+            autoScroll
+            turnAnchor="bottom"
+            className="flex-1 overflow-y-auto px-3 py-2"
+          >
             <ThreadPrimitive.Empty>
               <div
                 className="flex flex-col items-center gap-3 py-10 text-center"
@@ -207,7 +236,7 @@ export function AgentChat({
                       key={prompt}
                       prompt={prompt}
                       send
-                      className="rounded-full border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground active:bg-muted"
+                      className="inline-flex min-h-11 items-center rounded-full border border-border bg-background px-4 py-2 text-xs font-medium text-foreground transition-colors hover:bg-accent active:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                     >
                       {prompt}
                     </ThreadPrimitive.Suggestion>

@@ -148,11 +148,12 @@ func Evaluate(ctx context.Context, pool *pgxpool.Pool, householdID uuid.UUID, no
 		}
 	}
 
-	// --- Insumos para regras 3, 4 e 8 ---
-	inputs, err := ScoreInputsFor(ctx, pool, householdID, today)
+	// --- Insumos para regras 3, 4 e 8 (mesmo serviço da Home e das tools) ---
+	snap, err := SnapshotFor(ctx, pool, householdID, now)
 	if err != nil {
 		return inserted, err
 	}
+	inputs := snap.Inputs
 
 	// --- Regra 3: comprometimento de renda ---
 	if inputs.HasIncome {
@@ -229,103 +230,38 @@ func Evaluate(ctx context.Context, pool *pgxpool.Pool, householdID uuid.UUID, no
 		}
 		switch {
 		case currentBalanceNegative:
-			in.Title = "Sua conta está negativa"
+			in.Title = "Seu saldo está negativo"
 			in.Body = fmt.Sprintf("O saldo total das contas está em %s. Evite novos gastos e priorize receitas.", brl(cf.StartingBalanceCents))
 		case negativeToday:
-			in.Title = "Sua conta fica negativa hoje"
+			in.Title = "Seu saldo fica negativo hoje"
 			in.Body = fmt.Sprintf("Os compromissos de hoje deixam o saldo negativo (menor saldo %s em %s).", brl(cf.LowestBalanceCents), dateBR(cf.LowestBalanceDate))
 		default:
 			in.Title = "Saldo pode ficar negativo"
-			in.Body = fmt.Sprintf("A projeção indica saldo negativo a partir de %s (menor saldo %s em %s).", dateBR(firstNeg), brl(cf.LowestBalanceCents), dateBR(cf.LowestBalanceDate))
+			in.Body = fmt.Sprintf("Seu saldo pode ficar negativo em %s (menor saldo %s em %s).", dateBR(firstNeg), brl(cf.LowestBalanceCents), dateBR(cf.LowestBalanceDate))
 		}
 		if err := add(in); err != nil {
 			return inserted, err
 		}
 	}
 
-	// --- Regra 5: gasto de categoria acima do padrão ---
-	cats, err := store.ListCategories(ctx, pool, householdID, "expense", true)
+	// --- Regra 5: gasto de categoria acima do padrão (fonte única de spending) ---
+	spending, _, err := SpendingByCategory(ctx, pool, householdID, monthFirst, today)
 	if err != nil {
 		return inserted, err
 	}
-	catName := make(map[uuid.UUID]string, len(cats))
-	for _, c := range cats {
-		catName[c.ID] = c.Name
-	}
-	monthSpend := map[uuid.UUID]int64{}
-	prevTotal := map[uuid.UUID]int64{}
-	for i := 3; i >= 0; i-- {
-		first := finance.AddMonths(monthFirst, -i)
-		_, last := finance.MonthRange(first)
-		to := last
-		if i == 0 {
-			to = today
-		}
-		txRows, err := pool.Query(ctx,
-			`SELECT t.category_id, COALESCE(SUM(t.amount_cents),0) FROM transactions t
-			  WHERE t.household_id = $1 AND t.kind = 'expense' AND t.category_id IS NOT NULL AND t.debt_id IS NULL
-			    AND `+store.NonFlowCondition("t")+`
-			    AND t.occurred_on BETWEEN $2::date AND $3::date GROUP BY t.category_id`, householdID, first, to)
-		if err != nil {
-			return inserted, err
-		}
-		for txRows.Next() {
-			var cid uuid.UUID
-			var sum int64
-			if err := txRows.Scan(&cid, &sum); err != nil {
-				txRows.Close()
-				return inserted, err
-			}
-			if i == 0 {
-				monthSpend[cid] += sum
-			} else {
-				prevTotal[cid] += sum
-			}
-		}
-		if err := txRows.Err(); err != nil {
-			txRows.Close()
-			return inserted, err
-		}
-		txRows.Close()
-
-		pRows, err := pool.Query(ctx,
-			`SELECT category_id, COALESCE(SUM(total_amount_cents),0) FROM purchases
-			  WHERE household_id = $1 AND purchase_date BETWEEN $2::date AND $3::date GROUP BY category_id`, householdID, first, to)
-		if err != nil {
-			return inserted, err
-		}
-		for pRows.Next() {
-			var cid uuid.UUID
-			var sum int64
-			if err := pRows.Scan(&cid, &sum); err != nil {
-				pRows.Close()
-				return inserted, err
-			}
-			if i == 0 {
-				monthSpend[cid] += sum
-			} else {
-				prevTotal[cid] += sum
-			}
-		}
-		if err := pRows.Err(); err != nil {
-			pRows.Close()
-			return inserted, err
-		}
-		pRows.Close()
-	}
-	for cid, cur := range monthSpend {
-		avg := prevTotal[cid] / 3
-		name := catName[cid]
-		if strings.EqualFold(strings.TrimSpace(name), "Outros") || strings.EqualFold(strings.TrimSpace(name), "Outros ganhos") {
+	for _, item := range spending {
+		name := strings.TrimSpace(item.Category.Name)
+		if strings.EqualFold(name, "Outros") || strings.EqualFold(name, "Outros ganhos") {
 			continue
 		}
-		if avg > 0 && cur > 10000 && float64(cur) > 1.5*float64(avg) {
+		if item.PreviousAvgCents > 0 && item.TotalCents > 10000 &&
+			float64(item.TotalCents) > 1.5*float64(item.PreviousAvgCents) {
 			if err := add(store.AlertInput{
 				Type: "category_spike", Severity: "info",
 				Title:     "Gasto acima do padrão",
-				Body:      fmt.Sprintf("Os gastos com %s neste mês (%s) estão acima de 150%% da média dos últimos 3 meses (%s).", name, brl(cur), brl(avg)),
-				Data:      map[string]any{"category_id": cid, "current_cents": cur, "average_cents": avg},
-				DedupeKey: "category_spike:" + cid.String(), Period: period,
+				Body:      fmt.Sprintf("Os gastos com %s neste mês (%s) estão acima de 150%% da média dos últimos 3 meses (%s).", name, brl(item.TotalCents), brl(item.PreviousAvgCents)),
+				Data:      map[string]any{"category_id": item.Category.ID, "current_cents": item.TotalCents, "average_cents": item.PreviousAvgCents},
+				DedupeKey: "category_spike:" + item.Category.ID.String(), Period: period,
 			}); err != nil {
 				return inserted, err
 			}

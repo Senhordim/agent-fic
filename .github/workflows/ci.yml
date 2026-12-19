@@ -58,6 +58,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm gen:api
       - run: git diff --exit-code src/lib/api-types.ts
+      - run: pnpm test
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm build

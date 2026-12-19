@@ -18,6 +18,7 @@ type HouseholdExport struct {
 	Household            json.RawMessage `json:"household"`
 	Members              json.RawMessage `json:"members"`
 	Categories           json.RawMessage `json:"categories"`
+	CategoryRules        json.RawMessage `json:"category_rules"`
 	BankAccounts         json.RawMessage `json:"bank_accounts"`
 	Transactions         json.RawMessage `json:"transactions"`
 	CreditCards          json.RawMessage `json:"credit_cards"`
@@ -72,6 +73,9 @@ func ExportHousehold(ctx context.Context, pool *pgxpool.Pool, householdID uuid.U
 		{&out.Categories, `SELECT COALESCE(json_agg(row_to_json(t)), '[]'::json) FROM (
 			SELECT id, name, kind, color, icon, archived_at, created_at
 			  FROM categories WHERE household_id = $1 ORDER BY kind, name, id) t`},
+		{&out.CategoryRules, `SELECT COALESCE(json_agg(row_to_json(t)), '[]'::json) FROM (
+			SELECT id, kind, match_key, category_id, created_at, updated_at
+			  FROM category_rules WHERE household_id = $1 ORDER BY created_at, id) t`},
 		{&out.BankAccounts, `SELECT COALESCE(json_agg(row_to_json(t)), '[]'::json) FROM (
 			SELECT id, name, institution, type, initial_balance_cents, archived_at, created_at, updated_at
 			  FROM bank_accounts WHERE household_id = $1 ORDER BY created_at, id) t`},

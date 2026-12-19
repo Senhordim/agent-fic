@@ -39,11 +39,7 @@ type HealthScoreResult struct {
 	Missing      []string                 `json:"missing,omitempty"`
 }
 
-func HealthScore(ctx context.Context, pool *pgxpool.Pool, householdID uuid.UUID, today time.Time, computedAt time.Time) (HealthScoreResult, error) {
-	in, err := ScoreInputsFor(ctx, pool, householdID, today)
-	if err != nil {
-		return HealthScoreResult{}, err
-	}
+func healthScoreFromInputs(in ScoreInputs, computedAt time.Time) HealthScoreResult {
 	res := HealthScoreResult{
 		ScoreVersion: finance.ScoreVersion,
 		ComputedAt:   computedAt.UTC().Format(time.RFC3339),
@@ -51,14 +47,14 @@ func HealthScore(ctx context.Context, pool *pgxpool.Pool, householdID uuid.UUID,
 	if !in.HasIncome {
 		res.Status = StatusInsufficientData
 		res.Missing = []string{MissingIncomeMessage}
-		return res, nil
+		return res
 	}
 	sc := finance.Score(in.ScoreInputs)
 	if !sc.HasData {
 		res.Status = StatusInsufficientData
 		res.Components = sc.Components
 		res.Missing = []string{MissingScoreDataMessage}
-		return res, nil
+		return res
 	}
 	score := sc.Score
 	res.Status = StatusOK
@@ -75,5 +71,16 @@ func HealthScore(ctx context.Context, pool *pgxpool.Pool, householdID uuid.UUID,
 		DebtOutstandingCents:         in.DebtOutstandingCents,
 		BalanceTotalCents:            in.BalanceTotalCents,
 	}
-	return res, nil
+	return res
+}
+
+func HealthScore(ctx context.Context, pool *pgxpool.Pool, householdID uuid.UUID, today time.Time, computedAt time.Time) (HealthScoreResult, error) {
+	// today costuma ser o mesmo dia de computedAt; SnapshotFor usa o fuso de
+	// America/Sao_Paulo a partir de computedAt para manter uma única fonte.
+	snap, err := SnapshotFor(ctx, pool, householdID, computedAt)
+	if err != nil {
+		return HealthScoreResult{}, err
+	}
+	_ = today
+	return snap.Health, nil
 }

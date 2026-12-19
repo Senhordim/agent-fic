@@ -131,3 +131,10 @@ export function groupMovementsByDay<T extends { occurred_on: string }>(
   }
   return groups;
 }
+
+/** Chave normalizada do favorecido, alinhada com finance.CounterpartyKey no Go. */
+export function counterpartyKey(raw: string): string {
+  return stripAccents(parseMovementDescription(raw).title.toLowerCase())
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}

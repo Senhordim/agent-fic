@@ -4,6 +4,7 @@ import { z } from "zod";
 import { goFetch } from "@/lib/agent/api";
 import { chatModel } from "@/lib/agent/provider";
 import type { Category } from "@/lib/types";
+import { counterpartyKey } from "@/lib/movement-display";
 
 export const runtime = "nodejs";
 export const maxDuration = 90;
@@ -102,12 +103,38 @@ export async function POST(req: NextRequest): Promise<Response> {
   const catById = new Map(activeCategories.map((c) => [c.id, c]));
   const entryById = new Map(entries.map((e) => [e.id, e]));
 
+  const rulesRes = await goFetch<{
+    items: { kind: string; match_key: string; category_id: string }[];
+  }>(cookie, "/v1/category-rules");
+  const ruleMap = new Map<string, string>();
+  if (rulesRes.ok) {
+    for (const rule of rulesRes.data.items ?? []) {
+      const cat = catById.get(rule.category_id);
+      if (cat && cat.kind === rule.kind) {
+        ruleMap.set(`${rule.kind}|${rule.match_key}`, rule.category_id);
+      }
+    }
+  }
+  const ruleSuggestions: { fitid: string; category_id: string }[] = [];
+  const ruleIds = new Set<string>();
+  for (const entry of entries) {
+    const match = ruleMap.get(`${entry.kind}|${counterpartyKey(entry.description)}`);
+    if (match) {
+      ruleSuggestions.push({ fitid: entry.id, category_id: match });
+      ruleIds.add(entry.id);
+    }
+  }
+  const entriesForAi = entries.filter((e) => !ruleIds.has(e.id));
+  if (entriesForAi.length === 0) {
+    return Response.json({ suggestions: ruleSuggestions });
+  }
+
   try {
     const model = chatModel();
     const prompt =
       "MOVES_CATEGORIZE\n" +
       JSON.stringify({
-        entries: entries.map((e) => ({
+        entries: entriesForAi.map((e) => ({
           fitid: e.id,
           description: e.description,
           kind: e.kind,
@@ -145,10 +172,16 @@ export async function POST(req: NextRequest): Promise<Response> {
       const category = catById.get(s.category_id);
       return Boolean(entry && category && category.kind === entry.kind);
     });
-    return Response.json({ suggestions });
+    return Response.json({ suggestions: [...ruleSuggestions, ...suggestions] });
   } catch (err) {
     const message = (err instanceof Error ? err.message : "").slice(0, 200);
     console.error(`[categorize] sugestão indisponível: ${message}`);
+    if (ruleSuggestions.length > 0) {
+      return Response.json({
+        suggestions: ruleSuggestions,
+        error: "Não foi possível sugerir categorias com IA agora. Escolha manualmente.",
+      });
+    }
     return errorResponse(
       502,
       "upstream_error",
