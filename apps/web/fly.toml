@@ -8,6 +8,7 @@ primary_region = "gru"
 
 [env]
   NODE_ENV = "production"
+  INTERNAL_API_URL = "http://financas-domestica-api.internal:8080"
 
 [http_service]
   internal_port = 3000

@@ -90,6 +90,9 @@ fly ips allocate-v6 -a financas-domestica-web             # se ainda não houver
 curl -s https://financas-domestica-web.fly.dev/healthz
 # {"status":"ok"}
 
+curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' https://financas-domestica-web.fly.dev/
+# 307 https://financas-domestica-web.fly.dev/entrar  (SSR chamando a API interna)
+
 curl -s -i https://financas-domestica-web.fly.dev/api/v1/me
 # HTTP/2 401 + {"error":{"code":"unauthenticated","message":"sessão inválida ou expirada"}}
 
