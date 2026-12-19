@@ -52,7 +52,7 @@ const components: Components = {
       className={
         className
           ? "font-mono text-xs text-foreground"
-          : "rounded bg-muted px-1 py-0.5 font-mono text-[0.85em] text-foreground"
+          : "rounded bg-muted px-1 py-0.5 font-mono text-xs text-foreground"
       }
     >
       {children}

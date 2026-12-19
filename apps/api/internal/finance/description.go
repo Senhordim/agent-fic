@@ -113,10 +113,6 @@ var smallTitleWords = map[string]bool{
 	"e": true, "del": true, "di": true, "du": true, "em": true,
 }
 
-func isWordRune(r rune) bool {
-	return unicode.IsLetter(r) || unicode.IsDigit(r)
-}
-
 func titleCaseDisplay(input string) string {
 	words := strings.Fields(input)
 	for i, w := range words {
@@ -160,11 +156,12 @@ func DisplayBankDescription(raw string) (title, subtitle string) {
 		if cleaned == "" {
 			cleaned = body
 		}
-		subtitle = "Pix"
 		if strings.HasPrefix(normPrefix, "pix enviado") {
 			subtitle = "Pix enviado"
 		} else if strings.HasPrefix(normPrefix, "pix recebido") {
 			subtitle = "Pix recebido"
+		} else if strings.HasPrefix(normPrefix, "pix") {
+			subtitle = "Pix"
 		} else {
 			subtitle = titleCaseDisplay(prefix)
 		}

@@ -159,13 +159,6 @@ export function ProjectionCard({
                 strokeWidth="1"
                 strokeDasharray="4 4"
               />
-              <text
-                x={PAD_X}
-                y={Math.max(9, Math.min(HEIGHT - 4, zeroY - 4))}
-                className="fill-muted-foreground text-[8px]"
-              >
-                R$ 0
-              </text>
 
               {points.length > 1 && (
                 <path
