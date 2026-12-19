@@ -233,7 +233,10 @@ export function FutureIncomesView({
                   </div>
                   <div className="shrink-0 text-right">
                     <p className="text-sm font-semibold tabular-nums">{formatBRL(i.amount_cents)}</p>
-                    <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${badge.cls}`}>
+                    <span
+                      aria-label={`Status: ${badge.label}`}
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${badge.cls}`}
+                    >
                       {badge.label}
                     </span>
                   </div>

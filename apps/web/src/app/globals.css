@@ -34,9 +34,9 @@
   --brand-text: #047857;
   --brand-soft: #ccfbf1;
   --amber: #fbbf24;
-  --amber-foreground: #b45309;
+  --amber-foreground: #92400e;
   --amber-soft: #fef3c7;
-  --tagline: #5b7a99;
+  --tagline: #4a6785;
   --shadow-card: 0 4px 16px rgba(11, 37, 69, 0.06);
   --success: var(--brand);
   --warning: var(--amber-foreground);

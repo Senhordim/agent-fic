@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { apiRegisterAndHousehold } from "./helpers";
 
-test("shell mobile com navegação inferior e hub Mais", async ({ page }) => {
+test("shell mobile com navegação inferior e hub Configurações", async ({ page }) => {
   await apiRegisterAndHousehold(page, { name: "Ana", household: "Casa da Ana" });
   await page.goto("/inicio");
   await expect(page).toHaveURL(/\/inicio$/);
@@ -13,9 +13,9 @@ test("shell mobile com navegação inferior e hub Mais", async ({ page }) => {
   await expect(nav.getByRole("link", { name: "Movimentos" })).toBeVisible();
   await expect(nav.getByRole("button", { name: "Adicionar" })).toBeVisible();
   await expect(nav.getByRole("link", { name: "Assistente" })).toBeVisible();
-  await expect(nav.getByRole("link", { name: "Mais" })).toBeVisible();
+  await expect(nav.getByRole("link", { name: "Configurações" })).toBeVisible();
 
-  await nav.getByRole("link", { name: "Mais" }).click();
+  await nav.getByRole("link", { name: "Configurações" }).click();
   await expect(page).toHaveURL(/\/mais$/);
   await expect(page.getByRole("link", { name: /Casa/ })).toBeVisible();
   await page.getByRole("link", { name: /Casa/ }).click();

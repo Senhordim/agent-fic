@@ -46,7 +46,7 @@ const groups: { title: string; links: HubLink[] }[] = [
     links: [
       {
         href: "/mais/importar-ofx",
-        label: "Importar OFX",
+        label: "Importar extrato",
         description: "Extrato bancário e conciliação",
         icon: Upload,
       },
@@ -94,8 +94,8 @@ export default function MaisPage() {
   return (
     <div className="px-4 py-5 md:px-6 md:py-8 lg:px-8">
       <PageHeader
-        eyebrow="Configurações"
-        title="Mais"
+        eyebrow="Central de gestão"
+        title="Configurações"
         description="Gerencie sua conta, a casa e as ferramentas financeiras do dia a dia."
       />
       <div className="space-y-7">

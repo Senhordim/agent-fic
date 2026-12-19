@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/sheet";
 import { ApiError, browserApi } from "@/lib/api";
 import { formatBRL, formatDateBR } from "@/lib/format";
+import { parseMovementDescription } from "@/lib/movement-display";
 import type { Movement } from "@/lib/types";
 
 export function MovementDetailSheet({
@@ -49,19 +50,23 @@ export function MovementDetailSheet({
     m.transfer_group_id !== null ||
     (!m.card_payment_id && !m.debt_id && !m.future_income_id);
 
-  const kindLabel = m.transfer_group_id
-    ? "Transferência"
-    : m.card_payment_id
-      ? "Pagamento de fatura"
-      : m.debt_id
-        ? "Pagamento de dívida"
-        : m.future_income_id
-          ? "Entrada recebida"
-          : isPurchase
-            ? "Compra no cartão"
-            : m.kind === "income"
-              ? "Receita"
-              : "Despesa";
+  const kindLabel =
+    m.transfer_group_id || m.classification === "transfer"
+      ? "Transferência"
+      : m.card_payment_id
+        ? "Pagamento de fatura"
+        : m.debt_id
+          ? "Pagamento de dívida"
+          : m.future_income_id
+            ? "Entrada recebida"
+            : m.classification === "investment"
+              ? "Investimento"
+              : isPurchase
+                ? "Compra no cartão"
+                : m.kind === "income"
+                  ? "Receita"
+                  : "Despesa";
+  const parsed = parseMovementDescription(m.description);
 
   async function handleDelete() {
     setLoading(true);
@@ -89,6 +94,9 @@ export function MovementDetailSheet({
     ["Categoria", m.category?.name ?? "—"],
     ["Conta", m.bank_account_name || "—"],
     ["Cartão", m.credit_card_name || "—"],
+    ...(parsed.title !== m.description || parsed.subtitle
+      ? ([["Descrição original", m.description]] as [string, string][])
+      : []),
   ];
 
   return (
@@ -107,7 +115,7 @@ export function MovementDetailSheet({
           className="mx-auto w-full max-w-md gap-3 rounded-t-2xl px-4 pb-6"
         >
           <SheetHeader className="gap-1 text-left">
-            <SheetTitle className="pr-8 text-base">{m.description}</SheetTitle>
+            <SheetTitle className="pr-8 text-base">{parsed.title}</SheetTitle>
             <SheetDescription className="sr-only">Detalhe do movimento</SheetDescription>
           </SheetHeader>
           <dl className="divide-y overflow-hidden rounded-lg border">

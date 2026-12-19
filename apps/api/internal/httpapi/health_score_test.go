@@ -21,6 +21,7 @@ type healthScoreDTO struct {
 		Weight      int     `json:"weight"`
 		Score       int     `json:"score"`
 		Value       float64 `json:"value"`
+		HasData     bool    `json:"has_data"`
 		Explanation string  `json:"explanation"`
 	} `json:"components"`
 	Inputs *struct {
@@ -129,6 +130,9 @@ func TestHealthScoreFutureIncomesFallback(t *testing.T) {
 	h := s.Handler()
 	cookie, _ := registerUser(t, h, "ana@example.com")
 	createHousehold(t, h, cookie, "Casa A")
+	acc := createAccountAPI(t, h, cookie, map[string]any{"name": "Nubank", "type": "checking"})
+	mercado := categoryIDByName(t, h, cookie, "Mercado", "expense")
+	createTxAPI(t, h, cookie, map[string]any{"kind": "expense", "amount_cents": 60000, "occurred_on": "2026-11-10", "description": "Mercado", "category_id": mercado, "bank_account_id": acc.ID})
 	outros := categoryIDByName(t, h, cookie, "Outros ganhos", "income")
 	createFutureIncomeAPI(t, h, cookie, map[string]any{"description": "Freela 1", "amount_cents": 100000, "expected_on": "2026-12-20", "category_id": outros, "recurrence": "once"})
 	createFutureIncomeAPI(t, h, cookie, map[string]any{"description": "Freela 2", "amount_cents": 200000, "expected_on": "2026-12-28", "category_id": outros, "recurrence": "once"})
@@ -139,6 +143,74 @@ func TestHealthScoreFutureIncomesFallback(t *testing.T) {
 	}
 	if hs.Inputs == nil || hs.Inputs.MonthlyIncomeCents != 300000 || hs.Inputs.IncomeSource != "future_incomes" {
 		t.Errorf("inputs = %+v", hs.Inputs)
+	}
+	// Sem dívidas/cartões, os componentes de dívida ficam sem dados.
+	byKey := map[string]bool{}
+	for _, c := range hs.Components {
+		byKey[c.Key] = c.HasData
+	}
+	if byKey["comprometimento_renda"] || byKey["peso_dividas"] {
+		t.Errorf("componentes de dívida deveriam ficar sem dados: %+v", hs.Components)
+	}
+}
+
+func TestHealthScoreNoDataComponents(t *testing.T) {
+	pool := testutil.NewTestPool(t)
+	s := NewServer(testCfg(), pool)
+	s.now = fixedNow
+	h := s.Handler()
+	cookie, _ := registerUser(t, h, "ana@example.com")
+	createHousehold(t, h, cookie, "Casa A")
+	acc := createAccountAPI(t, h, cookie, map[string]any{"name": "Nubank", "type": "checking"})
+	salario := categoryIDByName(t, h, cookie, "Salário", "income")
+	mercado := categoryIDByName(t, h, cookie, "Mercado", "expense")
+	createTxAPI(t, h, cookie, map[string]any{"kind": "income", "amount_cents": 500000, "occurred_on": "2026-11-05", "description": "Salário", "category_id": salario, "bank_account_id": acc.ID})
+	createTxAPI(t, h, cookie, map[string]any{"kind": "expense", "amount_cents": 500000, "occurred_on": "2026-11-10", "description": "Mercado", "category_id": mercado, "bank_account_id": acc.ID})
+
+	hs := getHealthScore(t, h, cookie)
+	if hs.Status != "ok" || hs.Score == nil {
+		t.Fatalf("status = %q score = %v", hs.Status, hs.Score)
+	}
+	if *hs.Score != 15 {
+		t.Errorf("score = %d, want 15 (%+v)", *hs.Score, hs.Components)
+	}
+	if len(hs.Components) != 4 {
+		t.Fatalf("components = %d, want 4", len(hs.Components))
+	}
+	byKey := map[string]struct {
+		hasData bool
+		score   int
+	}{}
+	for _, c := range hs.Components {
+		byKey[c.Key] = struct {
+			hasData bool
+			score   int
+		}{c.HasData, c.Score}
+	}
+	if byKey["comprometimento_renda"].hasData || byKey["peso_dividas"].hasData {
+		t.Errorf("componentes de dívida deveriam ficar sem dados: %+v", hs.Components)
+	}
+	if !byKey["folga_mensal"].hasData || !byKey["liquidez"].hasData {
+		t.Errorf("folga/liquidez deveriam ter dados: %+v", hs.Components)
+	}
+}
+
+func TestHealthScoreAllNoData(t *testing.T) {
+	pool := testutil.NewTestPool(t)
+	s := NewServer(testCfg(), pool)
+	s.now = fixedNow
+	h := s.Handler()
+	cookie, _ := registerUser(t, h, "ana@example.com")
+	createHousehold(t, h, cookie, "Casa A")
+	outros := categoryIDByName(t, h, cookie, "Outros ganhos", "income")
+	createFutureIncomeAPI(t, h, cookie, map[string]any{"description": "Freela", "amount_cents": 300000, "expected_on": "2026-12-20", "category_id": outros, "recurrence": "once"})
+
+	hs := getHealthScore(t, h, cookie)
+	if hs.Status != "insufficient_data" || hs.Score != nil {
+		t.Fatalf("status = %q score = %v, want insufficient_data", hs.Status, hs.Score)
+	}
+	if len(hs.Missing) == 0 || hs.Missing[0] == "" {
+		t.Errorf("missing deveria explicar o que falta: %+v", hs.Missing)
 	}
 }
 

@@ -23,9 +23,10 @@ type SpendingItem struct {
 
 func sumByCategory(ctx context.Context, pool *pgxpool.Pool, householdID uuid.UUID, from, to time.Time, dst map[uuid.UUID]int64) error {
 	rows, err := pool.Query(ctx,
-		`SELECT category_id, COALESCE(SUM(amount_cents), 0) FROM transactions
-		  WHERE household_id = $1 AND kind = 'expense' AND category_id IS NOT NULL AND debt_id IS NULL
-		    AND occurred_on BETWEEN $2::date AND $3::date GROUP BY category_id`, householdID, from, to)
+		`SELECT t.category_id, COALESCE(SUM(t.amount_cents), 0) FROM transactions t
+		  WHERE t.household_id = $1 AND t.kind = 'expense' AND t.category_id IS NOT NULL AND t.debt_id IS NULL
+		    AND `+store.NonFlowCondition("t")+`
+		    AND t.occurred_on BETWEEN $2::date AND $3::date GROUP BY t.category_id`, householdID, from, to)
 	if err != nil {
 		return err
 	}

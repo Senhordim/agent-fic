@@ -3,7 +3,7 @@ import Link from "next/link";
 import { AlertTriangle, ArrowRight, CircleAlert } from "lucide-react";
 import type { ToolCallMessagePartProps } from "@assistant-ui/react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { formatBRL, formatDateBR } from "@/lib/format";
+import { formatBRL, formatDateBR, formatPercent } from "@/lib/format";
 
 type Rec = Record<string, unknown>;
 
@@ -197,7 +197,7 @@ function HealthToolCard(props: ToolCallMessagePartProps) {
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-medium">{str(c.label)}</span>
                       <span className="tabular-nums text-muted-foreground">
-                        {num(c.score)}/100
+                        {c.has_data === false ? "Sem dados" : `${num(c.score)}/100`}
                       </span>
                     </div>
                     <p className="text-[10px] text-muted-foreground">{str(c.explanation)}</p>
@@ -357,7 +357,9 @@ function CashflowToolCard(props: ToolCallMessagePartProps) {
             </p>
             {firstNegative && (
               <p className="rounded-lg bg-destructive/10 px-2 py-1.5 text-[11px] font-medium text-destructive">
-                Saldo pode ficar negativo em {formatDateBR(firstNegative)}
+                {num(d.starting_balance_cents) < 0 || firstNegative <= str(d.from)
+                  ? "Sua conta está negativa"
+                  : `Saldo pode ficar negativo em ${formatDateBR(firstNegative)}`}
               </p>
             )}
             <SeeMoreLink href="/inicio" label="Ver projeção" />
@@ -402,11 +404,11 @@ function SpendingToolCard(props: ToolCallMessagePartProps) {
                         </span>
                       </div>
                       <div className="flex items-center justify-between gap-2 text-[10px] text-muted-foreground">
-                        <span>{num(it.share_pct)}% do total</span>
+                        <span>{formatPercent(num(it.share_pct))} do total</span>
                         <span className={change !== null && change > 0 ? "text-destructive" : ""}>
                           {change === null
                             ? "sem média anterior"
-                            : `${change > 0 ? "+" : ""}${change}% vs média`}
+                            : `${change > 0 ? "+" : ""}${formatPercent(change)} vs média`}
                         </span>
                       </div>
                     </li>
@@ -652,7 +654,7 @@ function MovementsToolCard(props: ToolCallMessagePartProps) {
                     </div>
                     <span
                       className={`shrink-0 tabular-nums ${
-                        str(m.kind) === "income" ? "text-brand" : "text-foreground"
+                        str(m.kind) === "income" ? "text-brand-text" : "text-foreground"
                       }`}
                     >
                       {str(m.kind) === "income" ? "+ " : "- "}

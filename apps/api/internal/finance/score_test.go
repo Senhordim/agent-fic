@@ -148,3 +148,68 @@ func TestBandForAndRank(t *testing.T) {
 		t.Error("BandRank deve ordenar saudavel > atencao > critico")
 	}
 }
+
+func TestScoreNoDataComponentsRedistributeWeights(t *testing.T) {
+	res := Score(ScoreInputs{
+		MonthlyIncomeCents:  500000,
+		MonthlyExpenseCents: 500000,
+		BalanceTotalCents:   0,
+	})
+	if !res.HasData {
+		t.Fatal("score deveria ter dados suficientes (folga e liquidez)")
+	}
+	if res.Score != 15 {
+		t.Errorf("score = %d, want 15 (%+v)", res.Score, res.Components)
+	}
+	byKey := map[string]ScoreComponent{}
+	for _, c := range res.Components {
+		byKey[c.Key] = c
+	}
+	if byKey["comprometimento_renda"].HasData || byKey["peso_dividas"].HasData {
+		t.Errorf("componentes de dívida deveriam ficar sem dados: %+v", byKey)
+	}
+	if !byKey["folga_mensal"].HasData || !byKey["liquidez"].HasData {
+		t.Errorf("folga/liquidez deveriam ter dados: %+v", byKey)
+	}
+	if byKey["comprometimento_renda"].Explanation == "" || byKey["peso_dividas"].Explanation == "" {
+		t.Error("componentes sem dados precisam de explicação")
+	}
+	if byKey["folga_mensal"].Label != "Folga mensal (3 meses)" {
+		t.Errorf("label = %q", byKey["folga_mensal"].Label)
+	}
+}
+
+func TestScoreAllNoData(t *testing.T) {
+	res := Score(ScoreInputs{MonthlyIncomeCents: 300000})
+	if res.HasData {
+		t.Fatalf("sem despesas, dívidas ou cartões não deveria haver score: %+v", res)
+	}
+	if len(res.Components) != 4 {
+		t.Fatalf("components = %d, want 4", len(res.Components))
+	}
+	for _, c := range res.Components {
+		if c.HasData {
+			t.Errorf("%s deveria estar sem dados", c.Key)
+		}
+	}
+}
+
+func TestScoreLiquidityExplanationPtBR(t *testing.T) {
+	res := Score(ScoreInputs{
+		MonthlyIncomeCents:  500000,
+		MonthlyExpenseCents: 500000,
+		BalanceTotalCents:   -100000,
+	})
+	var liq ScoreComponent
+	for _, c := range res.Components {
+		if c.Key == "liquidez" {
+			liq = c
+		}
+	}
+	if !liq.HasData {
+		t.Fatal("liquidez deveria ter dados")
+	}
+	if liq.Explanation != "O saldo em contas cobre -0,2 meses de despesas médias." {
+		t.Errorf("explanation = %q", liq.Explanation)
+	}
+}

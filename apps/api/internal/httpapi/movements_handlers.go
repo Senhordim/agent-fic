@@ -19,6 +19,7 @@ func movementToJSON(m store.Movement) map[string]any {
 		"entry_type":        m.EntryType,
 		"id":                m.ID.String(),
 		"kind":              m.Kind,
+		"classification":    finance.Classify(m.Kind, m.Description, m.TransferGroupID != nil),
 		"description":       m.Description,
 		"amount_cents":      m.AmountCents,
 		"occurred_on":       finance.FormatDate(m.OccurredOn),
@@ -73,6 +74,7 @@ func (s *Server) handleListMovements(w http.ResponseWriter, r *http.Request, ac 
 		return
 	}
 	f.Search = strings.TrimSpace(q.Get("search"))
+	f.Uncategorized = q.Get("uncategorized") == "true" || q.Get("uncategorized") == "1"
 	if f.Limit, ok = parseLimit(q.Get("limit")); !ok {
 		writeError(w, http.StatusBadRequest, codeValidation, "limit deve estar entre 1 e 100")
 		return

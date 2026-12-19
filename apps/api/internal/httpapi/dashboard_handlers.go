@@ -56,6 +56,7 @@ func (s *Server) handleGetDashboard(w http.ResponseWriter, r *http.Request, ac a
 			"expense_cents": d.MonthSummary.ExpenseCents,
 			"net_cents":     d.MonthSummary.NetCents,
 		},
-		"recent_movements": movementsToJSON(d.RecentMovements),
+		"uncategorized_movements_count": d.UncategorizedMovementsCount,
+		"recent_movements":              movementsToJSON(d.RecentMovements),
 	})
 }

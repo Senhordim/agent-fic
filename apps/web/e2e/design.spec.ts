@@ -39,11 +39,13 @@ test("app segue o design system: logo, saldo em destaque, CTA brand e tema escur
   );
   const balanceBg = await page
     .getByTestId("balance-total")
-    .evaluate((el) => getComputedStyle(el.parentElement as HTMLElement).backgroundImage);
+    .evaluate((el) =>
+      getComputedStyle(el.closest('[data-testid="hero-summary"]') as HTMLElement).backgroundImage,
+    );
   expect(balanceBg).toContain("linear-gradient");
 
   await expect(page.getByTestId("quick-actions")).toBeVisible();
-  await page.getByRole("button", { name: "Nova despesa" }).click();
+  await sidebar.getByRole("button", { name: "Novo lançamento" }).click();
   await expect(page.getByRole("heading", { name: "O que você quer registrar?" })).toBeVisible();
   await page.getByRole("button", { name: "Fechar" }).click();
   await expect(sidebar.getByRole("link", { name: "Contas" })).toBeVisible();

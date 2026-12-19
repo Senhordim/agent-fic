@@ -49,7 +49,7 @@ test("OFX: analisa, sugere categorias, concilia ausentes, grava e não duplica a
 
   await page.goto("/mais");
   await page.waitForLoadState("networkidle");
-  await page.getByRole("link", { name: /Importar OFX/ }).click();
+  await page.getByRole("link", { name: /Importar extrato/ }).click();
   await expect(page).toHaveURL(/\/mais\/importar-ofx$/);
   await page.waitForLoadState("networkidle");
 

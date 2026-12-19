@@ -2292,11 +2292,12 @@ components:
             $ref: "#/components/schemas/Transaction"
     Movement:
       type: object
-      required: [entry_type, id, kind, description, amount_cents, occurred_on, category, bank_account_id, bank_account_name, credit_card_id, credit_card_name, transfer_group_id, card_payment_id, future_income_id, debt_id, created_at]
+      required: [entry_type, id, kind, classification, description, amount_cents, occurred_on, category, bank_account_id, bank_account_name, credit_card_id, credit_card_name, transfer_group_id, card_payment_id, future_income_id, debt_id, created_at]
       properties:
         entry_type: { type: string, enum: [transaction, purchase] }
         id: { type: string, format: uuid }
         kind: { type: string, enum: [income, expense] }
+        classification: { type: string, enum: [income, expense, investment, transfer] }
         description: { type: string }
         amount_cents: { type: integer, format: int64 }
         occurred_on: { type: string, format: date }
@@ -2342,7 +2343,7 @@ components:
         net_cents: { type: integer, format: int64 }
     Dashboard:
       type: object
-      required: [month, balance_total_cents, accounts, cards_used_total_cents, cards, debts_active_total_cents, month_summary, recent_movements]
+      required: [month, balance_total_cents, accounts, cards_used_total_cents, cards, debts_active_total_cents, month_summary, uncategorized_movements_count, recent_movements]
       properties:
         month: { type: string }
         balance_total_cents: { type: integer, format: int64 }
@@ -2357,19 +2358,21 @@ components:
             $ref: "#/components/schemas/DashboardCard"
         debts_active_total_cents: { type: integer, format: int64 }
         month_summary: { $ref: "#/components/schemas/MonthSummary" }
+        uncategorized_movements_count: { type: integer }
         recent_movements:
           type: array
           items:
             $ref: "#/components/schemas/Movement"
     ScoreComponent:
       type: object
-      required: [key, label, weight, score, value, explanation]
+      required: [key, label, weight, score, value, has_data, explanation]
       properties:
         key: { type: string }
         label: { type: string }
         weight: { type: integer }
         score: { type: integer }
         value: { type: number }
+        has_data: { type: boolean }
         explanation: { type: string }
     ScoreInputs:
       type: object

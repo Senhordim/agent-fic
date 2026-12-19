@@ -259,6 +259,7 @@ export function DebtDetailView({
         title={d.name}
         actions={
           <span
+            aria-label={`Status da dívida: ${isActive ? "Ativa" : "Quitada"}`}
             className={
               isActive
                 ? "rounded-full bg-amber-soft px-2.5 py-1 text-[11px] font-semibold text-amber-foreground"

@@ -168,6 +168,8 @@ func TestAlertRules(t *testing.T) {
 		res := getAlerts(t, h, cookie, "")
 		if len(res.Items) != 1 || res.Items[0].Type != "negative_cashflow" || res.Items[0].Severity != "critical" {
 			t.Errorf("crítico = %+v", res.Items)
+		} else if res.Items[0].Title != "Sua conta fica negativa hoje" {
+			t.Errorf("título de hoje = %q", res.Items[0].Title)
 		}
 
 		cookie2, _ := registerUser(t, h, "a4b@example.com")
@@ -176,6 +178,19 @@ func TestAlertRules(t *testing.T) {
 		res2 := getAlerts(t, h, cookie2, "")
 		if len(res2.Items) != 1 || res2.Items[0].Type != "negative_cashflow" || res2.Items[0].Severity != "warning" {
 			t.Errorf("warning = %+v", res2.Items)
+		} else if res2.Items[0].Title != "Saldo pode ficar negativo" {
+			t.Errorf("título futuro = %q", res2.Items[0].Title)
+		}
+
+		cookie3, _ := registerUser(t, h, "a4c@example.com")
+		createHousehold(t, h, cookie3, "Casa 4c")
+		acc3 := createAccountAPI(t, h, cookie3, map[string]any{"name": "Nubank", "type": "checking"})
+		mercado3 := categoryIDByName(t, h, cookie3, "Mercado", "expense")
+		createTxAPI(t, h, cookie3, map[string]any{"kind": "expense", "amount_cents": 10000, "occurred_on": "2026-12-10", "description": "Mercado", "category_id": mercado3, "bank_account_id": acc3.ID})
+		res3 := getAlerts(t, h, cookie3, "")
+		a3 := findAlert(res3.Items, "negative_cashflow")
+		if a3 == nil || a3.Title != "Sua conta está negativa" || a3.Severity != "critical" {
+			t.Errorf("saldo atual negativo = %+v", res3.Items)
 		}
 	})
 
@@ -190,6 +205,24 @@ func TestAlertRules(t *testing.T) {
 		res := getAlerts(t, h, cookie, "")
 		if len(res.Items) != 1 || res.Items[0].Type != "category_spike" || res.Items[0].Severity != "info" || res.Items[0].Period != "2026-12" {
 			t.Errorf("itens = %+v", res.Items)
+		}
+	})
+
+	t.Run("uncategorized_not_spike", func(t *testing.T) {
+		cookie, _ := registerUser(t, h, "a5b@example.com")
+		createHousehold(t, h, cookie, "Casa 5b")
+		acc := createAccountAPI(t, h, cookie, map[string]any{"name": "Nubank", "type": "checking", "initial_balance_cents": 500000})
+		outros := categoryIDByName(t, h, cookie, "Outros", "expense")
+		createTxAPI(t, h, cookie, map[string]any{"kind": "expense", "amount_cents": 30000, "occurred_on": "2026-10-10", "description": "Diversos out", "category_id": outros, "bank_account_id": acc.ID})
+		createTxAPI(t, h, cookie, map[string]any{"kind": "expense", "amount_cents": 30000, "occurred_on": "2026-11-10", "description": "Diversos nov", "category_id": outros, "bank_account_id": acc.ID})
+		createTxAPI(t, h, cookie, map[string]any{"kind": "expense", "amount_cents": 40000, "occurred_on": "2026-12-10", "description": "Diversos dez", "category_id": outros, "bank_account_id": acc.ID})
+		res := getAlerts(t, h, cookie, "")
+		if findAlert(res.Items, "category_spike") != nil {
+			t.Errorf("não deveria gerar spike para Outros: %+v", res.Items)
+		}
+		a := findAlert(res.Items, "uncategorized_movements")
+		if a == nil || a.Title != "1 movimento sem categoria" || a.Severity != "info" || a.Period != "2026-12" {
+			t.Errorf("alerta de categorização = %+v", res.Items)
 		}
 	})
 
@@ -263,8 +296,10 @@ func TestAlertScoreBandDrop(t *testing.T) {
 	).Scan(&score, &band); err != nil {
 		t.Fatalf("snapshot atual: %v", err)
 	}
-	if score != 55 || band != "atencao" {
-		t.Errorf("snapshot atual = %d/%s, want 55/atencao", score, band)
+	// sem dívidas/cartões, comprometimento e peso ficam sem dados e saem da média;
+	// folga (0) e liquidez (0) puxam o score para 0/crítico.
+	if score != 0 || band != "critico" {
+		t.Errorf("snapshot atual = %d/%s, want 0/critico", score, band)
 	}
 
 	// segunda leitura não duplica

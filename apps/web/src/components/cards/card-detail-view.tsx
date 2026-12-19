@@ -199,7 +199,10 @@ export function CardDetailView({
                     <p className="text-sm font-medium">Fecha {formatDateBR(inv.closing_date)}</p>
                     <p className="text-xs text-muted-foreground">Vence {formatDateBR(inv.due_date)}</p>
                   </div>
-                  <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-semibold", st.cls)}>
+                  <span
+                    aria-label={`Status da fatura: ${st.label}`}
+                    className={cn("rounded-full px-2 py-0.5 text-[11px] font-semibold", st.cls)}
+                  >
                     {st.label}
                   </span>
                 </div>

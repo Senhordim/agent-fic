@@ -8,7 +8,10 @@ import {
   List,
   Plus,
   Sparkles,
-  Menu,
+  Settings,
+  Tags,
+  Users,
+  BarChart3,
   UserCircle,
   PanelLeftClose,
   PanelLeftOpen,
@@ -76,12 +79,12 @@ function NavLink({
       href={href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex h-14 flex-col items-center justify-center gap-1 rounded-lg text-[11px] font-medium transition-colors",
-        active ? "text-brand" : "text-muted-foreground",
+        "flex h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-0.5 text-[10px] font-medium transition-colors sm:text-[11px]",
+        active ? "text-brand-text" : "text-muted-foreground",
       )}
     >
       <Icon className="size-5" aria-hidden="true" />
-      <span>{label}</span>
+      <span className="max-w-full truncate">{label}</span>
     </Link>
   );
 }
@@ -257,13 +260,6 @@ export function AppShell({
             active={isActive("/agente")}
             collapsed={collapsed}
           />
-          <SideNavLink
-            href="/mais"
-            label="Mais"
-            icon={Menu}
-            active={pathname === "/mais"}
-            collapsed={collapsed}
-          />
           {!collapsed ? (
             <p className="px-3 pt-3 pb-1 text-[10px] font-bold tracking-[0.18em] text-brand-text uppercase">
               Gestão
@@ -301,9 +297,16 @@ export function AppShell({
           />
           <SideNavLink
             href="/mais/importar-ofx"
-            label="Importar OFX"
+            label="Importar extrato"
             icon={Upload}
             active={isActive("/mais/importar-ofx")}
+            collapsed={collapsed}
+          />
+          <SideNavLink
+            href="/mais/categorias"
+            label="Categorias"
+            icon={Tags}
+            active={isActive("/mais/categorias")}
             collapsed={collapsed}
           />
           <SideNavLink
@@ -311,6 +314,34 @@ export function AppShell({
             label="Alertas"
             icon={Bell}
             active={isActive("/mais/alertas")}
+            collapsed={collapsed}
+          />
+          {!collapsed ? (
+            <p className="px-3 pt-3 pb-1 text-[10px] font-bold tracking-[0.18em] text-brand-text uppercase">
+              Conta
+            </p>
+          ) : (
+            <div className="my-1 h-px w-8 bg-border" aria-hidden="true" />
+          )}
+          <SideNavLink
+            href="/mais"
+            label="Configurações"
+            icon={Settings}
+            active={pathname === "/mais"}
+            collapsed={collapsed}
+          />
+          <SideNavLink
+            href="/mais/casa"
+            label="Casa"
+            icon={Users}
+            active={isActive("/mais/casa")}
+            collapsed={collapsed}
+          />
+          <SideNavLink
+            href="/mais/uso"
+            label="Uso do assistente"
+            icon={BarChart3}
+            active={isActive("/mais/uso")}
             collapsed={collapsed}
           />
         </nav>
@@ -403,7 +434,7 @@ export function AppShell({
               icon={Sparkles}
               active={isActive("/agente")}
             />
-            <NavLink href="/mais" label="Mais" icon={Menu} active={isActive("/mais")} />
+            <NavLink href="/mais" label="Configurações" icon={Settings} active={isActive("/mais")} />
           </div>
         </nav>
       </div>

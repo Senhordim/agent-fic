@@ -11,9 +11,10 @@ import (
 )
 
 const (
-	StatusOK               = "ok"
-	StatusInsufficientData = "insufficient_data"
-	MissingIncomeMessage   = "registre receitas/despesas ou cadastre uma entrada futura prevista para este mês"
+	StatusOK                = "ok"
+	StatusInsufficientData  = "insufficient_data"
+	MissingIncomeMessage    = "registre receitas/despesas ou cadastre uma entrada futura prevista para este mês"
+	MissingScoreDataMessage = "registre despesas ou cadastre dívidas e cartões para calcular o score"
 )
 
 type HealthInputsJSON struct {
@@ -53,6 +54,12 @@ func HealthScore(ctx context.Context, pool *pgxpool.Pool, householdID uuid.UUID,
 		return res, nil
 	}
 	sc := finance.Score(in.ScoreInputs)
+	if !sc.HasData {
+		res.Status = StatusInsufficientData
+		res.Components = sc.Components
+		res.Missing = []string{MissingScoreDataMessage}
+		return res, nil
+	}
 	score := sc.Score
 	res.Status = StatusOK
 	res.Score = &score

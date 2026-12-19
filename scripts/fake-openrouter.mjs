@@ -65,13 +65,15 @@ function findOFXPayload(messages) {
         : Array.isArray(m?.content)
           ? m.content.map((p) => (typeof p === "string" ? p : p?.text || "")).join("")
           : "";
-    const idx = content.indexOf("OFX_CATEGORIZE");
-    if (idx >= 0) {
-      const rest = content.slice(idx + "OFX_CATEGORIZE".length).trim();
-      try {
-        return JSON.parse(rest);
-      } catch {
-        return null;
+    for (const marker of ["OFX_CATEGORIZE", "MOVES_CATEGORIZE"]) {
+      const idx = content.indexOf(marker);
+      if (idx >= 0) {
+        const rest = content.slice(idx + marker.length).trim();
+        try {
+          return JSON.parse(rest);
+        } catch {
+          return null;
+        }
       }
     }
   }

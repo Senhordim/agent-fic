@@ -35,14 +35,15 @@ type MonthSummary struct {
 }
 
 type Dashboard struct {
-	Month                 string
-	BalanceTotalCents     int64
-	Accounts              []DashboardAccount
-	CardsUsedTotalCents   int64
-	Cards                 []DashboardCard
-	DebtsActiveTotalCents int64
-	MonthSummary          MonthSummary
-	RecentMovements       []Movement
+	Month                       string
+	BalanceTotalCents           int64
+	Accounts                    []DashboardAccount
+	CardsUsedTotalCents         int64
+	Cards                       []DashboardCard
+	DebtsActiveTotalCents       int64
+	MonthSummary                MonthSummary
+	UncategorizedMovementsCount int
+	RecentMovements             []Movement
 }
 
 func GetDashboard(ctx context.Context, pool *pgxpool.Pool, householdID uuid.UUID, monthFirst, monthLast, today time.Time) (Dashboard, error) {
@@ -93,33 +94,22 @@ func GetDashboard(ctx context.Context, pool *pgxpool.Pool, householdID uuid.UUID
 		return Dashboard{}, err
 	}
 
-	var income, bankExpense, purchases int64
-	if err := pool.QueryRow(ctx,
-		`SELECT COALESCE(SUM(amount_cents), 0) FROM transactions
-		  WHERE household_id = $1 AND kind = 'income' AND category_id IS NOT NULL
-		    AND occurred_on BETWEEN $2::date AND $3::date`, householdID, monthFirst, monthLast,
-	).Scan(&income); err != nil {
-		return Dashboard{}, err
-	}
-	if err := pool.QueryRow(ctx,
-		`SELECT COALESCE(SUM(amount_cents), 0) FROM transactions
-		  WHERE household_id = $1 AND kind = 'expense' AND category_id IS NOT NULL
-		    AND occurred_on BETWEEN $2::date AND $3::date`, householdID, monthFirst, monthLast,
-	).Scan(&bankExpense); err != nil {
-		return Dashboard{}, err
-	}
-	if err := pool.QueryRow(ctx,
-		`SELECT COALESCE(SUM(total_amount_cents), 0) FROM purchases
-		  WHERE household_id = $1 AND purchase_date BETWEEN $2::date AND $3::date`, householdID, monthFirst, monthLast,
-	).Scan(&purchases); err != nil {
+	flow, err := FlowBetween(ctx, pool, householdID, monthFirst, monthLast)
+	if err != nil {
 		return Dashboard{}, err
 	}
 	d.MonthSummary = MonthSummary{
 		From: monthFirst, To: monthLast,
-		IncomeCents:  income,
-		ExpenseCents: bankExpense + purchases,
+		IncomeCents:  flow.IncomeCents,
+		ExpenseCents: flow.TotalExpenseCents(),
 	}
 	d.MonthSummary.NetCents = d.MonthSummary.IncomeCents - d.MonthSummary.ExpenseCents
+
+	uncategorized, err := CountUncategorizedMovements(ctx, pool, householdID, monthFirst, monthLast)
+	if err != nil {
+		return Dashboard{}, err
+	}
+	d.UncategorizedMovementsCount = uncategorized
 
 	recent, _, err := ListMovements(ctx, pool, householdID, MovementFilter{Limit: 10})
 	if err != nil {

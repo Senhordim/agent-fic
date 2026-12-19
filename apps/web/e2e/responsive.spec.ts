@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { apiRegisterAndHousehold } from "./helpers";
+import { apiAccount, apiCall, apiCategoryId, apiRegisterAndHousehold } from "./helpers";
 
 test("desktop: sidebar, conteúdo amplo, dashboard em colunas e hub em grade", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
@@ -10,7 +10,7 @@ test("desktop: sidebar, conteúdo amplo, dashboard em colunas e hub em grade", a
   const sidebar = page.getByTestId("desktop-sidebar");
   await expect(sidebar).toBeVisible();
   await expect(page.getByTestId("mobile-bottom-nav")).toBeHidden();
-  await expect(page.getByRole("heading", { name: "Início" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Boa (tarde|manhã|noite), Ana/ })).toBeVisible();
 
   const mainBox = await page.locator("main#conteudo").boundingBox();
   expect(mainBox?.width ?? 0).toBeGreaterThan(700);
@@ -40,8 +40,7 @@ test("desktop: sidebar, conteúdo amplo, dashboard em colunas e hub em grade", a
 
   const health = await page.getByTestId("health-score").boundingBox();
   const projection = await page.getByTestId("projection-card").boundingBox();
-  expect(health?.x ?? 0).toBeLessThan(projection?.x ?? 0);
-  expect(Math.abs((health?.y ?? 0) - (projection?.y ?? 0))).toBeLessThan(150);
+  expect(health?.y ?? 0).toBeLessThan(projection?.y ?? 0);
 
   await page.getByRole("button", { name: "Novo lançamento" }).click();
   await expect(page.getByRole("heading", { name: "O que você quer registrar?" })).toBeVisible();
@@ -53,7 +52,7 @@ test("desktop: sidebar, conteúdo amplo, dashboard em colunas e hub em grade", a
   const list = await page.getByTestId("movements-list").boundingBox();
   expect(filters?.x ?? 0).toBeLessThan(list?.x ?? 0);
 
-  await sidebar.getByRole("link", { name: "Mais" }).click();
+  await sidebar.getByRole("link", { name: "Configurações" }).click();
   await expect(page).toHaveURL(/\/mais$/);
   const cards = page.locator("ul > li");
   const first = await cards.nth(0).boundingBox();
@@ -61,7 +60,7 @@ test("desktop: sidebar, conteúdo amplo, dashboard em colunas e hub em grade", a
   expect(Math.abs((first?.y ?? 0) - (second?.y ?? 0))).toBeLessThan(5);
   expect(first?.x ?? 0).toBeLessThan(second?.x ?? 0);
 
-  await sidebar.getByRole("link", { name: "Assistente" }).click();
+  await sidebar.getByRole("link", { name: "Assistente", exact: true }).click();
   await expect(page).toHaveURL(/\/agente$/);
   await expect(sidebar).toBeVisible();
 });
@@ -72,4 +71,59 @@ test("mobile: mantém navegação inferior e não mostra sidebar", async ({ page
   await page.waitForLoadState("networkidle");
   await expect(page.getByTestId("desktop-sidebar")).toBeHidden();
   await expect(page.getByTestId("mobile-bottom-nav")).toBeVisible();
+});
+
+test("sem scroll horizontal em 360, 768, 935, 1024 e 1440px", async ({ page }) => {
+  await apiRegisterAndHousehold(page, { name: "Ana", household: "Casa Responsiva" });
+  const acc = await apiAccount(page, "Banco Com Nome Bem Comprido Para Teste", 123456789);
+  const salario = await apiCategoryId(page, "Salário", "income");
+  const mercado = await apiCategoryId(page, "Mercado", "expense");
+  await apiCall(page, "POST", "/transactions", {
+    kind: "income",
+    amount_cents: 98765432,
+    occurred_on: "2026-12-05",
+    description: "Salário dezembro empresa com nome muito comprido",
+    category_id: salario,
+    bank_account_id: acc.id,
+  });
+  await apiCall(page, "POST", "/transactions", {
+    kind: "expense",
+    amount_cents: 20456789,
+    occurred_on: "2026-12-06",
+    description: "Compra no supermercado com uma descrição bem longa para truncar com reticências",
+    category_id: mercado,
+    bank_account_id: acc.id,
+  });
+  await apiCall(page, "POST", "/future-incomes", {
+    description: "Freela com nome bem comprido para testar a projeção",
+    amount_cents: 456789,
+    expected_on: "2026-12-25",
+    category_id: await apiCategoryId(page, "Outros ganhos", "income"),
+    recurrence: "once",
+  });
+
+  for (const width of [360, 768, 935, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/inicio");
+    await page.waitForLoadState("networkidle");
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow, `overflow horizontal em ${width}px`).toBeLessThanOrEqual(0);
+
+    const desc = page.getByTestId("movement-description").first();
+    const descStyle = await desc.evaluate((el) => {
+      const s = getComputedStyle(el);
+      return { overflow: s.overflow, textOverflow: s.textOverflow, whiteSpace: s.whiteSpace };
+    });
+    expect(descStyle.overflow).toBe("hidden");
+    expect(descStyle.textOverflow).toBe("ellipsis");
+    expect(descStyle.whiteSpace).toBe("nowrap");
+
+    const amount = page.getByTestId("movement-amount").first();
+    const amountBox = await amount.boundingBox();
+    expect((amountBox?.x ?? 0) + (amountBox?.width ?? 0)).toBeLessThanOrEqual(width + 1);
+    const clipped = await amount.evaluate((el) => el.scrollWidth > el.clientWidth + 1);
+    expect(clipped, `valor cortado em ${width}px`).toBe(false);
+  }
 });

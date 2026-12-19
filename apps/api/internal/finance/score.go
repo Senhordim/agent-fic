@@ -32,12 +32,14 @@ type ScoreComponent struct {
 	Weight      int     `json:"weight"`
 	Score       int     `json:"score"`
 	Value       float64 `json:"value"`
+	HasData     bool    `json:"has_data"`
 	Explanation string  `json:"explanation"`
 }
 
 type ScoreResult struct {
 	Score      int
 	Band       string
+	HasData    bool
 	Components []ScoreComponent
 }
 
@@ -133,72 +135,82 @@ func pct(r float64) string {
 	return strings.ReplaceAll(strconv.FormatFloat(r*100, 'f', 1, 64), ".", ",") + "%"
 }
 
+func decimal1(v float64) string {
+	return strings.ReplaceAll(strconv.FormatFloat(v, 'f', 1, 64), ".", ",")
+}
+
 func Score(in ScoreInputs) ScoreResult {
 	income := float64(in.MonthlyIncomeCents)
 	minCard := MinCardPayment(in.CardOutstandingCents)
 	commitCents := float64(in.MonthlyDebtInstallmentsCents + minCard)
 
-	var rCommit float64
-	if income > 0 {
-		rCommit = commitCents / income
-	}
+	// Componentes que dependem de dívidas/cartões só fazem sentido quando existe
+	// algum compromisso cadastrado. Sem isso, ficam "sem dados" e não entram na
+	// média (pesos redistribuídos entre os componentes válidos).
+	hasDebtData := income > 0 && (in.MonthlyDebtInstallmentsCents > 0 || in.CardOutstandingCents > 0 || in.DebtOutstandingCents > 0)
+	hasCommitments := in.MonthlyDebtInstallmentsCents > 0 || minCard > 0
+
 	commitComp := ScoreComponent{
 		Key: "comprometimento_renda", Label: "Comprometimento de renda", Weight: 30,
-		Score: commitmentScore(rCommit), Value: round4(rCommit),
-		Explanation: fmt.Sprintf("Parcelas de dívidas e pagamento mínimo das faturas comprometem %s da renda mensal.", pct(rCommit)),
+		Explanation: "Sem dívidas ou faturas em aberto cadastradas.",
+	}
+	if hasDebtData {
+		rCommit := commitCents / income
+		commitComp.HasData = true
+		commitComp.Score = commitmentScore(rCommit)
+		commitComp.Value = round4(rCommit)
+		commitComp.Explanation = fmt.Sprintf("Parcelas de dívidas e pagamento mínimo das faturas comprometem %s da renda mensal.", pct(rCommit))
 	}
 
-	var rSlack float64
-	if income > 0 {
-		rSlack = (income - float64(in.MonthlyExpenseCents) - commitCents) / income
-	}
 	slackComp := ScoreComponent{
-		Key: "folga_mensal", Label: "Folga mensal", Weight: 20,
-		Score: slackScore(rSlack), Value: round4(rSlack),
-		Explanation: fmt.Sprintf("Sobra %s da renda após despesas e parcelas.", pct(rSlack)),
+		Key: "folga_mensal", Label: "Folga mensal (3 meses)", Weight: 20,
+		Explanation: "Sem despesas ou compromissos registrados para calcular a folga.",
+	}
+	if income > 0 && (in.MonthlyExpenseCents > 0 || hasCommitments) {
+		rSlack := (income - float64(in.MonthlyExpenseCents) - commitCents) / income
+		slackComp.HasData = true
+		slackComp.Score = slackScore(rSlack)
+		slackComp.Value = round4(rSlack)
+		slackComp.Explanation = fmt.Sprintf("Sobra %s da renda de referência (média dos 3 meses anteriores) após despesas, parcelas e fatura mínima.", pct(rSlack))
 	}
 
-	var liqScore int
-	var rLiq float64
-	var liqExpl string
-	if in.MonthlyExpenseCents <= 0 {
-		if in.BalanceTotalCents > 0 {
-			liqScore = 100
-		}
-		liqExpl = "Sem despesas médias registradas; liquidez considerada pelo saldo disponível."
-	} else {
-		rLiq = float64(in.BalanceTotalCents) / float64(in.MonthlyExpenseCents)
-		liqScore = liquidityScore(rLiq)
-		liqExpl = fmt.Sprintf("O saldo em contas cobre %.1f meses de despesas médias.", rLiq)
-	}
 	liqComp := ScoreComponent{
 		Key: "liquidez", Label: "Liquidez", Weight: 25,
-		Score: liqScore, Value: round4(rLiq), Explanation: liqExpl,
+		Explanation: "Sem despesas médias registradas para calcular a liquidez.",
+	}
+	if in.MonthlyExpenseCents > 0 {
+		rLiq := float64(in.BalanceTotalCents) / float64(in.MonthlyExpenseCents)
+		liqComp.HasData = true
+		liqComp.Score = liquidityScore(rLiq)
+		liqComp.Value = round4(rLiq)
+		liqComp.Explanation = fmt.Sprintf("O saldo em contas cobre %s meses de despesas médias.", decimal1(rLiq))
 	}
 
-	totalDebt := float64(in.CardOutstandingCents + in.DebtOutstandingCents)
-	annualIncome := income * 12
-	var rDebt float64
-	if annualIncome > 0 {
-		rDebt = totalDebt / annualIncome
-	}
-	debtScore := 0
-	if annualIncome > 0 {
-		debtScore = debtRatioScore(rDebt)
-	} else if totalDebt <= 0 {
-		debtScore = 100
-	}
 	debtComp := ScoreComponent{
 		Key: "peso_dividas", Label: "Peso das dívidas", Weight: 25,
-		Score: debtScore, Value: round4(rDebt),
-		Explanation: fmt.Sprintf("As dívidas equivalem a %s da renda anual.", pct(rDebt)),
+		Explanation: "Sem dívidas ou faturas em aberto cadastradas.",
+	}
+	if hasDebtData {
+		totalDebt := float64(in.CardOutstandingCents + in.DebtOutstandingCents)
+		rDebt := totalDebt / (income * 12)
+		debtComp.HasData = true
+		debtComp.Score = debtRatioScore(rDebt)
+		debtComp.Value = round4(rDebt)
+		debtComp.Explanation = fmt.Sprintf("As dívidas equivalem a %s da renda anual.", pct(rDebt))
 	}
 
 	components := []ScoreComponent{commitComp, slackComp, liqComp, debtComp}
-	total := 0
+	total, weightSum := 0, 0
 	for _, c := range components {
+		if !c.HasData {
+			continue
+		}
 		total += c.Score * c.Weight
+		weightSum += c.Weight
 	}
-	final := int(math.Round(float64(total) / 100.0))
-	return ScoreResult{Score: final, Band: BandFor(final), Components: components}
+	if weightSum == 0 {
+		return ScoreResult{Components: components}
+	}
+	final := int(math.Round(float64(total) / float64(weightSum)))
+	return ScoreResult{Score: final, Band: BandFor(final), HasData: true, Components: components}
 }

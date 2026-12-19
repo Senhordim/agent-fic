@@ -5,6 +5,19 @@ export function formatBRL(cents: number): string {
   return brl.format(cents / 100);
 }
 
+/** Formata número decimal em pt-BR: formatNumber(0.2) → "0,2". */
+export function formatNumber(value: number, digits = 1): string {
+  return new Intl.NumberFormat("pt-BR", {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  }).format(value);
+}
+
+/** Formata percentual em pt-BR: formatPercent(12.5) → "12,5%". */
+export function formatPercent(value: number, digits = 1): string {
+  return `${formatNumber(value, digits)}%`;
+}
+
 /** Data civil YYYY-MM-DD → dd/mm/aaaa. */
 export function formatDateBR(iso: string): string {
   const [y, m, d] = iso.slice(0, 10).split("-");

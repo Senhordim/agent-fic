@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Activity, ChevronRight } from "lucide-react";
+import { Activity, ChevronDown, ChevronRight, MinusCircle } from "lucide-react";
 import type { HealthScore } from "@/lib/types";
 
 const bandLabels: Record<string, string> = {
@@ -24,11 +24,11 @@ export function HealthCard({ health }: { health: HealthScore }) {
   if (health.status !== "ok" || health.score === undefined) {
     return (
       <section
-        className="h-full space-y-2 rounded-lg border border-dashed bg-card p-5 shadow-card dark:shadow-none"
+        className="min-w-0 space-y-2 rounded-lg border border-dashed bg-card p-5 shadow-card dark:shadow-none"
         data-testid="health-score"
       >
-        <div className="flex items-center gap-2">
-          <span className="flex size-9 items-center justify-center rounded-full bg-brand-soft text-brand-text">
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand-text">
             <Activity className="size-4" aria-hidden="true" />
           </span>
           <h2 className="font-display text-base font-bold">Saúde financeira</h2>
@@ -39,6 +39,14 @@ export function HealthCard({ health }: { health: HealthScore }) {
         {health.missing && health.missing.length > 0 && (
           <p className="text-xs text-muted-foreground">{health.missing.join(" ")}</p>
         )}
+        <div className="flex flex-wrap gap-x-4 gap-y-1 pt-1">
+          <Link href="/mais/dividas" className="text-xs font-semibold text-brand-text hover:underline">
+            Cadastre suas dívidas para calcular
+          </Link>
+          <Link href="/movimentos" className="text-xs font-semibold text-brand-text hover:underline">
+            Registre despesas
+          </Link>
+        </div>
       </section>
     );
   }
@@ -48,18 +56,25 @@ export function HealthCard({ health }: { health: HealthScore }) {
   const bandLabel = bandLabels[band] ?? band;
   const bandCls = bandClasses[band] ?? "bg-muted text-muted-foreground";
   const barCls = barClasses[band] ?? "bg-brand";
+  const components = health.components ?? [];
+  const validComponents = components.filter((c) => c.has_data !== false);
+  const noDataCount = components.length - validComponents.length;
+  const lowest = validComponents.reduce<(typeof validComponents)[number] | undefined>(
+    (min, c) => (!min || c.score < min.score ? c : min),
+    undefined,
+  );
 
   return (
     <section
-      className="h-full space-y-3 rounded-lg border bg-card p-5 shadow-card dark:shadow-none"
+      className="min-w-0 space-y-3 rounded-lg border bg-card p-5 shadow-card dark:shadow-none"
       data-testid="health-score"
     >
-      <div className="flex items-start justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <span className="flex size-9 items-center justify-center rounded-full bg-brand-soft text-brand-text">
+      <div className="flex min-w-0 flex-wrap items-start justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand-text">
             <Activity className="size-4" aria-hidden="true" />
           </span>
-          <div>
+          <div className="min-w-0">
             <h2 className="font-display text-base font-bold">Saúde financeira</h2>
             <p className="text-xs text-muted-foreground">
               <span className="text-2xl font-bold text-foreground tabular-nums">{score}</span>
@@ -67,33 +82,86 @@ export function HealthCard({ health }: { health: HealthScore }) {
             </p>
           </div>
         </div>
-        <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${bandCls}`}>
+        <span
+          aria-label={`Faixa de saúde: ${bandLabel}`}
+          className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap ${bandCls}`}
+        >
           {bandLabel}
         </span>
       </div>
 
-      <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
+      <div className="h-2 w-full overflow-hidden rounded-full bg-muted" aria-hidden="true">
         <div className={`h-full rounded-full ${barCls}`} style={{ width: `${score}%` }} />
       </div>
 
-      {health.components && (
-        <ul className="space-y-2.5">
-          {health.components.map((c) => (
-            <li key={c.key} className="space-y-1">
-              <div className="flex items-center justify-between gap-2 text-xs">
-                <span className="font-medium">{c.label}</span>
-                <span className="tabular-nums text-muted-foreground">
-                  {c.score}/100 · peso {c.weight}
-                </span>
-              </div>
-              <div className="h-1 w-full overflow-hidden rounded-full bg-muted">
-                <div className="h-full rounded-full bg-brand/70" style={{ width: `${c.score}%` }} />
-              </div>
-              <p className="text-[11px] text-muted-foreground">{c.explanation}</p>
-            </li>
-          ))}
-        </ul>
+      {lowest && (
+        <p className="text-sm text-foreground">
+          O que mais pesa:{" "}
+          <span className="font-semibold">{lowest.label}</span>{" "}
+          <span className="text-muted-foreground">({lowest.score}/100)</span>
+        </p>
       )}
+
+      {components.length > 0 && (
+        <details className="group min-w-0">
+          <summary className="flex w-fit cursor-pointer list-none items-center gap-1 rounded-md py-1 text-xs font-semibold text-brand-text hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 [&::-webkit-details-marker]:hidden">
+            <span>
+              {noDataCount > 0 ? `Ver detalhes (${noDataCount} sem dados)` : "Ver detalhes"}
+            </span>
+            <ChevronDown
+              className="size-4 transition-transform group-open:rotate-180"
+              aria-hidden="true"
+            />
+          </summary>
+          <ul className="mt-2 space-y-3">
+            {components.map((c) => {
+              const hasData = c.has_data !== false;
+              const cta =
+                c.key === "comprometimento_renda" || c.key === "peso_dividas"
+                  ? { href: "/mais/dividas", label: "Cadastre suas dívidas para calcular" }
+                  : { href: "/movimentos", label: "Registre despesas para calcular" };
+              return (
+                <li key={c.key} className="space-y-1">
+                  <div className="flex min-w-0 items-start justify-between gap-2 text-xs">
+                    <span className="min-w-0 break-words font-medium">{c.label}</span>
+                    <span
+                      aria-label={hasData ? undefined : "Componente sem dados"}
+                      className="shrink-0 tabular-nums text-muted-foreground whitespace-nowrap"
+                    >
+                      {hasData ? `${c.score}/100` : "Sem dados"}
+                    </span>
+                  </div>
+                  {hasData ? (
+                    <>
+                      <div className="h-1 w-full overflow-hidden rounded-full bg-muted">
+                        <div
+                          className="h-full rounded-full bg-brand/70"
+                          style={{ width: `${c.score}%` }}
+                        />
+                      </div>
+                      <p className="text-[11px] text-muted-foreground">{c.explanation}</p>
+                    </>
+                  ) : (
+                    <div className="space-y-1 rounded-md border border-dashed px-2.5 py-2">
+                      <p className="flex items-start gap-1.5 text-[11px] text-muted-foreground">
+                        <MinusCircle className="mt-0.5 size-3 shrink-0" aria-hidden="true" />
+                        {c.explanation}
+                      </p>
+                      <Link
+                        href={cta.href}
+                        className="inline-flex text-[11px] font-semibold text-brand-text hover:underline"
+                      >
+                        {cta.label}
+                      </Link>
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </details>
+      )}
+
       <Link
         href="/mais/alertas"
         className="inline-flex items-center gap-0.5 text-xs font-medium text-brand-text hover:underline"

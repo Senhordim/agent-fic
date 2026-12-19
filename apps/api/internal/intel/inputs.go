@@ -28,27 +28,13 @@ func ScoreInputsFor(ctx context.Context, pool *pgxpool.Pool, householdID uuid.UU
 	for i := 3; i >= 1; i-- {
 		first := finance.AddMonths(monthStart, -i)
 		_, last := finance.MonthRange(first)
-		var inc, exp, pur int64
-		if err := pool.QueryRow(ctx,
-			`SELECT COALESCE(SUM(amount_cents), 0) FROM transactions
-			  WHERE household_id = $1 AND kind = 'income' AND category_id IS NOT NULL
-			    AND occurred_on BETWEEN $2::date AND $3::date`, householdID, first, last).Scan(&inc); err != nil {
+		flow, err := store.FlowBetween(ctx, pool, householdID, first, last)
+		if err != nil {
 			return out, err
 		}
-		if err := pool.QueryRow(ctx,
-			`SELECT COALESCE(SUM(amount_cents), 0) FROM transactions
-			  WHERE household_id = $1 AND kind = 'expense' AND category_id IS NOT NULL AND debt_id IS NULL
-			    AND occurred_on BETWEEN $2::date AND $3::date`, householdID, first, last).Scan(&exp); err != nil {
-			return out, err
-		}
-		if err := pool.QueryRow(ctx,
-			`SELECT COALESCE(SUM(total_amount_cents), 0) FROM purchases
-			  WHERE household_id = $1 AND purchase_date BETWEEN $2::date AND $3::date`, householdID, first, last).Scan(&pur); err != nil {
-			return out, err
-		}
-		incomeSum += inc
-		expenseBankSum += exp
-		purchasesSum += pur
+		incomeSum += flow.IncomeCents
+		expenseBankSum += flow.BankExpenseCents
+		purchasesSum += flow.PurchaseExpenseCents
 	}
 
 	monthFirst, monthLast := finance.MonthRange(today)

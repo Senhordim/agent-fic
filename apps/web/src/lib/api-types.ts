@@ -1365,6 +1365,8 @@ export interface components {
             id: string;
             /** @enum {string} */
             kind: "income" | "expense";
+            /** @enum {string} */
+            classification: "income" | "expense" | "investment" | "transfer";
             description: string;
             /** Format: int64 */
             amount_cents: number;
@@ -1431,6 +1433,7 @@ export interface components {
             /** Format: int64 */
             debts_active_total_cents: number;
             month_summary: components["schemas"]["MonthSummary"];
+            uncategorized_movements_count: number;
             recent_movements: components["schemas"]["Movement"][];
         };
         ScoreComponent: {
@@ -1439,6 +1442,7 @@ export interface components {
             weight: number;
             score: number;
             value: number;
+            has_data: boolean;
             explanation: string;
         };
         ScoreInputs: {

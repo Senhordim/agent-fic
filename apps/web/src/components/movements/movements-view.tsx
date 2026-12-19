@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { ApiError, browserApi } from "@/lib/api";
-import { formatDateShort } from "@/lib/format";
+import { dayGroupLabel } from "@/lib/movement-display";
 import { cn } from "@/lib/utils";
 import type { BankAccount, Category, CreditCard, Movement } from "@/lib/types";
 import { MovementRow } from "@/components/movements/movement-row";
@@ -298,7 +298,7 @@ export function MovementsView({
           {groups.map((g) => (
             <section key={g.date}>
               <h2 className="px-1 pb-1 text-xs font-semibold capitalize text-muted-foreground">
-                {formatDateShort(g.date)}
+                {dayGroupLabel(g.date)}
               </h2>
               <ul className="divide-y overflow-hidden rounded-lg border bg-card shadow-card dark:shadow-none">
                 {g.items.map((m) => (

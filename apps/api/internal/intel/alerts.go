@@ -182,23 +182,25 @@ func Evaluate(ctx context.Context, pool *pgxpool.Pool, householdID uuid.UUID, no
 
 		// --- Regra 8: queda de faixa do score + snapshot mensal ---
 		sc := finance.Score(inputs.ScoreInputs)
-		prevScore, prevBand, hasPrev, err := latestSnapshotBefore(ctx, pool, householdID, period)
-		if err != nil {
-			return inserted, err
-		}
-		if hasPrev && finance.BandRank(sc.Band) < finance.BandRank(prevBand) {
-			if err := add(store.AlertInput{
-				Type: "score_band_drop", Severity: "warning",
-				Title:     "Sua saúde financeira piorou",
-				Body:      fmt.Sprintf("O score caiu de %d (%s) para %d (%s) em relação ao último mês.", prevScore, prevBand, sc.Score, sc.Band),
-				Data:      map[string]any{"previous_score": prevScore, "previous_band": prevBand, "score": sc.Score, "band": sc.Band},
-				DedupeKey: "score_band_drop", Period: period,
-			}); err != nil {
+		if sc.HasData {
+			prevScore, prevBand, hasPrev, err := latestSnapshotBefore(ctx, pool, householdID, period)
+			if err != nil {
 				return inserted, err
 			}
-		}
-		if err := upsertSnapshot(ctx, pool, householdID, period, sc.Score, sc.Band, now); err != nil {
-			return inserted, err
+			if hasPrev && finance.BandRank(sc.Band) < finance.BandRank(prevBand) {
+				if err := add(store.AlertInput{
+					Type: "score_band_drop", Severity: "warning",
+					Title:     "Sua saúde financeira piorou",
+					Body:      fmt.Sprintf("O score caiu de %d (%s) para %d (%s) em relação ao último mês.", prevScore, prevBand, sc.Score, sc.Band),
+					Data:      map[string]any{"previous_score": prevScore, "previous_band": prevBand, "score": sc.Score, "band": sc.Band},
+					DedupeKey: "score_band_drop", Period: period,
+				}); err != nil {
+					return inserted, err
+				}
+			}
+			if err := upsertSnapshot(ctx, pool, householdID, period, sc.Score, sc.Band, now); err != nil {
+				return inserted, err
+			}
 		}
 	}
 
@@ -208,21 +210,35 @@ func Evaluate(ctx context.Context, pool *pgxpool.Pool, householdID uuid.UUID, no
 		return inserted, err
 	}
 	if cf.FirstNegativeDate != nil {
+		firstNeg := *cf.FirstNegativeDate
+		currentBalanceNegative := cf.StartingBalanceCents < 0
+		negativeToday := !firstNeg.After(today)
 		sev := "warning"
-		if !cf.FirstNegativeDate.After(today.AddDate(0, 0, 7)) {
+		if negativeToday || !firstNeg.After(today.AddDate(0, 0, 7)) {
 			sev = "critical"
 		}
-		if err := add(store.AlertInput{
+		in := store.AlertInput{
 			Type: "negative_cashflow", Severity: sev,
-			Title: "Saldo pode ficar negativo",
-			Body: fmt.Sprintf("A projeção indica saldo negativo a partir de %s (menor saldo %s em %s).",
-				dateBR(*cf.FirstNegativeDate), brl(cf.LowestBalanceCents), dateBR(cf.LowestBalanceDate)),
-			Data: map[string]any{
-				"first_negative_date":  finance.FormatDate(*cf.FirstNegativeDate),
-				"lowest_balance_cents": cf.LowestBalanceCents,
-			},
 			DedupeKey: "negative_cashflow", Period: period,
-		}); err != nil {
+			Data: map[string]any{
+				"first_negative_date":   finance.FormatDate(firstNeg),
+				"lowest_balance_cents":  cf.LowestBalanceCents,
+				"current_balance_cents": cf.StartingBalanceCents,
+				"currently_negative":    negativeToday,
+			},
+		}
+		switch {
+		case currentBalanceNegative:
+			in.Title = "Sua conta está negativa"
+			in.Body = fmt.Sprintf("O saldo total das contas está em %s. Evite novos gastos e priorize receitas.", brl(cf.StartingBalanceCents))
+		case negativeToday:
+			in.Title = "Sua conta fica negativa hoje"
+			in.Body = fmt.Sprintf("Os compromissos de hoje deixam o saldo negativo (menor saldo %s em %s).", brl(cf.LowestBalanceCents), dateBR(cf.LowestBalanceDate))
+		default:
+			in.Title = "Saldo pode ficar negativo"
+			in.Body = fmt.Sprintf("A projeção indica saldo negativo a partir de %s (menor saldo %s em %s).", dateBR(firstNeg), brl(cf.LowestBalanceCents), dateBR(cf.LowestBalanceDate))
+		}
+		if err := add(in); err != nil {
 			return inserted, err
 		}
 	}
@@ -246,9 +262,10 @@ func Evaluate(ctx context.Context, pool *pgxpool.Pool, householdID uuid.UUID, no
 			to = today
 		}
 		txRows, err := pool.Query(ctx,
-			`SELECT category_id, COALESCE(SUM(amount_cents),0) FROM transactions
-			  WHERE household_id = $1 AND kind = 'expense' AND category_id IS NOT NULL AND debt_id IS NULL
-			    AND occurred_on BETWEEN $2::date AND $3::date GROUP BY category_id`, householdID, first, to)
+			`SELECT t.category_id, COALESCE(SUM(t.amount_cents),0) FROM transactions t
+			  WHERE t.household_id = $1 AND t.kind = 'expense' AND t.category_id IS NOT NULL AND t.debt_id IS NULL
+			    AND `+store.NonFlowCondition("t")+`
+			    AND t.occurred_on BETWEEN $2::date AND $3::date GROUP BY t.category_id`, householdID, first, to)
 		if err != nil {
 			return inserted, err
 		}
@@ -298,8 +315,11 @@ func Evaluate(ctx context.Context, pool *pgxpool.Pool, householdID uuid.UUID, no
 	}
 	for cid, cur := range monthSpend {
 		avg := prevTotal[cid] / 3
+		name := catName[cid]
+		if strings.EqualFold(strings.TrimSpace(name), "Outros") || strings.EqualFold(strings.TrimSpace(name), "Outros ganhos") {
+			continue
+		}
 		if avg > 0 && cur > 10000 && float64(cur) > 1.5*float64(avg) {
-			name := catName[cid]
 			if err := add(store.AlertInput{
 				Type: "category_spike", Severity: "info",
 				Title:     "Gasto acima do padrão",
@@ -309,6 +329,27 @@ func Evaluate(ctx context.Context, pool *pgxpool.Pool, householdID uuid.UUID, no
 			}); err != nil {
 				return inserted, err
 			}
+		}
+	}
+
+	// --- Categorização: movimentos sem categoria (nulos ou categoria "Outros") ---
+	uncategorized, err := store.CountUncategorizedMovements(ctx, pool, householdID, monthFirst, monthLast)
+	if err != nil {
+		return inserted, err
+	}
+	if uncategorized > 0 {
+		noun := "movimentos"
+		if uncategorized == 1 {
+			noun = "movimento"
+		}
+		if err := add(store.AlertInput{
+			Type: "uncategorized_movements", Severity: "info",
+			Title:     fmt.Sprintf("%d %s sem categoria", uncategorized, noun),
+			Body:      "Categorize seus lançamentos para melhorar alertas e relatórios.",
+			Data:      map[string]any{"count": uncategorized},
+			DedupeKey: "uncategorized_movements", Period: period,
+		}); err != nil {
+			return inserted, err
 		}
 	}
 

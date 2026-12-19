@@ -167,7 +167,7 @@ export function ImportOfxView({
       return;
     }
     if (!file) {
-      setError("Selecione um arquivo OFX.");
+      setError("Selecione um arquivo de extrato (OFX).");
       return;
     }
     setLoading(true);
@@ -323,7 +323,7 @@ export function ImportOfxView({
                 </select>
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="ofx-file">Arquivo OFX</Label>
+                <Label htmlFor="ofx-file">Arquivo de extrato (OFX)</Label>
                 <input
                   key={fileInputKey}
                   ref={fileInputRef}

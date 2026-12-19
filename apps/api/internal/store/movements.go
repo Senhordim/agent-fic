@@ -9,6 +9,8 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+
+	"agentfic/api/internal/finance"
 )
 
 type Movement struct {
@@ -37,6 +39,7 @@ type MovementFilter struct {
 	BankAccountID *uuid.UUID
 	CreditCardID  *uuid.UUID
 	Search        string
+	Uncategorized bool
 	Limit         int
 	Cursor        string
 }
@@ -121,6 +124,12 @@ func ListMovements(ctx context.Context, pool *pgxpool.Pool, householdID uuid.UUI
 	}
 	if f.Search != "" {
 		add(`m.description ILIKE $%d ESCAPE '\'`, "%"+escapeLike(f.Search)+"%")
+	}
+	if f.Uncategorized {
+		where = append(where, `m.transfer_group_id IS NULL AND m.card_payment_id IS NULL
+		  AND m.future_income_id IS NULL AND m.debt_id IS NULL
+		  AND (m.category_id IS NULL OR lower(trim(m.cat_name)) IN ('outros', 'outros ganhos'))
+		  AND NOT (translate(lower(m.description), 'áàâãäéèêëíìîïóòôõöúùûüç', 'aaaaaeeeeiiiiooooouuuuc') ~ '`+finance.InvestmentSQLPattern+`')`)
 	}
 	if f.Cursor != "" {
 		d, c, i, err := DecodeCursor(f.Cursor)

@@ -35,7 +35,8 @@ type dashboardDTO struct {
 		ExpenseCents int64  `json:"expense_cents"`
 		NetCents     int64  `json:"net_cents"`
 	} `json:"month_summary"`
-	RecentMovements []movementDTO `json:"recent_movements"`
+	UncategorizedMovementsCount int           `json:"uncategorized_movements_count"`
+	RecentMovements             []movementDTO `json:"recent_movements"`
 }
 
 func getDashboardAPI(t *testing.T, h http.Handler, cookie *http.Cookie, q string) dashboardDTO {
@@ -82,17 +83,20 @@ func TestDashboard(t *testing.T) {
 	// entrada futura recebida em 2026-12-11 (entra como receita)
 	fi := createFutureIncomeAPI(t, h, cookie, map[string]any{"description": "Bônus", "amount_cents": 2000, "expected_on": "2026-12-11", "category_id": outrosGanhos, "recurrence": "once"})
 	receiveFutureIncomeAPI(t, h, cookie, fi.ID, map[string]any{"bank_account_id": accA.ID, "occurred_on": "2026-12-11"})
+	// aplicação/resgate não são despesa nem receita
+	createTxAPI(t, h, cookie, map[string]any{"kind": "expense", "amount_cents": 99900, "occurred_on": "2026-12-09", "description": "Aplicacao: CDB 123", "category_id": mercado, "bank_account_id": accA.ID})
+	createTxAPI(t, h, cookie, map[string]any{"kind": "income", "amount_cents": 50000, "occurred_on": "2026-12-09", "description": "Resgate CDB 123", "category_id": outrosGanhos, "bank_account_id": accA.ID})
 
 	d := getDashboardAPI(t, h, cookie, "")
 	if d.Month != "2026-12" {
 		t.Errorf("month = %q, want 2026-12", d.Month)
 	}
-	// A = 10000+5000-2000-1000(transf)-1000(fatura)-1500(dívida)+2000(bônus) = 11500; B = 1000
-	if d.BalanceTotalCents != 12500 {
-		t.Errorf("balance_total_cents = %d, want 12500", d.BalanceTotalCents)
+	// A = 10000+5000-2000-1000(transf)-1000(fatura)-1500(dívida)+2000(bônus)-99900(aplicação)+50000(resgate) = -38400; B = 1000
+	if d.BalanceTotalCents != -37400 {
+		t.Errorf("balance_total_cents = %d, want -37400", d.BalanceTotalCents)
 	}
 	if len(d.Accounts) != 2 || d.Accounts[0].Name != "Itaú" || d.Accounts[0].BalanceCents != 1000 ||
-		d.Accounts[1].Name != "Nubank" || d.Accounts[1].BalanceCents != 11500 {
+		d.Accounts[1].Name != "Nubank" || d.Accounts[1].BalanceCents != -38400 {
 		t.Errorf("accounts = %+v", d.Accounts)
 	}
 	if d.CardsUsedTotalCents != 2000 {
@@ -126,7 +130,7 @@ func TestDashboard(t *testing.T) {
 		nov.MonthSummary.IncomeCents != 0 || nov.MonthSummary.ExpenseCents != 0 || nov.MonthSummary.NetCents != 0 {
 		t.Errorf("dashboard 2026-11 = %+v", nov.MonthSummary)
 	}
-	if nov.BalanceTotalCents != 12500 {
+	if nov.BalanceTotalCents != -37400 {
 		t.Errorf("saldo total não depende do mês: %d", nov.BalanceTotalCents)
 	}
 
