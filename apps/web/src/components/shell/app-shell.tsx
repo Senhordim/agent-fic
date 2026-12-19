@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -12,6 +12,12 @@ import {
   UserCircle,
   PanelLeftClose,
   PanelLeftOpen,
+  Landmark,
+  CreditCard,
+  ReceiptText,
+  Bell,
+  CalendarClock,
+  Upload,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -97,7 +103,7 @@ function SideNavLink({
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
-      aria-label={label}
+      aria-label={collapsed ? label : undefined}
       title={collapsed ? label : undefined}
       className={cn(
         "flex h-11 items-center gap-3 rounded-lg text-sm font-medium transition-colors",
@@ -133,6 +139,12 @@ export function AppShell({
   function toggleSidebar() {
     setSidebarCollapsed(!collapsed);
   }
+
+  useEffect(() => {
+    const open = () => setQuickAddOpen(true);
+    window.addEventListener("app:open-quick-add", open);
+    return () => window.removeEventListener("app:open-quick-add", open);
+  }, []);
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(href + "/");
   const initials = userName.trim().slice(0, 1).toUpperCase() || "U";
@@ -213,10 +225,17 @@ export function AppShell({
         <nav
           aria-label="Navegação principal"
           className={cn(
-            "mt-5 flex flex-col gap-1",
+            "mt-4 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto pb-2",
             collapsed ? "items-center" : "w-full",
           )}
         >
+          {!collapsed ? (
+            <p className="px-3 pt-1 pb-1 text-[10px] font-bold tracking-[0.18em] text-brand-text uppercase">
+              Principal
+            </p>
+          ) : (
+            <div className="my-1 h-px w-8 bg-border" aria-hidden="true" />
+          )}
           <SideNavLink
             href="/inicio"
             label="Início"
@@ -242,7 +261,56 @@ export function AppShell({
             href="/mais"
             label="Mais"
             icon={Menu}
-            active={isActive("/mais")}
+            active={pathname === "/mais"}
+            collapsed={collapsed}
+          />
+          {!collapsed ? (
+            <p className="px-3 pt-3 pb-1 text-[10px] font-bold tracking-[0.18em] text-brand-text uppercase">
+              Gestão
+            </p>
+          ) : (
+            <div className="my-1 h-px w-8 bg-border" aria-hidden="true" />
+          )}
+          <SideNavLink
+            href="/mais/contas"
+            label="Contas"
+            icon={Landmark}
+            active={isActive("/mais/contas")}
+            collapsed={collapsed}
+          />
+          <SideNavLink
+            href="/mais/cartoes"
+            label="Cartões"
+            icon={CreditCard}
+            active={isActive("/mais/cartoes")}
+            collapsed={collapsed}
+          />
+          <SideNavLink
+            href="/mais/dividas"
+            label="Dívidas"
+            icon={ReceiptText}
+            active={isActive("/mais/dividas")}
+            collapsed={collapsed}
+          />
+          <SideNavLink
+            href="/mais/entradas-futuras"
+            label="Entradas futuras"
+            icon={CalendarClock}
+            active={isActive("/mais/entradas-futuras")}
+            collapsed={collapsed}
+          />
+          <SideNavLink
+            href="/mais/importar-ofx"
+            label="Importar OFX"
+            icon={Upload}
+            active={isActive("/mais/importar-ofx")}
+            collapsed={collapsed}
+          />
+          <SideNavLink
+            href="/mais/alertas"
+            label="Alertas"
+            icon={Bell}
+            active={isActive("/mais/alertas")}
             collapsed={collapsed}
           />
         </nav>
@@ -281,7 +349,7 @@ export function AppShell({
                 </>
               )}
             </Link>
-            <ThemeToggle />
+            <ThemeToggle placement="top" />
           </div>
         </div>
       </aside>

@@ -3,6 +3,7 @@ import { appApi } from "@/lib/api-server";
 import type { BankAccount, CreditCard } from "@/lib/types";
 import { formatBRL } from "@/lib/format";
 import { CreateCardButton } from "@/components/cards/create-card-button";
+import { PageHeader } from "@/components/shell/page-header";
 
 export const dynamic = "force-dynamic";
 
@@ -14,13 +15,15 @@ export default async function CartoesPage() {
 
   return (
     <div className="space-y-4 px-4 py-5 md:px-6 md:py-8 lg:px-8">
-      <div className="flex items-center justify-between gap-2">
-        <h1 className="text-lg font-semibold md:text-2xl">Cartões de crédito</h1>
-        <CreateCardButton accounts={accounts.items} />
-      </div>
+      <PageHeader
+        eyebrow="Gestão"
+        title="Cartões de crédito"
+        description="Limites, faturas e compras dos cartões da casa."
+        actions={<CreateCardButton accounts={accounts.items} />}
+      />
 
       {cards.items.length === 0 ? (
-        <p className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">
+        <p className="rounded-lg border border-dashed bg-card p-5 text-sm text-muted-foreground">
           Nenhum cartão cadastrado. Toque em “Novo cartão” para começar.
         </p>
       ) : (
@@ -32,17 +35,24 @@ export default async function CartoesPage() {
               <li key={c.id}>
                 <Link
                   href={`/mais/cartoes/${c.id}`}
-                  className="block space-y-2 rounded-lg border bg-card shadow-card dark:shadow-none p-4 active:bg-muted"
+                  className="block space-y-2.5 rounded-lg border bg-card p-4 shadow-card transition-colors hover:bg-accent/50 active:bg-muted dark:shadow-none"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-medium">{c.name}</span>
+                    <span className="text-sm font-semibold">{c.name}</span>
                     <span className="text-xs text-muted-foreground tabular-nums">
                       {formatBRL(c.used_cents)} de {formatBRL(c.limit_cents)}
                     </span>
                   </div>
                   <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
-                    <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
+                    <div
+                      className={pct >= 80 ? "h-full rounded-full bg-destructive" : "h-full rounded-full bg-brand"}
+                      style={{ width: `${pct}%` }}
+                    />
                   </div>
+                  <p className="text-xs text-muted-foreground">
+                    Fecha dia {c.closing_day} · vence dia {c.due_day}
+                    {c.issuer ? ` · ${c.issuer}` : ""}
+                  </p>
                 </Link>
               </li>
             );

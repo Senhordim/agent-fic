@@ -16,6 +16,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { PageHeader } from "@/components/shell/page-header";
 import {
   Sheet,
   SheetContent,
@@ -247,27 +248,34 @@ export function DebtDetailView({
 
   return (
     <div className="space-y-5 px-4 py-5 md:px-6 md:py-8 lg:px-8">
-      <div className="space-y-1">
-        <Link href="/mais/dividas" className="inline-flex items-center gap-0.5 text-xs text-muted-foreground">
-          <ChevronLeft className="size-3.5" aria-hidden="true" /> Dívidas
-        </Link>
-        <div className="flex items-center justify-between gap-2">
-          <h1 className="text-lg font-semibold md:text-2xl">{d.name}</h1>
+      <Link
+        href="/mais/dividas"
+        className="inline-flex items-center gap-0.5 text-xs font-medium text-muted-foreground hover:text-brand-text"
+      >
+        <ChevronLeft className="size-3.5" aria-hidden="true" /> Dívidas
+      </Link>
+      <PageHeader
+        eyebrow="Dívida"
+        title={d.name}
+        actions={
           <span
             className={
               isActive
-                ? "rounded-full bg-amber-soft px-2 py-0.5 text-[11px] font-semibold text-amber-foreground"
-                : "rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-semibold text-brand-text"
+                ? "rounded-full bg-amber-soft px-2.5 py-1 text-[11px] font-semibold text-amber-foreground"
+                : "rounded-full bg-brand-soft px-2.5 py-1 text-[11px] font-semibold text-brand-text"
             }
           >
             {isActive ? "Ativa" : "Quitada"}
           </span>
-        </div>
-      </div>
+        }
+      />
 
-      <section className="rounded-lg border bg-card shadow-card dark:shadow-none p-4">
-        <p className="text-xs text-muted-foreground">Saldo devedor</p>
-        <p className="text-2xl font-semibold tabular-nums" data-testid="debt-balance">
+      <section className="rounded-lg border bg-card p-5 shadow-card dark:shadow-none">
+        <p className="text-xs font-medium text-muted-foreground">Saldo devedor</p>
+        <p
+          className="mt-1 text-3xl font-bold tracking-[-0.02em] tabular-nums"
+          data-testid="debt-balance"
+        >
           {formatBRL(d.outstanding_balance_cents)}
         </p>
       </section>
@@ -321,7 +329,7 @@ export function DebtDetailView({
       <section className="space-y-2">
         <h2 className="text-sm font-semibold">Histórico</h2>
         {history.length === 0 ? (
-          <p className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">
+          <p className="rounded-lg border border-dashed bg-card p-5 text-sm text-muted-foreground">
             Nenhum pagamento ou atualização ainda.
           </p>
         ) : (

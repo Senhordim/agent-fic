@@ -11,7 +11,13 @@ const OPTIONS: { value: string; label: string; icon: LucideIcon }[] = [
   { value: "system", label: "Sistema", icon: Monitor },
 ];
 
-export function ThemeToggle({ className }: { className?: string }) {
+export function ThemeToggle({
+  className,
+  placement = "bottom",
+}: {
+  className?: string;
+  placement?: "top" | "bottom";
+}) {
   const { theme, setTheme, resolvedTheme } = useTheme();
   const [open, setOpen] = useState(false);
   const CurrentIcon = resolvedTheme === "dark" ? Moon : Sun;
@@ -43,7 +49,10 @@ export function ThemeToggle({ className }: { className?: string }) {
           <div
             role="menu"
             aria-label="Tema"
-            className="absolute right-0 z-50 mt-1 min-w-36 rounded-md border bg-popover p-1 text-sm text-popover-foreground shadow-card"
+            className={cn(
+              "absolute right-0 z-50 min-w-36 rounded-md border bg-popover p-1 text-sm text-popover-foreground shadow-card",
+              placement === "top" ? "bottom-full mb-1" : "top-full mt-1",
+            )}
           >
             {OPTIONS.map(({ value, label, icon: Icon }) => (
               <button

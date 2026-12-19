@@ -3,7 +3,7 @@ import Link from "next/link";
 import { WifiOff } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Offline — Finanças Domésticas",
+  title: "Offline — Agentfic",
 };
 
 export default function OfflinePage() {
@@ -13,7 +13,7 @@ export default function OfflinePage() {
       className="mx-auto flex min-h-dvh w-full max-w-sm flex-col items-center justify-center gap-3 px-6 text-center"
     >
       <WifiOff className="size-10 text-muted-foreground" aria-hidden="true" />
-      <h1 className="text-lg font-semibold md:text-2xl">Você está offline</h1>
+      <h1 className="font-display text-2xl font-bold tracking-[-0.015em]">Você está offline</h1>
       <p className="text-sm text-muted-foreground">
         Verifique sua conexão com a internet. Seus dados continuam salvos e voltam assim que
         você reconectar — o app não funciona em modo offline para escrita.

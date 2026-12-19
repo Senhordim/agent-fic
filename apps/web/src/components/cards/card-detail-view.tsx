@@ -16,6 +16,7 @@ import {
 import { ApiError, browserApi } from "@/lib/api";
 import { centsToInput, formatBRL, formatDateBR, parseBRLToCents, todayISO } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { PageHeader } from "@/components/shell/page-header";
 import type { BankAccount, CreditCard, Invoice } from "@/lib/types";
 import { CardFormSheet } from "@/components/cards/card-form-sheet";
 import { Field, FormFooter, NativeSelect } from "@/components/quick-add/quick-add-forms";
@@ -145,21 +146,22 @@ export function CardDetailView({
 
   return (
     <div className="space-y-5 px-4 py-5 md:px-6 md:py-8 lg:px-8">
-      <div className="space-y-1">
-        <Link href="/mais/cartoes" className="inline-flex items-center gap-0.5 text-xs text-muted-foreground">
-          <ChevronLeft className="size-3.5" aria-hidden="true" /> Cartões
-        </Link>
-        <div className="flex items-center justify-between gap-2">
-          <h1 className="text-lg font-semibold md:text-2xl">{card.name}</h1>
+      <Link
+        href="/mais/cartoes"
+        className="inline-flex items-center gap-0.5 text-xs font-medium text-muted-foreground hover:text-brand-text"
+      >
+        <ChevronLeft className="size-3.5" aria-hidden="true" /> Cartões
+      </Link>
+      <PageHeader
+        eyebrow="Cartão de crédito"
+        title={card.name}
+        description={`Fecha dia ${card.closing_day} · vence dia ${card.due_day}${card.issuer ? ` · ${card.issuer}` : ""}`}
+        actions={
           <Button variant="outline" className="h-11" onClick={() => setEditOpen(true)}>
             Editar
           </Button>
-        </div>
-        <p className="text-xs text-muted-foreground">
-          Fecha dia {card.closing_day} · vence dia {card.due_day}
-          {card.issuer ? ` · ${card.issuer}` : ""}
-        </p>
-      </div>
+        }
+      />
 
       <section className="rounded-lg border bg-card shadow-card dark:shadow-none p-4">
         <div className="grid grid-cols-3 gap-2 text-center">
@@ -177,14 +179,14 @@ export function CardDetailView({
           </div>
         </div>
         <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-muted">
-          <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
+          <div className={pct >= 80 ? "h-full rounded-full bg-destructive" : "h-full rounded-full bg-brand"} style={{ width: `${pct}%` }} />
         </div>
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-sm font-semibold">Faturas</h2>
+        <h2 className="font-display text-base font-bold">Faturas</h2>
         {invoices.length === 0 ? (
-          <p className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">
+          <p className="rounded-lg border border-dashed bg-card p-5 text-sm text-muted-foreground">
             Nenhuma fatura ainda. Registre uma compra no cartão pelo botão ＋.
           </p>
         ) : (

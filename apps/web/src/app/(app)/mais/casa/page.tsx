@@ -6,6 +6,7 @@ import { InviteCard } from "@/components/household/invite-card";
 import { MembersCard } from "@/components/household/members-card";
 import { PrivacyDataCard } from "@/components/household/privacy-data-card";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { PageHeader } from "@/components/shell/page-header";
 
 export const dynamic = "force-dynamic";
 
@@ -40,7 +41,11 @@ export default async function CasaPage() {
 
   return (
     <div className="space-y-4 px-4 py-5 md:px-6 md:py-8 lg:px-8">
-      <h1 className="text-lg font-semibold md:text-2xl">Casa</h1>
+      <PageHeader
+        eyebrow="Configurações"
+        title="Casa"
+        description="Membros, convite, privacidade e dados da família."
+      />
       <Card>
         <CardHeader className="space-y-1">
           <h2 className="text-base font-semibold">{current.household.name}</h2>

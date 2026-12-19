@@ -8,6 +8,7 @@ import { formatBRL } from "@/lib/format";
 import type { Debt } from "@/lib/types";
 import { DebtFormSheet } from "@/components/debts/debt-form-sheet";
 
+import { PageHeader } from "@/components/shell/page-header";
 export const debtKindLabels: Record<string, string> = {
   loan: "Empréstimo",
   financing: "Financiamento",
@@ -58,21 +59,27 @@ export function DebtsView({ debts }: { debts: Debt[] }) {
 
   return (
     <div className="space-y-4 px-4 py-5 md:px-6 md:py-8 lg:px-8">
-      <h1 className="text-lg font-semibold md:text-2xl">Dívidas</h1>
-      <div className="grid grid-cols-2 gap-2">
-        <Link
-          href="/mais/dividas/simulacao"
-          className="inline-flex h-11 items-center justify-center rounded-lg border border-border bg-background px-3 text-sm font-medium"
-        >
-          Simular quitação
-        </Link>
-        <Button className="h-11" onClick={() => setFormOpen(true)}>
-          <Plus className="size-4" aria-hidden="true" /> Nova dívida
-        </Button>
-      </div>
+      <PageHeader
+        eyebrow="Gestão"
+        title="Dívidas"
+        description="Acompanhe saldos, pagamentos e planeje a quitação."
+        actions={
+          <>
+            <Link
+              href="/mais/dividas/simulacao"
+              className="inline-flex h-11 items-center justify-center rounded-md border-[1.5px] border-foreground px-4 text-sm font-semibold transition-colors hover:bg-accent"
+            >
+              Simular quitação
+            </Link>
+            <Button className="h-11" onClick={() => setFormOpen(true)}>
+              <Plus className="size-4" aria-hidden="true" /> Nova dívida
+            </Button>
+          </>
+        }
+      />
 
       {active.length === 0 ? (
-        <p className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">
+        <p className="rounded-lg border border-dashed bg-card p-5 text-sm text-muted-foreground">
           Nenhuma dívida ativa. Toque em “Nova dívida” para declarar.
         </p>
       ) : (

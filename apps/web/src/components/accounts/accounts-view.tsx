@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Pencil, Plus } from "lucide-react";
+import { Landmark, Pencil, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatBRL } from "@/lib/format";
 import type { BankAccount } from "@/lib/types";
 import { AccountFormSheet } from "@/components/accounts/account-form-sheet";
 
+import { PageHeader } from "@/components/shell/page-header";
 const typeLabels: Record<string, string> = {
   checking: "Conta corrente",
   savings: "Poupança",
@@ -31,15 +32,19 @@ export function AccountsView({ accounts }: { accounts: BankAccount[] }) {
 
   return (
     <div className="space-y-4 px-4 py-5 md:px-6 md:py-8 lg:px-8">
-      <div className="flex items-center justify-between gap-2">
-        <h1 className="text-lg font-semibold md:text-2xl">Contas bancárias</h1>
-        <Button className="h-11" onClick={openNew}>
-          <Plus className="size-4" aria-hidden="true" /> Nova conta
-        </Button>
-      </div>
+      <PageHeader
+        eyebrow="Gestão"
+        title="Contas bancárias"
+        description="Saldos consolidados das contas da casa."
+        actions={
+          <Button className="h-11" onClick={openNew}>
+            <Plus className="size-4" aria-hidden="true" /> Nova conta
+          </Button>
+        }
+      />
 
       {accounts.length === 0 ? (
-        <p className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">
+        <p className="rounded-lg border border-dashed bg-card p-5 text-sm text-muted-foreground">
           Nenhuma conta cadastrada. Toque em “Nova conta” para começar.
         </p>
       ) : (
@@ -49,7 +54,10 @@ export function AccountsView({ accounts }: { accounts: BankAccount[] }) {
           </p>
           <ul className="divide-y overflow-hidden rounded-lg border bg-card shadow-card dark:shadow-none">
             {accounts.map((a) => (
-              <li key={a.id} className="flex items-center gap-3 px-4 py-3">
+              <li key={a.id} className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-accent/50">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand-text" aria-hidden="true">
+                  <Landmark className="size-5" />
+                </span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium">{a.name}</p>
                   <p className="truncate text-xs text-muted-foreground">

@@ -1,5 +1,6 @@
 import type { LLMUsageSummary } from "@/lib/types";
 import { formatDateBR } from "@/lib/format";
+import { PageHeader } from "@/components/shell/page-header";
 
 const usd = new Intl.NumberFormat("pt-BR", {
   style: "currency",
@@ -23,12 +24,11 @@ function monthLabel(month: string): string {
 export function UsageView({ summary }: { summary: LLMUsageSummary }) {
   return (
     <div className="space-y-4 px-4 py-5 md:px-6 md:py-8 lg:px-8" data-testid="usage-view">
-      <div className="space-y-1">
-        <h1 className="text-lg font-semibold md:text-2xl">Uso do assistente</h1>
-        <p className="text-xs text-muted-foreground">
-          Consumo do agente em {monthLabel(summary.month)}. Sem cobrança na v1.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow="Assistente"
+        title="Uso do assistente"
+        description={`Consumo do agente em ${monthLabel(summary.month)}. Sem cobrança na v1.`}
+      />
 
       <section
         className="space-y-3 rounded-lg border bg-card shadow-card dark:shadow-none p-4"
@@ -99,7 +99,7 @@ export function UsageView({ summary }: { summary: LLMUsageSummary }) {
         </div>
       </dl>
 
-      <p className="rounded-xl border border-dashed p-3 text-xs text-muted-foreground">
+      <p className="rounded-lg border border-dashed bg-card p-4 text-xs text-muted-foreground">
         O assistente aceita até 20 mensagens por hora por usuário (limite configurável por
         <code className="mx-1 rounded bg-muted px-1 py-0.5">CHAT_RATE_LIMIT_PER_HOUR</code>
         no servidor). O custo é estimado pelo uso informado pelo OpenRouter.

@@ -80,7 +80,7 @@ export function InstallPrompt() {
       data-testid="install-prompt"
       className="flex items-start gap-3 rounded-lg border bg-card shadow-card dark:shadow-none p-3 md:hidden"
     >
-      <Download className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
+      <Download className="mt-0.5 size-5 shrink-0 text-brand-text" aria-hidden="true" />
       <div className="min-w-0 flex-1 space-y-2">
         <div>
           <p className="text-sm font-medium">Instale o aplicativo</p>

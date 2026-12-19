@@ -14,6 +14,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { PageHeader } from "@/components/shell/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -122,12 +123,12 @@ export function ProfileView({
 
   return (
     <div className="space-y-4 px-4 py-5 md:grid md:grid-cols-2 md:items-start md:gap-4 md:space-y-0 md:px-6 md:py-8 lg:px-8">
-      <div className="space-y-1 md:col-span-2">
-        <h1 className="text-lg font-semibold md:text-2xl">Perfil</h1>
-        <p className="text-xs text-muted-foreground">
-          Seus dados, senha e opções da conta.
-        </p>
-      </div>
+      <PageHeader
+        className="md:col-span-2"
+        eyebrow="Conta"
+        title="Perfil"
+        description="Seus dados, senha e opções da conta."
+      />
 
       <Card data-testid="profile-data" className="md:col-span-1">
         <CardHeader className="space-y-1">

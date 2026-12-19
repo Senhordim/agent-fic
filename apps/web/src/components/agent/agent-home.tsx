@@ -3,12 +3,13 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronRight, MessageSquare, Plus, Sparkles } from "lucide-react";
+import { ChevronRight, MessageSquare, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/lib/api";
 import { createChatThread, formatChatDate } from "@/lib/agent/client";
 import type { ChatThread } from "@/lib/types";
 
+import { PageHeader } from "@/components/shell/page-header";
 export function AgentHome({ threads }: { threads: ChatThread[] }) {
   const router = useRouter();
   const [creating, setCreating] = useState(false);
@@ -30,16 +31,11 @@ export function AgentHome({ threads }: { threads: ChatThread[] }) {
 
   return (
     <div className="space-y-4 px-4 py-5 md:px-6 md:py-8 lg:px-8">
-      <div className="space-y-1">
-        <div className="flex items-center gap-2">
-          <Sparkles className="size-5 text-primary" aria-hidden="true" />
-          <h1 className="text-lg font-semibold md:text-2xl">Assistente</h1>
-        </div>
-        <p className="text-xs text-muted-foreground">
-          Converse sobre suas finanças, dívidas e metas. O assistente só consulta seus dados;
-          ele não altera nada.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow="Inteligência que age"
+        title="Assistente"
+        description="Converse sobre suas finanças, dívidas e metas. O agente só consulta seus dados; ele não altera nada."
+      />
 
       {error && <p className="text-sm text-destructive">{error}</p>}
 

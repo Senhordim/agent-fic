@@ -10,6 +10,7 @@ import { ApiError, browserApi } from "@/lib/api";
 import { formatBRL, parseBRLToCents } from "@/lib/format";
 import type { SimStrategyResult, SimulateResponse } from "@/lib/types";
 
+import { PageHeader } from "@/components/shell/page-header";
 const labels: Record<string, string> = {
   avalanche: "Avalanche",
   snowball: "Snowball",
@@ -103,21 +104,20 @@ export function SimulationView({ debts }: { debts: { id: string; name: string }[
 
   return (
     <div className="space-y-4 px-4 py-5 md:px-6 md:py-8 lg:px-8">
-      <div className="space-y-1">
-        <Link
-          href="/mais/dividas"
-          className="inline-flex items-center gap-0.5 text-xs text-muted-foreground"
-        >
-          <ChevronLeft className="size-3.5" aria-hidden="true" /> Dívidas
-        </Link>
-        <h1 className="text-lg font-semibold md:text-2xl">Simular quitação</h1>
-        <p className="text-xs text-muted-foreground">
-          Compare estratégias mês a mês e veja quantos meses e quanto de juros cada uma custa.
-        </p>
-      </div>
+      <Link
+        href="/mais/dividas"
+        className="inline-flex items-center gap-0.5 text-xs font-medium text-muted-foreground hover:text-brand-text"
+      >
+        <ChevronLeft className="size-3.5" aria-hidden="true" /> Dívidas
+      </Link>
+      <PageHeader
+        eyebrow="Planejamento"
+        title="Simular quitação"
+        description="Compare estratégias mês a mês e veja quantos meses e quanto de juros cada uma custa."
+      />
 
       {debts.length === 0 ? (
-        <p className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">
+        <p className="rounded-lg border border-dashed bg-card p-5 text-sm text-muted-foreground">
           Nenhuma dívida ativa para simular. Cadastre uma dívida em “Dívidas”.
         </p>
       ) : (

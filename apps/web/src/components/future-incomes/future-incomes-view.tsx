@@ -28,6 +28,7 @@ import type { BankAccount, Category, FutureIncome } from "@/lib/types";
 import { FutureIncomeFormSheet } from "@/components/future-incomes/future-income-form-sheet";
 import { Field, FormFooter, NativeSelect } from "@/components/quick-add/quick-add-forms";
 
+import { PageHeader } from "@/components/shell/page-header";
 type Tab = "expected" | "received" | "cancelled" | "all";
 
 const tabs: { value: Tab; label: string }[] = [
@@ -177,12 +178,16 @@ export function FutureIncomesView({
 
   return (
     <div className="space-y-4 px-4 py-5 md:px-6 md:py-8 lg:px-8">
-      <div className="flex items-center justify-between gap-2">
-        <h1 className="text-lg font-semibold md:text-2xl">Entradas futuras</h1>
-        <Button className="h-11" onClick={openNew}>
-          <Plus className="size-4" aria-hidden="true" /> Nova entrada futura
-        </Button>
-      </div>
+      <PageHeader
+        eyebrow="Planejamento"
+        title="Entradas futuras"
+        description="Receitas previstas para os próximos dias e meses."
+        actions={
+          <Button className="h-11" onClick={openNew}>
+            <Plus className="size-4" aria-hidden="true" /> Nova entrada futura
+          </Button>
+        }
+      />
 
       <div className="grid grid-cols-4 gap-1 rounded-lg bg-muted p-1">
         {tabs.map((t) => (
@@ -209,7 +214,7 @@ export function FutureIncomesView({
       )}
 
       {filtered.length === 0 ? (
-        <p className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">
+        <p className="rounded-lg border border-dashed bg-card p-5 text-sm text-muted-foreground">
           Nenhuma entrada futura por aqui.
         </p>
       ) : (

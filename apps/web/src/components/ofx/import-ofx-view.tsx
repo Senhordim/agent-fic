@@ -383,7 +383,7 @@ export function ImportOfxView({
               <div className="flex gap-2">
                 <button
                   type="button"
-                  className="text-xs font-medium text-primary underline underline-offset-2"
+                  className="text-xs font-medium text-brand-text underline underline-offset-2"
                   onClick={() => setAllSelected(true)}
                 >
                   Selecionar todos
@@ -398,7 +398,7 @@ export function ImportOfxView({
               </div>
             </div>
             {newRows.length === 0 ? (
-              <p className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">
+              <p className="rounded-lg border border-dashed bg-card p-5 text-sm text-muted-foreground">
                 Nenhum lançamento novo neste extrato.
               </p>
             ) : (
@@ -416,7 +416,7 @@ export function ImportOfxView({
                         checked={row.selected}
                         onChange={(e) => updateRow(row.entry.fitid, { selected: e.target.checked })}
                         aria-label={`Incluir ${row.entry.description}`}
-                        className="mt-1 size-4 shrink-0 accent-primary"
+                        className="mt-1 size-4 shrink-0 accent-brand"
                       />
                       <div className="min-w-0 flex-1">
                         <p className="text-xs text-muted-foreground">
@@ -526,7 +526,7 @@ export function ImportOfxView({
                           <label
                             key={value}
                             className={`inline-flex h-11 items-center gap-2 rounded-lg border px-3 text-xs font-medium ${
-                              action === value ? "border-primary bg-muted" : "border-border"
+                              action === value ? "border-brand bg-brand-soft" : "border-border"
                             } ${value === "delete" && !u.can_delete ? "cursor-not-allowed opacity-50" : ""}`}
                           >
                             <input
@@ -537,7 +537,7 @@ export function ImportOfxView({
                               disabled={value === "delete" && !u.can_delete}
                               onChange={() => setDecision(u.id, value)}
                               aria-label={`${label} ${u.description}`}
-                              className="accent-primary"
+                              className="accent-brand"
                             />
                             {label}
                           </label>

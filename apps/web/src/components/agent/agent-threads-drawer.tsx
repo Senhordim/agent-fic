@@ -95,7 +95,7 @@ export function AgentThreadsDrawer({
           <Link
             href="/agente"
             onClick={() => onOpenChange(false)}
-            className="block text-center text-xs font-medium text-primary"
+            className="block text-center text-xs font-medium text-brand-text"
           >
             Ver todas as conversas
           </Link>

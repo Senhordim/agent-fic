@@ -141,7 +141,7 @@ function SeeMoreLink({ href, label = "Ver tudo" }: { href: string; label?: strin
   return (
     <Link
       href={href}
-      className="inline-flex items-center gap-0.5 pt-1 text-[11px] font-medium text-primary"
+      className="inline-flex items-center gap-0.5 pt-1 text-[11px] font-medium text-brand-text"
     >
       {label}
       <ArrowRight className="size-3" aria-hidden="true" />
@@ -188,7 +188,7 @@ function HealthToolCard(props: ToolCallMessagePartProps) {
               </span>
             </div>
             <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
-              <div className="h-full rounded-full bg-primary" style={{ width: `${score}%` }} />
+              <div className="h-full rounded-full bg-brand" style={{ width: `${score}%` }} />
             </div>
             {components.length > 0 && (
               <ul className="space-y-1.5">

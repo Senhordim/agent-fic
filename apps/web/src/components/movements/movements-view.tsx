@@ -12,6 +12,7 @@ import { MovementRow } from "@/components/movements/movement-row";
 import { MovementDetailSheet } from "@/components/movements/movement-detail-sheet";
 import { NativeSelect } from "@/components/quick-add/quick-add-forms";
 
+import { PageHeader } from "@/components/shell/page-header";
 type Tab = "all" | "income" | "expense";
 
 function buildQuery(p: {
@@ -181,8 +182,8 @@ export function MovementsView({
   ];
 
   return (
-    <div className="space-y-3 px-4 py-5 md:px-6 md:py-8">
-      <h1 className="text-lg font-semibold md:text-2xl">Movimentos</h1>
+    <div className="space-y-4 px-4 py-5 md:px-6 md:py-8 lg:px-8">
+      <PageHeader eyebrow="Lançamentos" title="Movimentos" description="Receitas, despesas e compras de cartão em um só lugar." />
 
       <div className="grid gap-4 lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start">
         <div className="space-y-2 rounded-lg border bg-card shadow-card dark:shadow-none p-3 lg:sticky lg:top-4" data-testid="movements-filters">
@@ -289,7 +290,7 @@ export function MovementsView({
       {loading ? (
         <p className="py-6 text-center text-sm text-muted-foreground">Carregando...</p>
       ) : items.length === 0 ? (
-        <p className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">
+        <p className="rounded-lg border border-dashed bg-card p-5 text-sm text-muted-foreground">
           Nenhum movimento encontrado nesse período.
         </p>
       ) : (

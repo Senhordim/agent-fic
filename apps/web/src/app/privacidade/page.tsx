@@ -27,7 +27,7 @@ export default function PrivacidadePage() {
       </Link>
       <article className="mt-4 space-y-6 rounded-lg border bg-card p-6 text-sm leading-relaxed shadow-card dark:shadow-none">
         <header className="space-y-1">
-          <h1 className="text-xl font-semibold md:text-2xl">Política de Privacidade</h1>
+          <h1 className="font-display text-2xl font-bold tracking-[-0.015em] md:text-3xl">Política de Privacidade</h1>
           <p className="text-xs text-muted-foreground">
             Última atualização: dezembro de 2026.
           </p>

@@ -7,6 +7,7 @@ import { ApiError, browserApi } from "@/lib/api";
 import type { Alert } from "@/lib/types";
 import { AlertItem } from "@/components/alerts/alert-item";
 
+import { PageHeader } from "@/components/shell/page-header";
 export function AlertsView({
   alerts,
   unreadCount,
@@ -47,22 +48,21 @@ export function AlertsView({
 
   return (
     <div className="space-y-4 px-4 py-5 md:px-6 md:py-8 lg:px-8">
-      <div className="flex items-center justify-between gap-2">
-        <div>
-          <h1 className="text-lg font-semibold md:text-2xl">Alertas</h1>
-          <p className="text-xs text-muted-foreground">
-            {unreadCount === 0 ? "Nenhum alerta não lido" : `${unreadCount} não lido(s)`}
-          </p>
-        </div>
-        <Button
-          variant="outline"
-          className="h-11"
-          onClick={markAll}
-          disabled={busyAll || unreadCount === 0}
-        >
-          Marcar todos como lidos
-        </Button>
-      </div>
+      <PageHeader
+        eyebrow="Acompanhamento"
+        title="Alertas"
+        description={unreadCount === 0 ? "Nenhum alerta não lido" : `${unreadCount} não lido(s)`}
+        actions={
+          <Button
+            variant="outline"
+            className="h-11"
+            onClick={markAll}
+            disabled={busyAll || unreadCount === 0}
+          >
+            Marcar todos como lidos
+          </Button>
+        }
+      />
 
       {error && (
         <p aria-live="polite" className="text-sm text-destructive">
@@ -71,7 +71,7 @@ export function AlertsView({
       )}
 
       {alerts.length === 0 ? (
-        <p className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">
+        <p className="rounded-lg border border-dashed bg-card p-5 text-sm text-muted-foreground">
           Nenhum alerta.
         </p>
       ) : (

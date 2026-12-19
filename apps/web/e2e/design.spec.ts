@@ -42,6 +42,12 @@ test("app segue o design system: logo, saldo em destaque, CTA brand e tema escur
     .evaluate((el) => getComputedStyle(el.parentElement as HTMLElement).backgroundImage);
   expect(balanceBg).toContain("linear-gradient");
 
+  await expect(page.getByTestId("quick-actions")).toBeVisible();
+  await page.getByRole("button", { name: "Nova despesa" }).click();
+  await expect(page.getByRole("heading", { name: "O que você quer registrar?" })).toBeVisible();
+  await page.getByRole("button", { name: "Fechar" }).click();
+  await expect(sidebar.getByRole("link", { name: "Contas" })).toBeVisible();
+
   await sidebar.getByRole("button", { name: "Alterar tema" }).click();
   await page.getByRole("menuitemradio", { name: "Escuro" }).click();
   await expect(page.locator("html")).toHaveClass(/dark/);

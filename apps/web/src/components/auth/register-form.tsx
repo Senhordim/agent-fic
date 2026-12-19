@@ -92,7 +92,7 @@ export function RegisterForm() {
           required
           checked={acceptedPrivacy}
           onChange={(e) => setAcceptedPrivacy(e.target.checked)}
-          className="mt-0.5 size-4 shrink-0 accent-primary"
+          className="mt-0.5 size-4 shrink-0 accent-brand"
         />
         <label htmlFor="accept-privacy" className="text-xs text-muted-foreground">
           Li e aceito a{" "}

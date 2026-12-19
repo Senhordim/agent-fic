@@ -101,9 +101,9 @@ export function QuickAddSheet({
                 <button
                   type="button"
                   onClick={() => select(s)}
-                  className="flex w-full items-center gap-3 rounded-xl border p-3 text-left active:bg-muted"
+                  className="flex w-full items-center gap-3 rounded-lg border p-3.5 text-left transition-colors hover:bg-accent active:bg-muted"
                 >
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand-text">
                     <Icon className="size-5" aria-hidden="true" />
                   </span>
                   <span className="flex-1">

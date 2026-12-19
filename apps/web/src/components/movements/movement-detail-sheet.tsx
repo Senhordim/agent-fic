@@ -110,7 +110,7 @@ export function MovementDetailSheet({
             <SheetTitle className="pr-8 text-base">{m.description}</SheetTitle>
             <SheetDescription className="sr-only">Detalhe do movimento</SheetDescription>
           </SheetHeader>
-          <dl className="divide-y rounded-xl border">
+          <dl className="divide-y overflow-hidden rounded-lg border">
             {rows.map(([label, value]) => (
               <div key={label} className="flex items-center justify-between gap-3 px-3 py-2.5">
                 <dt className="text-xs text-muted-foreground">{label}</dt>

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import type { Category } from "@/lib/types";
 import { CategoryFormSheet } from "@/components/categories/category-form-sheet";
 
+import { PageHeader } from "@/components/shell/page-header";
 export function CategoriesView({ categories }: { categories: Category[] }) {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Category | null>(null);
@@ -26,18 +27,22 @@ export function CategoriesView({ categories }: { categories: Category[] }) {
 
   return (
     <div className="space-y-4 px-4 py-5 md:px-6 md:py-8 lg:px-8">
-      <div className="flex items-center justify-between gap-2">
-        <h1 className="text-lg font-semibold md:text-2xl">Categorias</h1>
-        <Button className="h-11" onClick={openNew}>
-          <Plus className="size-4" aria-hidden="true" /> Nova categoria
-        </Button>
-      </div>
+      <PageHeader
+        eyebrow="Organização"
+        title="Categorias"
+        description="Classifique receitas e despesas para acompanhar melhor seus gastos."
+        actions={
+          <Button className="h-11" onClick={openNew}>
+            <Plus className="size-4" aria-hidden="true" /> Nova categoria
+          </Button>
+        }
+      />
 
       {groups.map((g) => (
         <section key={g.kind} className="space-y-2">
           <h2 className="text-sm font-semibold">{g.label}</h2>
           {g.items.length === 0 ? (
-            <p className="rounded-xl border border-dashed p-3 text-xs text-muted-foreground">
+            <p className="rounded-lg border border-dashed bg-card p-4 text-xs text-muted-foreground">
               Nenhuma categoria de {g.label.toLowerCase()}.
             </p>
           ) : (
