@@ -20,3 +20,22 @@ func TestCounterpartyKey(t *testing.T) {
 		}
 	}
 }
+
+func TestDisplayBankDescription(t *testing.T) {
+	cases := []struct {
+		raw     string
+		wantT   string
+		wantSub string
+	}{
+		{`Pix enviado: "Cp :08561701-Lucas divino de sousa"`, "Lucas Divino de Sousa", "Pix enviado"},
+		{`Compra no debito: "No estabelecimento MP *SRBATATAS"`, "Srbatatas", "Débito · Mercado Pago"},
+		{`Pix recebido: "Salario ACME"`, "Salário Acme", "Pix recebido"},
+		{`Supermercado Baratao`, "Supermercado Baratao", ""},
+	}
+	for _, tc := range cases {
+		title, sub := DisplayBankDescription(tc.raw)
+		if title != tc.wantT || sub != tc.wantSub {
+			t.Errorf("DisplayBankDescription(%q) = (%q,%q), want (%q,%q)", tc.raw, title, sub, tc.wantT, tc.wantSub)
+		}
+	}
+}

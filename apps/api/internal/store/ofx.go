@@ -342,3 +342,15 @@ func ApplyOFXImport(ctx context.Context, pool *pgxpool.Pool, householdID, userID
 	}
 	return result, nil
 }
+
+// LastOFXImportAt devolve a data/hora do último lançamento importado de extrato
+// (transactions com import_fitid), ou nil quando nunca houve importação.
+func LastOFXImportAt(ctx context.Context, pool *pgxpool.Pool, householdID uuid.UUID) (*time.Time, error) {
+	var t *time.Time
+	if err := pool.QueryRow(ctx,
+		`SELECT max(created_at) FROM transactions
+		  WHERE household_id = $1 AND import_fitid IS NOT NULL`, householdID).Scan(&t); err != nil {
+		return nil, err
+	}
+	return t, nil
+}

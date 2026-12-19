@@ -9,6 +9,7 @@ import {
   Plus,
   Sparkles,
   Settings,
+  Menu,
   Tags,
   Users,
   BarChart3,
@@ -79,7 +80,7 @@ function NavLink({
       href={href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-0.5 text-[10px] font-medium transition-colors sm:text-[11px]",
+        "flex h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-0.5 text-xs font-medium transition-colors sm:text-xs",
         active ? "text-brand-text" : "text-muted-foreground",
       )}
     >
@@ -146,7 +147,28 @@ export function AppShell({
   useEffect(() => {
     const open = () => setQuickAddOpen(true);
     window.addEventListener("app:open-quick-add", open);
-    return () => window.removeEventListener("app:open-quick-add", open);
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (event.key.toLowerCase() === "n") {
+        event.preventDefault();
+        setQuickAddOpen(true);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("app:open-quick-add", open);
+      window.removeEventListener("keydown", onKeyDown);
+    };
   }, []);
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(href + "/");
@@ -193,7 +215,7 @@ export function AppShell({
             aria-expanded={!collapsed}
             aria-label={collapsed ? "Expandir menu lateral" : "Recolher menu lateral"}
             title={collapsed ? "Expandir menu" : "Recolher menu"}
-            className="flex size-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="flex size-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             {collapsed ? (
               <PanelLeftOpen className="size-5" aria-hidden="true" />
@@ -210,7 +232,7 @@ export function AppShell({
             className="mt-5 size-11 bg-brand-gradient text-white hover:brightness-105"
             onClick={() => setQuickAddOpen(true)}
             aria-label="Novo lançamento"
-            title="Novo lançamento"
+            title="Novo lançamento (N)"
           >
             <Plus className="size-5" aria-hidden="true" />
           </Button>
@@ -219,6 +241,8 @@ export function AppShell({
             variant="brand"
             className="mt-5 w-full justify-start"
             onClick={() => setQuickAddOpen(true)}
+            aria-keyshortcuts="n"
+            title="Novo lançamento (N)"
           >
             <Plus className="size-5" aria-hidden="true" />
             Novo lançamento
@@ -233,7 +257,7 @@ export function AppShell({
           )}
         >
           {!collapsed ? (
-            <p className="px-3 pt-1 pb-1 text-[10px] font-bold tracking-[0.18em] text-brand-text uppercase">
+            <p className="px-3 pt-1 pb-1 text-xs font-bold tracking-[0.18em] text-brand-text uppercase">
               Principal
             </p>
           ) : (
@@ -261,7 +285,7 @@ export function AppShell({
             collapsed={collapsed}
           />
           {!collapsed ? (
-            <p className="px-3 pt-3 pb-1 text-[10px] font-bold tracking-[0.18em] text-brand-text uppercase">
+            <p className="px-3 pt-3 pb-1 text-xs font-bold tracking-[0.18em] text-brand-text uppercase">
               Gestão
             </p>
           ) : (
@@ -317,7 +341,7 @@ export function AppShell({
             collapsed={collapsed}
           />
           {!collapsed ? (
-            <p className="px-3 pt-3 pb-1 text-[10px] font-bold tracking-[0.18em] text-brand-text uppercase">
+            <p className="px-3 pt-3 pb-1 text-xs font-bold tracking-[0.18em] text-brand-text uppercase">
               Conta
             </p>
           ) : (
@@ -434,7 +458,7 @@ export function AppShell({
               icon={Sparkles}
               active={isActive("/agente")}
             />
-            <NavLink href="/mais" label="Configurações" icon={Settings} active={isActive("/mais")} />
+            <NavLink href="/mais" label="Mais" icon={Menu} active={isActive("/mais")} />
           </div>
         </nav>
       </div>

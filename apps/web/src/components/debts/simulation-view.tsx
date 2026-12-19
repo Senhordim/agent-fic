@@ -133,7 +133,7 @@ export function SimulationView({ debts }: { debts: { id: string; name: string }[
                 value={extra}
                 onChange={(e) => setExtra(e.target.value)}
               />
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 Valor adicional que você consegue pagar por mês além das parcelas mínimas.
               </p>
             </div>

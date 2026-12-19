@@ -49,11 +49,6 @@ export function AccountsView({ accounts }: { accounts: BankAccount[] }) {
           icon={Landmark}
           title="Nenhuma conta cadastrada"
           description="Cadastre sua primeira conta para acompanhar saldos e lançamentos."
-          action={
-            <Button variant="outline" className="h-11" onClick={openNew}>
-              <Plus className="size-4" aria-hidden="true" /> Nova conta
-            </Button>
-          }
         />
       ) : (
         <>

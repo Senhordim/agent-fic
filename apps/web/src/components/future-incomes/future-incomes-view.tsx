@@ -200,8 +200,8 @@ export function FutureIncomesView({
             onClick={() => setTab(t.value)}
             className={
               tab === t.value
-                ? "h-9 rounded-md bg-background text-xs font-medium shadow-sm"
-                : "h-9 rounded-md text-xs font-medium text-muted-foreground"
+                ? "h-11 rounded-md bg-background text-xs font-medium shadow-sm"
+                : "h-11 rounded-md text-xs font-medium text-muted-foreground"
             }
           >
             {t.label}
@@ -218,7 +218,7 @@ export function FutureIncomesView({
       {filtered.length === 0 ? (
         <EmptyState
           icon={CalendarClock}
-          title="Nenhuma entrada futura por aqui"
+          title="Nenhuma entrada futura por aqui."
           description="Cadastre receitas previstas para planejar os próximos meses."
         />
       ) : (
@@ -239,7 +239,7 @@ export function FutureIncomesView({
                     <Money value={i.amount_cents} tone="positive" className="text-sm font-semibold" />
                     <span
                       aria-label={`Status: ${badge.label}`}
-                      className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${badge.cls}`}
+                      className={`rounded-full px-2 py-0.5 text-xs font-semibold ${badge.cls}`}
                     >
                       {badge.label}
                     </span>

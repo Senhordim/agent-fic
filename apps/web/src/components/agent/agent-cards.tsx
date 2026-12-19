@@ -95,7 +95,7 @@ function ToolFrame({
       data-testid={testId}
       className="mt-2 space-y-2 rounded-lg border bg-card shadow-card dark:shadow-none p-3 text-xs shadow-sm"
     >
-      <h3 className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+      <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
         {title}
       </h3>
       {children}
@@ -141,7 +141,7 @@ function SeeMoreLink({ href, label = "Ver tudo" }: { href: string; label?: strin
   return (
     <Link
       href={href}
-      className="inline-flex items-center gap-0.5 pt-1 text-[11px] font-medium text-brand-text"
+      className="inline-flex items-center gap-0.5 pt-1 text-xs font-medium text-brand-text"
     >
       {label}
       <ArrowRight className="size-3" aria-hidden="true" />
@@ -165,7 +165,7 @@ function HealthToolCard(props: ToolCallMessagePartProps) {
                 Ainda não há dados suficientes para calcular a saúde financeira.
               </p>
               {missing.map((m) => (
-                <p key={m} className="text-[11px] text-muted-foreground">
+                <p key={m} className="text-xs text-muted-foreground">
                   {m}
                 </p>
               ))}
@@ -180,7 +180,7 @@ function HealthToolCard(props: ToolCallMessagePartProps) {
                 <span className="text-muted-foreground">/100</span>
               </p>
               <span
-                className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
                   bandClasses[band] ?? "bg-muted text-muted-foreground"
                 }`}
               >
@@ -200,7 +200,7 @@ function HealthToolCard(props: ToolCallMessagePartProps) {
                         {c.has_data === false ? "Sem dados" : `${num(c.score)}/100`}
                       </span>
                     </div>
-                    <p className="text-[10px] text-muted-foreground">{str(c.explanation)}</p>
+                    <p className="text-xs text-muted-foreground">{str(c.explanation)}</p>
                   </li>
                 ))}
               </ul>
@@ -237,7 +237,7 @@ function SimulationToolCard(props: ToolCallMessagePartProps) {
           <div className="space-y-2">
             {keys.length > 0 ? (
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-[11px]">
+                <table className="w-full text-left text-xs">
                   <thead className="text-muted-foreground">
                     <tr>
                       <th className="pb-1 font-medium">Estratégia</th>
@@ -270,7 +270,7 @@ function SimulationToolCard(props: ToolCallMessagePartProps) {
             ) : (
               <p className="text-muted-foreground">Nenhuma dívida ativa para simular.</p>
             )}
-            <div className="space-y-0.5 text-[11px] text-muted-foreground">
+            <div className="space-y-0.5 text-xs text-muted-foreground">
               {extraRequested > 0 && (
                 <p>
                   Aporte extra: solicitado {formatBRL(extraRequested)}, usado{" "}
@@ -296,7 +296,7 @@ function SimulationToolCard(props: ToolCallMessagePartProps) {
               )}
             </div>
             {alert && (
-              <p className="flex items-start gap-1.5 rounded-lg bg-amber-soft px-2 py-1.5 text-[11px] text-amber-foreground">
+              <p className="flex items-start gap-1.5 rounded-lg bg-amber-soft px-2 py-1.5 text-xs text-amber-foreground">
                 <AlertTriangle className="mt-0.5 size-3 shrink-0" aria-hidden="true" />
                 {alert}
               </p>
@@ -322,7 +322,7 @@ function CashflowToolCard(props: ToolCallMessagePartProps) {
         const firstNegative = str(d.first_negative_date);
         return (
           <div className="space-y-2">
-            <div className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
+            <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
               <span>Próximos {days} dias</span>
               <span>
                 Final:{" "}
@@ -348,7 +348,7 @@ function CashflowToolCard(props: ToolCallMessagePartProps) {
                 })}
               </div>
             )}
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Menor saldo:{" "}
               <span className="font-medium text-foreground">
                 {formatBRL(num(d.lowest_balance_cents))}
@@ -356,7 +356,7 @@ function CashflowToolCard(props: ToolCallMessagePartProps) {
               em {formatDateBR(str(d.lowest_balance_date))}
             </p>
             {firstNegative && (
-              <p className="rounded-lg bg-destructive/10 px-2 py-1.5 text-[11px] font-medium text-destructive">
+              <p className="rounded-lg bg-destructive/10 px-2 py-1.5 text-xs font-medium text-destructive">
                 {num(d.starting_balance_cents) < 0 || firstNegative <= str(d.from)
                   ? "Seu saldo está negativo"
                   : `Seu saldo pode ficar negativo em ${formatDateBR(firstNegative)}`}
@@ -379,7 +379,7 @@ function SpendingToolCard(props: ToolCallMessagePartProps) {
         const to = str(d.to);
         return (
           <div className="space-y-2">
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               {from && to
                 ? `${formatDateBR(from)} a ${formatDateBR(to)}`
                 : "Período atual"}{" "}
@@ -403,7 +403,7 @@ function SpendingToolCard(props: ToolCallMessagePartProps) {
                           {formatBRL(num(it.total_cents))}
                         </span>
                       </div>
-                      <div className="flex items-center justify-between gap-2 text-[10px] text-muted-foreground">
+                      <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
                         <span>{formatPercent(num(it.share_pct))} do total</span>
                         <span className={change !== null && change > 0 ? "text-destructive" : ""}>
                           {change === null
@@ -447,7 +447,7 @@ function ListToolCard({
         return (
           <div className="space-y-1.5">
             {unread !== null && unread > 0 && (
-              <p className="text-[11px] text-muted-foreground">{unread} não lido(s)</p>
+              <p className="text-xs text-muted-foreground">{unread} não lido(s)</p>
             )}
             {items.length === 0 ? (
               <p className="text-muted-foreground">{emptyText}</p>
@@ -480,7 +480,7 @@ function DebtsToolCard(props: ToolCallMessagePartProps) {
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">
             <p className="truncate font-medium">{str(d.name)}</p>
-            <p className="truncate text-[10px] text-muted-foreground">
+            <p className="truncate text-xs text-muted-foreground">
               {[str(d.creditor), str(d.status) === "settled" ? "Quitada" : "Ativa"]
                 .filter(Boolean)
                 .join(" · ")}
@@ -507,7 +507,7 @@ function FutureIncomesToolCard(props: ToolCallMessagePartProps) {
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">
             <p className="truncate font-medium">{str(f.description)}</p>
-            <p className="truncate text-[10px] text-muted-foreground">
+            <p className="truncate text-xs text-muted-foreground">
               {formatDateBR(str(f.expected_on))} ·{" "}
               {debtStatusLabels[str(f.status)] ?? str(f.status)}
             </p>
@@ -536,14 +536,14 @@ function AlertsToolCard(props: ToolCallMessagePartProps) {
             <div className="flex items-center justify-between gap-2">
               <p className="truncate font-medium">{str(a.title)}</p>
               <span
-                className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${
+                className={`shrink-0 rounded-full px-1.5 py-0.5 text-xs font-semibold ${
                   severityClasses[severity] ?? "bg-muted text-muted-foreground"
                 }`}
               >
                 {severityLabels[severity] ?? severity}
               </span>
             </div>
-            <p className="line-clamp-2 text-[10px] text-muted-foreground">{str(a.body)}</p>
+            <p className="line-clamp-2 text-xs text-muted-foreground">{str(a.body)}</p>
           </div>
         );
       }}
@@ -570,7 +570,7 @@ function CardsToolCard(props: ToolCallMessagePartProps) {
               </span>
             </div>
             {invoices.slice(0, 2).map((inv, i) => (
-              <p key={i} className="text-[10px] text-muted-foreground">
+              <p key={i} className="text-xs text-muted-foreground">
                 Fatura com vencimento {formatDateBR(str(inv.due_date))}:{" "}
                 <span className="font-medium text-foreground">
                   {formatBRL(num(inv.outstanding_cents))} em aberto
@@ -593,31 +593,31 @@ function PanoramaToolCard(props: ToolCallMessagePartProps) {
           <div className="space-y-2">
             <dl className="grid grid-cols-2 gap-2">
               <div>
-                <dt className="text-[10px] text-muted-foreground">Saldo em contas</dt>
+                <dt className="text-xs text-muted-foreground">Saldo em contas</dt>
                 <dd className="font-semibold tabular-nums">
                   {formatBRL(num(d.balance_total_cents))}
                 </dd>
               </div>
               <div>
-                <dt className="text-[10px] text-muted-foreground">Dívidas ativas</dt>
+                <dt className="text-xs text-muted-foreground">Dívidas ativas</dt>
                 <dd className="font-semibold tabular-nums">
                   {formatBRL(num(d.debts_active_total_cents))}
                 </dd>
               </div>
               <div>
-                <dt className="text-[10px] text-muted-foreground">Receitas do mês</dt>
+                <dt className="text-xs text-muted-foreground">Receitas do mês</dt>
                 <dd className="font-semibold tabular-nums">
                   {formatBRL(num(summary.income_cents))}
                 </dd>
               </div>
               <div>
-                <dt className="text-[10px] text-muted-foreground">Despesas do mês</dt>
+                <dt className="text-xs text-muted-foreground">Despesas do mês</dt>
                 <dd className="font-semibold tabular-nums">
                   {formatBRL(num(summary.expense_cents))}
                 </dd>
               </div>
             </dl>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Saldo do mês:{" "}
               <span className="font-medium text-foreground">
                 {formatBRL(num(summary.net_cents))}
@@ -647,7 +647,7 @@ function MovementsToolCard(props: ToolCallMessagePartProps) {
                   <li key={str(m.id) || i} className="flex items-center justify-between gap-2 py-1">
                     <div className="min-w-0">
                       <p className="truncate font-medium">{str(m.description)}</p>
-                      <p className="truncate text-[10px] text-muted-foreground">
+                      <p className="truncate text-xs text-muted-foreground">
                         {formatDateBR(str(m.occurred_on))}
                         {str(m.category) ? ` · ${str(m.category)}` : ""}
                       </p>

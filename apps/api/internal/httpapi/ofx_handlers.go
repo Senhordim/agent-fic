@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/google/uuid"
 
@@ -222,7 +223,9 @@ func (s *Server) handleOFXPreview(w http.ResponseWriter, r *http.Request, ac aut
 		if suggested != uuid.Nil {
 			suggestedJSON = suggested.String()
 		}
+		displayTitle, displaySubtitle := finance.DisplayBankDescription(e.Description)
 		entriesOut = append(entriesOut, map[string]any{
+			"display_title": displayTitle, "display_subtitle": displaySubtitle,
 			"index": i, "fitid": e.FitID, "trntype": e.TRNType,
 			"occurred_on": finance.FormatDate(e.OccurredOn), "amount_cents": e.AmountCents,
 			"kind": e.Kind, "description": e.Description, "memo": e.Memo, "name": e.Name,
@@ -362,4 +365,17 @@ func (s *Server) handleOFXImport(w http.ResponseWriter, r *http.Request, ac auth
 		return
 	}
 	writeJSON(w, http.StatusOK, res)
+}
+
+func (s *Server) handleOFXLastImport(w http.ResponseWriter, r *http.Request, ac authCtx) {
+	last, err := store.LastOFXImportAt(r.Context(), s.pool, *ac.HouseholdID)
+	if err != nil {
+		s.internalError(w, r, err)
+		return
+	}
+	var lastJSON any
+	if last != nil {
+		lastJSON = last.UTC().Format(time.RFC3339)
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"last_imported_at": lastJSON})
 }

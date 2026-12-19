@@ -13,7 +13,8 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { ApiError, browserApi } from "@/lib/api";
 import type { Member } from "@/lib/types";
 
@@ -21,11 +22,20 @@ function roleLabel(role: string) {
   return role === "owner" ? "Dono(a)" : "Membro";
 }
 
+function initials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  return ((parts[0]?.[0] ?? "") + (parts.length > 1 ? parts[parts.length - 1]?.[0] ?? "" : "")).toUpperCase() || "U";
+}
+
 export function MembersCard({
+  householdName,
+  currentRole,
   members,
   canRemove,
   currentUserId,
 }: {
+  householdName: string;
+  currentRole: string;
   members: Member[];
   canRemove: boolean;
   currentUserId: string;
@@ -59,17 +69,36 @@ export function MembersCard({
 
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>Membros</CardTitle>
+      <CardHeader className="space-y-1">
+        <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+          <h2 className="min-w-0 truncate font-display text-lg font-bold">{householdName}</h2>
+          <Badge variant={currentRole === "owner" ? "amber" : "outline"}>{roleLabel(currentRole)}</Badge>
+        </div>
+        <p className="text-sm text-muted-foreground">
+          Você é{" "}
+          <span data-testid="my-role" className="font-medium text-foreground">
+            {roleLabel(currentRole)}
+          </span>{" "}
+          da casa · {members.length} {members.length === 1 ? "membro" : "membros"}
+        </p>
       </CardHeader>
       <CardContent className="space-y-2">
         <ul className="divide-y">
           {members.map((m) => (
-            <li key={m.id} className="flex items-center justify-between gap-2 py-3">
-              <div className="min-w-0">
-                <p className="truncate font-medium">{m.name}</p>
-                <p className="truncate text-xs text-muted-foreground">{m.email}</p>
-                <p className="text-xs text-muted-foreground">{roleLabel(m.role)}</p>
+            <li key={m.id} className="flex min-w-0 items-center justify-between gap-3 py-3">
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-soft text-sm font-semibold text-brand-text" aria-hidden="true">
+                  {initials(m.name)}
+                </span>
+                <div className="min-w-0">
+                  <p className="flex flex-wrap items-center gap-2">
+                    <span className="truncate text-sm font-medium">{m.name}</span>
+                    <Badge variant={m.role === "owner" ? "amber" : "outline"} aria-label={`Papel: ${roleLabel(m.role)}`}>
+                      {roleLabel(m.role)}
+                    </Badge>
+                  </p>
+                  <p className="truncate text-xs text-muted-foreground">{m.email}</p>
+                </div>
               </div>
               {canRemove && m.id !== currentUserId && (
                 <Button

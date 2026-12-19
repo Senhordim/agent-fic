@@ -5,7 +5,6 @@ import { LogoutButton } from "@/components/auth/logout-button";
 import { InviteCard } from "@/components/household/invite-card";
 import { MembersCard } from "@/components/household/members-card";
 import { PrivacyDataCard } from "@/components/household/privacy-data-card";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { PageHeader } from "@/components/shell/page-header";
 
 export const dynamic = "force-dynamic";
@@ -46,20 +45,9 @@ export default async function CasaPage() {
         title="Casa"
         description="Membros, convite, privacidade e dados da família."
       />
-      <Card>
-        <CardHeader className="space-y-1">
-          <h2 className="text-base font-semibold">{current.household.name}</h2>
-          <p className="text-sm text-muted-foreground">
-            Você é{" "}
-            <span data-testid="my-role" className="font-medium text-foreground">
-              {isOwner ? "Dono(a)" : "Membro"}
-            </span>{" "}
-            da casa.
-          </p>
-        </CardHeader>
-        <CardContent />
-      </Card>
       <MembersCard
+        householdName={current.household.name}
+        currentRole={current.household.role}
         members={current.members}
         canRemove={isOwner}
         currentUserId={me.user.id}

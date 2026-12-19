@@ -7,7 +7,7 @@ test("sessão expirada em navegação client-side redireciona para /entrar", asy
   await page.waitForLoadState("networkidle");
   await page.context().clearCookies();
 
-  await page.getByRole("navigation").getByRole("link", { name: "Configurações" }).click();
+  await page.getByRole("navigation").getByRole("link", { name: "Mais" }).click();
   await expect(page).toHaveURL(/\/mais$/);
   await page.getByRole("link", { name: /Contas bancárias/ }).click();
   await expect(page).toHaveURL(/\/entrar$/);
@@ -20,7 +20,7 @@ test("casa apagada em outra aba leva para /onboarding ao navegar", async ({ page
   const del = await page.request.delete("/api/v1/households");
   expect(del.status()).toBe(204);
 
-  await page.getByRole("navigation").getByRole("link", { name: "Configurações" }).click();
+  await page.getByRole("navigation").getByRole("link", { name: "Mais" }).click();
   await expect(page).toHaveURL(/\/mais$/);
   await page.getByRole("link", { name: /Contas bancárias/ }).click();
   await expect(page).toHaveURL(/\/onboarding$/);
