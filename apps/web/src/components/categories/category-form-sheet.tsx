@@ -146,7 +146,7 @@ export function CategoryFormSheet({
                   aria-pressed={color === c}
                   onClick={() => setColor(c)}
                   className={cn(
-                    "size-9 rounded-full ring-offset-2 ring-offset-background",
+                    "size-11 rounded-full ring-offset-2 ring-offset-background",
                     color === c ? "ring-2 ring-ring" : "",
                   )}
                   style={{ backgroundColor: c }}

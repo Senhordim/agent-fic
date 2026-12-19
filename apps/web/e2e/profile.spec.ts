@@ -69,6 +69,7 @@ test("perfil: dono reseta a casa mantendo login e depois exclui a conta", async 
   await page.waitForLoadState("networkidle");
   await page.getByRole("button", { name: "Resetar conta" }).click();
   await expect(page.getByRole("alertdialog")).toContainText("Resetar conta?");
+  await page.getByLabel(/Digite o nome da casa para confirmar/).fill("Casa Reset Perfil");
   await page.getByRole("button", { name: "Resetar conta definitivamente" }).click();
   await expect(page.getByRole("main").getByText(/Conta resetada/)).toBeVisible();
   await expect
@@ -92,6 +93,7 @@ test("perfil: dono reseta a casa mantendo login e depois exclui a conta", async 
 
   await page.getByRole("button", { name: "Excluir minha conta" }).click();
   await expect(page.getByRole("alertdialog")).toContainText("Excluir minha conta?");
+  await page.getByLabel(/Digite o nome da casa para confirmar/).fill("Casa Reset Perfil");
   await page.getByRole("button", { name: "Excluir conta definitivamente" }).click();
   await expect(page).toHaveURL(/\/entrar$/);
   expect((await page.request.get("/api/v1/me")).status()).toBe(401);
@@ -128,6 +130,7 @@ test("perfil: membro vê resetar indisponível e pode excluir a própria conta",
     ).toBeVisible();
 
     await page2.getByRole("button", { name: "Excluir minha conta" }).click();
+    await page2.getByLabel(/Digite o nome da casa para confirmar/).fill("Casa Perfil Membro");
     await page2.getByRole("button", { name: "Excluir conta definitivamente" }).click();
     await expect(page2).toHaveURL(/\/entrar$/);
 

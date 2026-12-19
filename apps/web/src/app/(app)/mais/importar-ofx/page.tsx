@@ -8,9 +8,10 @@ import { PageHeader } from "@/components/shell/page-header";
 export const dynamic = "force-dynamic";
 
 export default async function ImportarOfxPage() {
-  const [accounts, categories] = await Promise.all([
+  const [accounts, categories, lastImport] = await Promise.all([
     appApi<{ items: BankAccount[] }>("/v1/bank-accounts"),
     appApi<{ items: Category[] }>("/v1/categories?include_archived=false"),
+    appApi<{ last_imported_at: string | null }>("/v1/ofx/last-import"),
   ]);
   return (
     <div className="space-y-4 px-4 py-5 md:px-6 md:py-8 lg:px-8">
@@ -25,7 +26,7 @@ export default async function ImportarOfxPage() {
         title="Importar extrato"
         description="Importe o extrato da conta bancária, revise a conciliação com o que já existe e confirme. Valores e datas vêm direto do arquivo; a IA só sugere categorias."
       />
-      <ImportOfxView accounts={accounts.items} categories={categories.items} />
+      <ImportOfxView accounts={accounts.items} categories={categories.items} lastImportedAt={lastImport.last_imported_at} />
     </div>
   );
 }

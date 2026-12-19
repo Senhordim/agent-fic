@@ -894,6 +894,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/ofx/last-import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Data do último extrato importado */
+        get: operations["getOFXLastImport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/ofx/import": {
         parameters: {
             query?: never;
@@ -1414,6 +1431,14 @@ export interface components {
             balance_updates: components["schemas"]["DebtBalanceUpdate"][];
             payments: components["schemas"]["Transaction"][];
         };
+        MovementSummary: {
+            /** Format: int64 */
+            income_cents: number;
+            /** Format: int64 */
+            expense_cents: number;
+            /** Format: int64 */
+            net_cents: number;
+        };
         Movement: {
             /** @enum {string} */
             entry_type: "transaction" | "purchase";
@@ -1424,6 +1449,8 @@ export interface components {
             /** @enum {string} */
             classification: "income" | "expense" | "investment" | "transfer";
             description: string;
+            display_title?: string;
+            display_subtitle?: string;
             /** Format: int64 */
             amount_cents: number;
             /** Format: date */
@@ -1826,6 +1853,8 @@ export interface components {
             /** @enum {string} */
             kind: "income" | "expense";
             description: string;
+            display_title?: string;
+            display_subtitle?: string;
             memo: string;
             name: string;
             /** @enum {string} */
@@ -3504,6 +3533,7 @@ export interface operations {
                 bank_account_id?: string;
                 credit_card_id?: string;
                 search?: components["parameters"]["Search"];
+                uncategorized?: string;
                 limit?: components["parameters"]["Limit"];
                 cursor?: components["parameters"]["Cursor"];
             };
@@ -3522,6 +3552,7 @@ export interface operations {
                     "application/json": {
                         items: components["schemas"]["Movement"][];
                         next_cursor: string | null;
+                        summary: components["schemas"]["MovementSummary"];
                     };
                 };
             };
@@ -4006,6 +4037,31 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
+        };
+    };
+    getOFXLastImport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Último extrato importado */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        last_imported_at: string | null;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
         };
     };
     importOFX: {

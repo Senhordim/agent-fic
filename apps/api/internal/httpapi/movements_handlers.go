@@ -15,7 +15,10 @@ func movementToJSON(m store.Movement) map[string]any {
 	if m.Category != nil {
 		cat = categoryToJSON(*m.Category)
 	}
+	displayTitle, displaySubtitle := finance.DisplayBankDescription(m.Description)
 	return map[string]any{
+		"display_title":     displayTitle,
+		"display_subtitle":  displaySubtitle,
 		"entry_type":        m.EntryType,
 		"id":                m.ID.String(),
 		"kind":              m.Kind,
@@ -90,9 +93,22 @@ func (s *Server) handleListMovements(w http.ResponseWriter, r *http.Request, ac 
 		s.internalError(w, r, err)
 		return
 	}
+	totals, err := store.MovementTotals(r.Context(), s.pool, *ac.HouseholdID, f)
+	if err != nil {
+		s.internalError(w, r, err)
+		return
+	}
 	var nextVal any
 	if next != "" {
 		nextVal = next
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"items": movementsToJSON(items), "next_cursor": nextVal})
+	writeJSON(w, http.StatusOK, map[string]any{
+		"items":       movementsToJSON(items),
+		"next_cursor": nextVal,
+		"summary": map[string]any{
+			"income_cents":  totals.IncomeCents,
+			"expense_cents": totals.ExpenseCents,
+			"net_cents":     totals.NetCents,
+		},
+	})
 }

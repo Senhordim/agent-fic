@@ -38,6 +38,8 @@ const menuItems: { step: Step; label: string; description: string; icon: LucideI
   { step: "debt", label: "Dívida", description: "Declarar dívida", icon: ReceiptText },
 ];
 
+const LAST_STEP_KEY = "fd-last-quick-add-step";
+
 const titles: Record<Exclude<Step, "menu">, string> = {
   expense: "Nova despesa",
   income: "Nova receita",
@@ -57,6 +59,19 @@ export function QuickAddSheet({
   const router = useRouter();
   const [step, setStep] = useState<Step>("menu");
   const [formKey, setFormKey] = useState(0);
+  const [lastStep, setLastStep] = useState<Step | null>(() => {
+    if (typeof window === "undefined") return null;
+    try {
+      const stored = window.localStorage.getItem(LAST_STEP_KEY);
+      return stored && menuItems.some((item) => item.step === stored) ? (stored as Step) : null;
+    } catch {
+      return null;
+    }
+  });
+
+  const orderedMenu = lastStep
+    ? [...menuItems].sort((a, b) => (a.step === lastStep ? -1 : b.step === lastStep ? 1 : 0))
+    : menuItems;
 
   function changeOpen(next: boolean) {
     if (!next) setStep("menu");
@@ -65,6 +80,14 @@ export function QuickAddSheet({
   function select(next: Step) {
     setFormKey((k) => k + 1);
     setStep(next);
+    if (next !== "menu") {
+      setLastStep(next);
+      try {
+        window.localStorage.setItem(LAST_STEP_KEY, next);
+      } catch {
+        // localStorage indisponível
+      }
+    }
   }
   function done() {
     setStep("menu");
@@ -96,7 +119,7 @@ export function QuickAddSheet({
 
         {step === "menu" ? (
           <ul className="space-y-2 pb-2">
-            {menuItems.map(({ step: s, label, description, icon: Icon }) => (
+            {orderedMenu.map(({ step: s, label, description, icon: Icon }) => (
               <li key={s}>
                 <button
                   type="button"
@@ -108,7 +131,10 @@ export function QuickAddSheet({
                   </span>
                   <span className="flex-1">
                     <span className="block text-sm font-medium">{label}</span>
-                    <span className="block text-xs text-muted-foreground">{description}</span>
+                    <span className="block text-xs text-muted-foreground">
+                      {description}
+                      {lastStep === s ? " · último usado" : ""}
+                    </span>
                   </span>
                 </button>
               </li>

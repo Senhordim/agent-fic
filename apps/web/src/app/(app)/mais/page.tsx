@@ -96,11 +96,14 @@ export default function MaisPage() {
       <PageHeader
         eyebrow="Central de gestão"
         title="Configurações"
-        description="Gerencie sua conta, a casa e as ferramentas financeiras do dia a dia."
+        description="Gerencie sua conta, a casa e a privacidade dos seus dados."
       />
       <div className="space-y-7">
-        {groups.map((group) => (
-          <section key={group.title} className="space-y-3">
+        {groups.map((group, index) => (
+          <section
+            key={group.title}
+            className={index === 1 ? "space-y-3 md:hidden" : "space-y-3"}
+          >
             <h2 className="text-eyebrow">{group.title}</h2>
             <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
               {group.links.map(({ href, label, description, icon: Icon }) => (

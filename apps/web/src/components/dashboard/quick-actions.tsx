@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CalendarClock, Sparkles, Upload } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
 
 const actions = [
   {
@@ -21,23 +22,19 @@ const actions = [
 
 export function QuickActions() {
   return (
-    <section aria-labelledby="quick-actions-title" data-testid="quick-actions">
+    <section aria-labelledby="quick-actions-title" data-testid="quick-actions" className="min-w-0">
       <h2 id="quick-actions-title" className="sr-only">
         Ações rápidas
       </h2>
-      <ul className="grid grid-cols-3 gap-2 sm:gap-3 md:max-w-2xl">
+      <ul className="flex flex-wrap gap-2">
         {actions.map(({ label, icon: Icon, href }) => (
           <li key={label}>
             <Link
               href={href}
-              className="group flex w-full min-w-0 flex-col items-center gap-2 rounded-lg p-2 transition-colors hover:bg-card"
+              className={buttonVariants({ variant: "secondary", size: "default", className: "min-w-0" })}
             >
-              <span className="flex size-12 items-center justify-center rounded-full border border-border bg-brand-soft text-brand-text transition-colors group-hover:bg-brand group-hover:text-white">
-                <Icon className="size-5" aria-hidden="true" />
-              </span>
-              <span className="text-center text-[11px] leading-tight font-medium text-foreground sm:text-xs">
-                {label}
-              </span>
+              <Icon className="size-4" aria-hidden="true" />
+              {label}
             </Link>
           </li>
         ))}
