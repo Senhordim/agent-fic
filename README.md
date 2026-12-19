@@ -1,18 +1,216 @@
 # Finanças Domésticas — AI-First
 
-Sistema financeiro doméstico mobile-first (PWA) com agente especialista.
+Sistema financeiro doméstico **mobile-first** (PWA) com um **agente especialista** que
+analisa os dados reais da casa, monta estratégia de quitação de dívidas e avisa
+quando a saúde financeira pede atenção.
 
-- Frontend: `apps/web` (Next.js + assistant-ui + AI SDK + shadcn/ui)
-- Backend: `apps/api` (Go + Postgres)
-- Infra: Fly.io (`gru`), dois apps: `financas-web` (público) e `financas-api` (rede privada)
+> **Status:** Fase 1 (fundação, auth, casa/convites, deploy) concluída e no ar no
+> Fly.io. Fases 2–5 (núcleo financeiro, inteligência determinística, agente,
+> polimento) têm plano próprio a partir da spec.
 
-## Documentos
+- **Produção:** https://financas-domestica-web.fly.dev
+- **Banco:** Neon Postgres em São Paulo (`sa-east-1`), branch `production`
+- **Foco do produto:** registrar o dia a dia sem atrito e transformar os dados em
+  análise e ação confiável — **os números nunca vêm do LLM**: cálculo é
+  determinístico no Go; o LLM só consulta ferramentas e explica.
 
-- Design: `docs/superpowers/specs/2026-12-18-financas-domesticas-design.md`
-- Plano Fase 1: `docs/superpowers/plans/2026-12-18-fase-1-fundacao-deploy.md`
-- Deploy: `docs/deploy.md`
+## Arquitetura
 
-## Comandos
+```
+┌──────────────┐   HTTPS    ┌──────────────────────────┐  rede 6PN  ┌────────────────────┐
+│ PWA (React)  │ ─────────▶ │ web · Next.js (público)  │ ─────────▶ │ api · Go (interno) │
+│ mobile-first │  mesmo     │ UI + SSR + /api/chat     │  /v1/*     │ auth, casa,        │
+└──────────────┘  domínio   │ rewrite /api/v1 → api    │  cookie    │ ledger, dívidas,   │
+                            └──────────────────────────┘            │ analytics, alertas │
+                                                                     └─────────┬──────────┘
+                                                                               │
+                                                                               ▼
+                                                                         Neon Postgres
+```
 
-- `make run-api` — sobe a API Go local (`DATABASE_URL` default local)
-- `make test-api` — roda os testes Go
+- **`apps/web`** — Next.js (App Router, `output: standalone`) + TypeScript strict +
+  Tailwind CSS + shadcn/ui. Faz a UI, o SSR autenticado (repassa o cookie para a
+  API interna) e o proxy same-origin `/api/v1/*`. Receberá o chat (assistant-ui +
+  AI SDK + OpenRouter) na Fase 4.
+- **`apps/api`** — Go (`net/http`, `pgx/v5`, `goose` embutido, `argon2id`),
+  **sem IP público** (só rede privada `financas-domestica-api.internal:8080`).
+  Dona do domínio e do banco. `cmd/migrate` roda no `release_command` do deploy.
+- **Banco** — Postgres gerenciado na região de São Paulo. Em produção a API usa a
+  connection string direta (`DATABASE_URL_UNPOOLED` do Neon).
+- **Deploy** — Fly.io, região `gru`, uma máquina por app:
+  `financas-domestica-api` (interno) e `financas-domestica-web` (público).
+  Push na `main` com CI verde → GitHub Actions deploya API (com migrações) e Web.
+
+### Decisões de segurança e privacidade
+
+- Senhas com **argon2id** (`m=64MiB, t=3, p=2`); sessões opacas de 32 bytes com
+  apenas SHA-256 no banco; TTL 30 dias renovado ao usar.
+- Cookie de sessão `HttpOnly`, `SameSite=Lax`, `Path=/`; em produção `Secure` e
+  prefixo `__Host-` (`__Host-fd_session`).
+- Rate limit de login por e-mail (10 falhas / 15 min) e do chat na Fase 4; corpo
+  JSON limitado a 1 MiB; erros sempre no envelope `{"error":{"code","message"}}`.
+- Isolamento por household em todas as consultas; acesso cruzado responde 404/403.
+- API sem IP público; banco acessível só pela rede privada / TLS; segredos só em
+  `fly secrets` e GitHub Secrets; logs sem PII nem valores financeiros.
+- Agente (Fase 4) será somente leitura, com números vindos de ferramentas
+  determinísticas; nenhuma escrita sem confirmação do usuário.
+
+## Stack
+
+| Camada | Tecnologia |
+|---|---|
+| Frontend | React 19, Next.js 16 (App Router), TypeScript strict, Tailwind CSS 4, shadcn/ui (Base UI) |
+| Agente (Fase 4) | assistant-ui, Vercel AI SDK v7, `@openrouter/ai-sdk-provider`, OpenRouter |
+| Backend | Go 1.26+, `net/http`, `pgx/v5`, `goose` (migrações embutidas), `argon2id` |
+| Banco | Postgres (Neon em `sa-east-1` em produção; Postgres 17 no Docker local em `55432`) |
+| Testes | `go test -race`, Playwright (viewport mobile 390×844), golangci-lint v2 |
+| Infra | Docker multi-stage, Fly.io (`gru`), GitHub Actions |
+
+## Estrutura do repositório
+
+```
+apps/
+  api/                    módulo Go "agentfic/api"
+    cmd/api/              servidor HTTP
+    cmd/migrate/          runner de migrações (up | down | status)
+    internal/{auth,config,httpapi,store,testutil}/
+    migrations/           SQL do goose embutido no binário
+    openapi.yaml          contrato OpenAPI 3.1 (fonte dos tipos TS)
+    Dockerfile, fly.toml
+  web/                    projeto pnpm autocontido (lockfile próprio)
+    src/app/              rotas: /, /entrar, /criar-conta, /onboarding, /inicio, /healthz
+    src/components/       auth, household, ui (shadcn)
+    src/lib/              api.ts (browser), api-server.ts (SSR), api-types.ts (gerado)
+    e2e/                  auth.spec.ts, household.spec.ts
+    Dockerfile, fly.toml, playwright.config.ts
+scripts/e2e.sh            orquestra Postgres + API + Web + Playwright
+docs/
+  deploy.md               passo a passo de deploy e operação no Fly/Neon
+  superpowers/specs/      design do produto (spec)
+  superpowers/plans/      planos de implementação por fase
+docker-compose.yml        Postgres 17 local (porta 55432)
+neon.ts, package.json     vínculo do projeto Neon (via `neon init`)
+Makefile                  atalhos de desenvolvimento
+```
+
+## Rodando localmente
+
+Pré-requisitos: Go 1.26+, Node 22+, pnpm 10, Docker (para o Postgres local),
+`psql` opcional.
+
+```bash
+make db-up          # sobe o Postgres local (localhost:55432; user/pass/db: financas)
+make migrate-up     # aplica as migrações
+make run-api        # API Go em http://localhost:8080 (healthz, readyz, /v1/*)
+
+make web-install    # instala dependências da web
+make web-dev        # Next.js em http://localhost:3000 (rewrite /api/v1 → :8080)
+```
+
+Crie `apps/web/.env.local` se precisar sobrescrever o alvo da API:
+
+```
+INTERNAL_API_URL=http://localhost:8080
+```
+
+### Variáveis de ambiente
+
+**API** (`apps/api`):
+
+| Variável | Default | Descrição |
+|---|---|---|
+| `DATABASE_URL` | — (obrigatória) | connection string Postgres |
+| `PORT` | `8080` | porta HTTP |
+| `APP_ENV` | `dev` | `dev` ou `production` |
+| `COOKIE_NAME` | `fd_session` | em produção precisa do prefixo `__Host-` |
+| `COOKIE_SECURE` | `false` | em produção precisa ser `true` |
+| `SESSION_TTL` | `720h` | validade da sessão |
+| `LOG_LEVEL` | `info` | `debug`/`info`/`warn`/`error` |
+
+**Web** (`apps/web`):
+
+| Variável | Default | Descrição |
+|---|---|---|
+| `INTERNAL_API_URL` | `http://localhost:8080` | URL da API (lida em build para o rewrite e em runtime no SSR) |
+
+## Testes e qualidade
+
+```bash
+make test-api      # go test ./... (integração roda com TEST_DATABASE_URL; sem ela, é skip)
+make ci            # db-up + go vet + go test -race + install + gen:api + lint + typecheck + build
+make e2e           # ./scripts/e2e.sh: banco + migrate + API + build/web + Playwright (7 testes)
+```
+
+- Testes Go de integração usam `TEST_DATABASE_URL` (o `Makefile` aponta para o
+  Postgres do compose em `localhost:55432`; em CI, service container na `5432`).
+- O Playwright local usa o **Chrome instalado** (`channel: "chrome"`); em CI
+  (`CI=true`) usa o Chromium baixado por `playwright install`. Para forçar:
+  `E2E_CHANNEL=chrome|chromium`.
+- Contrato: `pnpm --dir apps/web gen:api` regenera `src/lib/api-types.ts` a partir
+  de `apps/api/openapi.yaml`; o CI falha se houver divergência.
+
+## API — Fase 1
+
+Autenticação por cookie de sessão (ou `Authorization: Bearer <token>`). Contrato
+completo em `apps/api/openapi.yaml`.
+
+| Método | Rota | Descrição |
+|---|---|---|
+| `POST` | `/v1/auth/register` | cria conta (e-mail normalizado) e inicia sessão |
+| `POST` | `/v1/auth/login` | inicia sessão (rate limit por e-mail) |
+| `POST` | `/v1/auth/logout` | revoga a sessão e limpa o cookie |
+| `GET` | `/v1/me` | usuário autenticado e casa atual (ou `null`) |
+| `POST` | `/v1/households` | cria a casa (usuário vira owner) |
+| `GET` | `/v1/households/current` | casa atual e membros |
+| `POST` | `/v1/households/invites` | gera código de convite, uso único, 7 dias (owner) |
+| `POST` | `/v1/invites/accept` | aceita convite e entra como membro |
+| `DELETE` | `/v1/households/members/{userId}` | remove membro (owner) |
+| `DELETE` | `/v1/households` | apaga a casa em cascata (owner) |
+| `GET` | `/healthz` · `/readyz` | liveness · readiness (inclui ping no banco) |
+
+## Deploy
+
+Guia completo em [`docs/deploy.md`](docs/deploy.md). Resumo:
+
+1. Banco: Neon em `sa-east-1` (projeto `rapid-pine-02189198`, branch `production`).
+   A `DATABASE_URL_UNPOOLED` fica no `.env.local` local (ignorado pelo git) e no
+   segredo `DATABASE_URL` do app `financas-domestica-api`.
+2. Apps Fly (org `personal`, região `gru`):
+   - `financas-domestica-api` — interno, sem IPs públicos, `release_command = "/migrate up"`,
+     check `GET /readyz`.
+   - `financas-domestica-web` — público, IPv4 compartilhado + IPv6, check `GET /healthz`,
+     `build.arg`/`[env]` `INTERNAL_API_URL=http://financas-domestica-api.internal:8080`.
+3. CI/CD (`.github/workflows`):
+   - `ci.yml` (PR e push na `main`): jobs `api` (lint, vet, `go test -race` com
+     Postgres), `web` (install, `gen:api` + diff, lint, typecheck, build) e `e2e`
+     (Playwright com Chromium).
+   - `deploy.yml` (`workflow_run` do CI verde na `main`, environment `production`):
+     deploya a API (com migrações) e depois a Web.
+   - Configuração no GitHub: secret `FLY_API_TOKEN` (token de deploy da org Fly) e
+     variables `FLY_API_APP` / `FLY_WEB_APP` (fallback já aponta para os apps atuais).
+
+Smoke em produção:
+
+```bash
+curl -s https://financas-domestica-web.fly.dev/healthz          # {"status":"ok"}
+curl -s -o /dev/null -w '%{http_code}\n' https://financas-domestica-web.fly.dev/   # 307 → /entrar
+curl -s -i https://financas-domestica-web.fly.dev/api/v1/me      # 401 unauthenticated
+fly ips list -a financas-domestica-api                           # vazio (sem IP público)
+```
+
+## Roadmap (spec)
+
+| Fase | Escopo | Status |
+|---|---|---|
+| 1. Fundação & deploy | monorepo, auth/casa/convites, Postgres, Docker, Fly, CI/CD | ✅ concluída |
+| 2. Núcleo financeiro | categorias, contas, cartões e faturas, compras parceladas, lançamentos, entradas futuras, dívidas, dashboard | próximo |
+| 3. Inteligência determinística | score de saúde, fluxo de caixa, simulação de quitação (avalanche/snowball/custom), alertas + jobs | planejado |
+| 4. Agente especialista | chat assistant-ui + AI SDK + OpenRouter, ferramentas somente leitura, cards generativos, threads | planejado |
+| 5. Polimento | PWA instalável, UX mobile, a11y, LGPD (exportação/exclusão), avaliação do agente, custos | planejado |
+
+## Documentação
+
+- **Design (spec):** [`docs/superpowers/specs/2026-12-18-financas-domesticas-design.md`](docs/superpowers/specs/2026-12-18-financas-domesticas-design.md)
+- **Plano da Fase 1:** [`docs/superpowers/plans/2026-12-18-fase-1-fundacao-deploy.md`](docs/superpowers/plans/2026-12-18-fase-1-fundacao-deploy.md)
+- **Deploy e operação:** [`docs/deploy.md`](docs/deploy.md)
+- **Contrato da API:** [`apps/api/openapi.yaml`](apps/api/openapi.yaml)
