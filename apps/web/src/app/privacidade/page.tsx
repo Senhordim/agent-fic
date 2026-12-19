@@ -73,7 +73,7 @@ export default function PrivacidadePage() {
           <h2 className="font-semibold">Seus direitos (LGPD)</h2>
           <p className="text-muted-foreground">
             Você pode acessar e corrigir seus dados pelo próprio aplicativo. Em{" "}
-            <strong>Mais → Casa → Privacidade e dados</strong> é possível baixar uma
+            <strong>Configurações → Casa → Privacidade e dados</strong> é possível baixar uma
             exportação completa dos dados da casa em JSON e excluir a casa (apenas o dono)
             ou excluir a sua conta. A exclusão é definitiva e remove os dados em cascata
             (conta, casa, dados financeiros, conversas e uso do assistente). Para outras

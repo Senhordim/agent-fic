@@ -1,7 +1,9 @@
 import Link from "next/link";
+import { CreditCard as CreditCardIcon } from "lucide-react";
 import { appApi } from "@/lib/api-server";
 import type { BankAccount, CreditCard } from "@/lib/types";
-import { formatBRL } from "@/lib/format";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Money } from "@/components/ui/money";
 import { CreateCardButton } from "@/components/cards/create-card-button";
 import { PageHeader } from "@/components/shell/page-header";
 
@@ -23,9 +25,11 @@ export default async function CartoesPage() {
       />
 
       {cards.items.length === 0 ? (
-        <p className="rounded-lg border border-dashed bg-card p-5 text-sm text-muted-foreground">
-          Nenhum cartão cadastrado. Toque em “Novo cartão” para começar.
-        </p>
+        <EmptyState
+          icon={CreditCardIcon}
+          title="Nenhum cartão cadastrado"
+          description="Cadastre um cartão para acompanhar limites, faturas e compras."
+        />
       ) : (
         <ul className="space-y-2">
           {cards.items.map((c) => {
@@ -39,8 +43,9 @@ export default async function CartoesPage() {
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-sm font-semibold">{c.name}</span>
-                    <span className="text-xs text-muted-foreground tabular-nums">
-                      {formatBRL(c.used_cents)} de {formatBRL(c.limit_cents)}
+                    <span className="text-xs text-muted-foreground">
+                      <Money value={c.used_cents} tone="inherit" /> de{" "}
+                      <Money value={c.limit_cents} tone="inherit" />
                     </span>
                   </div>
                   <div className="h-2 w-full overflow-hidden rounded-full bg-muted">

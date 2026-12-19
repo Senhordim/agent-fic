@@ -1,5 +1,6 @@
 import type { Movement } from "@/lib/types";
-import { formatBRL, formatDateShort } from "@/lib/format";
+import { formatDateShort } from "@/lib/format";
+import { Money } from "@/components/ui/money";
 import { parseMovementDescription } from "@/lib/movement-display";
 import { cn } from "@/lib/utils";
 import { CategoryIcon } from "@/components/movements/category-icon";
@@ -59,16 +60,13 @@ export function MovementRow({
         </span>
         <span className="block truncate text-xs text-muted-foreground">{subtitle}</span>
       </span>
-      <span
+      <Money
+        value={isIncome ? movement.amount_cents : -movement.amount_cents}
+        sign="always"
+        tone={isIncome ? "positive" : "negative"}
         data-testid="movement-amount"
-        className={cn(
-          "shrink-0 text-sm font-semibold tabular-nums whitespace-nowrap",
-          isIncome ? "text-brand-text" : "text-destructive",
-        )}
-      >
-        {isIncome ? "+ " : "- "}
-        {formatBRL(movement.amount_cents)}
-      </span>
+        className="shrink-0 text-sm font-semibold"
+      />
     </>
   );
 

@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Pencil, Plus } from "lucide-react";
+import { Pencil, Plus, Tags } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Category } from "@/lib/types";
 import { CategoryFormSheet } from "@/components/categories/category-form-sheet";
 
 import { PageHeader } from "@/components/shell/page-header";
+import { EmptyState } from "@/components/ui/empty-state";
 export function CategoriesView({ categories }: { categories: Category[] }) {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Category | null>(null);
@@ -42,9 +43,12 @@ export function CategoriesView({ categories }: { categories: Category[] }) {
         <section key={g.kind} className="space-y-2">
           <h2 className="text-sm font-semibold">{g.label}</h2>
           {g.items.length === 0 ? (
-            <p className="rounded-lg border border-dashed bg-card p-4 text-xs text-muted-foreground">
-              Nenhuma categoria de {g.label.toLowerCase()}.
-            </p>
+            <EmptyState
+              icon={Tags}
+              title={`Nenhuma categoria de ${g.label.toLowerCase()}`}
+              description="Crie uma categoria para classificar seus lançamentos."
+              className="p-5"
+            />
           ) : (
             <ul className="divide-y overflow-hidden rounded-lg border bg-card shadow-card dark:shadow-none">
               {g.items.map((c) => (

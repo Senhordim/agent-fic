@@ -121,7 +121,7 @@ export function ProjectionCard({
           </p>
           <Link
             href="/mais/entradas-futuras"
-            className={buttonVariants({ variant: "brand", size: "default" })}
+            className={buttonVariants({ variant: "default", size: "default" })}
           >
             Cadastrar entradas futuras
           </Link>

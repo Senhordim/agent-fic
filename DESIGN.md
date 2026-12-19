@@ -266,6 +266,18 @@ Card clicável (grid de 4 colunas): círculo de 48px `brand-soft` + ícone + ró
 
 Ícone em círculo · título `foreground` · data `muted-foreground` · valor à direita (`destructive` despesa, `brand` receita), `tabular-nums`.
 
+### Money
+
+`<Money value sign tone />` — valor em centavos com `tabular-nums`, sinal opcional (`auto`/`always`/`never`) e cor por sinal (`auto`: negativo em `destructive`; `positive`: `brand-text`; `inherit` para superfícies coloridas). Substitui formatações ad hoc de BRL em Home, Contas e Movimentos para garantir consistência de sinal e contraste.
+
+### EmptyState
+
+`<EmptyState icon title description action />` — cartão tracejado com círculo `brand-soft`, ícone lucide, título, descrição e ação opcional. Usado em Cartões, Dívidas, Entradas futuras, Contas, Categorias e Movimentos.
+
+### ErrorState
+
+`<ErrorState message onRetry />` — bloco `destructive/10` com ícone, mensagem e botão "Tentar novamente". Usado em listas carregadas no cliente (ex.: Movimentos) e no `error.tsx` do segmento `(app)`.
+
 ### Badge
 
 `default` (brand-soft) · `success` (texto brand-text) · `amber` (amber-soft + amber-foreground) · `destructive` · `outline`. Raio `pill` para variações (+12%) e `sm` para tags.
