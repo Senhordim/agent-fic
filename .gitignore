@@ -10,3 +10,7 @@ coverage/
 playwright-report/
 test-results/
 .neon
+
+# Arquivos reais de extrato (não versionar dados financeiros)
+*.ofx
+docs/Extrato-*
