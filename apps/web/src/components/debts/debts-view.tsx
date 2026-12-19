@@ -1,0 +1,100 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { ChevronRight, Plus } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { formatBRL } from "@/lib/format";
+import type { Debt } from "@/lib/types";
+import { DebtFormSheet } from "@/components/debts/debt-form-sheet";
+
+export const debtKindLabels: Record<string, string> = {
+  loan: "Empréstimo",
+  financing: "Financiamento",
+  personal: "Pessoal",
+  revolving: "Rotativo",
+  other: "Outro",
+};
+
+export function formatRate(bps: number | null): string | null {
+  if (bps == null) return null;
+  return `${new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 }).format(bps / 100)}% a.m.`;
+}
+
+function DebtItem({ debt }: { debt: Debt }) {
+  const rate = formatRate(debt.interest_rate_monthly_bps);
+  const subtitle = [
+    debt.creditor,
+    debtKindLabels[debt.kind] ?? debt.kind,
+    rate,
+    debt.installment_amount_cents != null ? `parcela ${formatBRL(debt.installment_amount_cents)}` : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  return (
+    <li>
+      <Link
+        href={`/mais/dividas/${debt.id}`}
+        className="flex items-center gap-3 px-4 py-3 active:bg-muted"
+      >
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-medium">{debt.name}</p>
+          <p className="truncate text-xs text-muted-foreground">{subtitle}</p>
+        </div>
+        <span className="shrink-0 text-sm font-semibold tabular-nums">
+          {formatBRL(debt.outstanding_balance_cents)}
+        </span>
+        <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+      </Link>
+    </li>
+  );
+}
+
+export function DebtsView({ debts }: { debts: Debt[] }) {
+  const [formOpen, setFormOpen] = useState(false);
+  const active = debts.filter((d) => d.status === "active");
+  const settled = debts.filter((d) => d.status === "settled");
+  const activeTotal = active.reduce((sum, d) => sum + d.outstanding_balance_cents, 0);
+
+  return (
+    <div className="space-y-4 px-4 py-5">
+      <div className="flex items-center justify-between gap-2">
+        <h1 className="text-lg font-semibold">Dívidas</h1>
+        <Button className="h-11" onClick={() => setFormOpen(true)}>
+          <Plus className="size-4" aria-hidden="true" /> Nova dívida
+        </Button>
+      </div>
+
+      {active.length === 0 ? (
+        <p className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">
+          Nenhuma dívida ativa. Toque em “Nova dívida” para declarar.
+        </p>
+      ) : (
+        <>
+          <p className="text-xs text-muted-foreground">
+            Total ativo:{" "}
+            <span className="font-medium text-foreground">{formatBRL(activeTotal)}</span>
+          </p>
+          <ul className="divide-y overflow-hidden rounded-xl border bg-card">
+            {active.map((d) => (
+              <DebtItem key={d.id} debt={d} />
+            ))}
+          </ul>
+        </>
+      )}
+
+      {settled.length > 0 && (
+        <section className="space-y-2">
+          <h2 className="text-sm font-semibold">Quitadas</h2>
+          <ul className="divide-y overflow-hidden rounded-xl border bg-card opacity-80">
+            {settled.map((d) => (
+              <DebtItem key={d.id} debt={d} />
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {formOpen && <DebtFormSheet open={formOpen} onOpenChange={setFormOpen} debt={null} />}
+    </div>
+  );
+}

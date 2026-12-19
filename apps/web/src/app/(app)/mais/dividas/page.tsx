@@ -1,5 +1,10 @@
-import { PlaceholderPage } from "@/components/shell/placeholder-page";
+import { serverApi } from "@/lib/api-server";
+import type { Debt } from "@/lib/types";
+import { DebtsView } from "@/components/debts/debts-view";
 
-export default function Page() {
-  return <PlaceholderPage title="Dívidas" text="Em breve." />;
+export const dynamic = "force-dynamic";
+
+export default async function DividasPage() {
+  const data = await serverApi<{ items: Debt[] }>("/v1/debts");
+  return <DebtsView debts={data.items} />;
 }
