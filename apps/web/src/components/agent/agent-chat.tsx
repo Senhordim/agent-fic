@@ -63,6 +63,34 @@ function AssistantErrorText() {
   );
 }
 
+function ThinkingIndicator() {
+  const thinking = useAuiState((s) => {
+    if (!s.thread.isRunning) return false;
+    const last = s.thread.messages[s.thread.messages.length - 1];
+    if (!last || last.role !== "assistant") return true;
+    return !last.parts.some((part) => {
+      const type = (part as { type?: string }).type;
+      return type !== "step-start" && type !== "reasoning";
+    });
+  });
+  if (!thinking) return null;
+  return (
+    <div
+      data-testid="agent-thinking"
+      role="status"
+      aria-live="polite"
+      className="flex items-center gap-2 px-1 py-2 text-xs font-medium text-primary"
+    >
+      <span className="inline-flex items-center gap-1" aria-hidden="true">
+        <span className="size-1.5 animate-bounce rounded-full bg-primary [animation-delay:-0.3s]" />
+        <span className="size-1.5 animate-bounce rounded-full bg-primary [animation-delay:-0.15s]" />
+        <span className="size-1.5 animate-bounce rounded-full bg-primary" />
+      </span>
+      Assistente pensando...
+    </div>
+  );
+}
+
 function UserMessage() {
   return (
     <MessagePrimitive.Root className="flex justify-end py-1.5">
@@ -131,7 +159,7 @@ export function AgentChat({
 
   return (
     <AssistantRuntimeProvider runtime={runtime}>
-      <div className="flex h-[calc(100dvh-10rem)] flex-col overflow-hidden md:mx-auto md:h-[calc(100dvh-2rem)] md:max-w-4xl md:py-2">
+      <div className="flex h-[calc(100dvh-10rem)] flex-col overflow-hidden md:h-[calc(100dvh-2rem)] md:py-2">
         <div className="flex items-center gap-2 border-b px-3 py-2">
           <h1 className="min-w-0 flex-1 truncate text-sm font-semibold">{thread.title}</h1>
           <Button
@@ -193,6 +221,7 @@ export function AgentChat({
                 AssistantMessage,
               }}
             />
+            <ThinkingIndicator />
           </ThreadPrimitive.Viewport>
 
           <ComposerPrimitive.Root className="flex items-end gap-2 border-t bg-background px-3 py-2.5">

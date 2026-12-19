@@ -50,22 +50,22 @@ export default async function InicioPage() {
       )}
 
       <section className="grid gap-3">
-        <div className="rounded-xl border bg-card p-4">
-          <p className="text-xs text-muted-foreground">Saldo total</p>
-          <p className="text-2xl font-semibold tabular-nums" data-testid="balance-total">
+        <div className="rounded-xl border border-primary/25 bg-secondary p-4">
+          <p className="text-xs font-medium text-secondary-foreground/80">Saldo total</p>
+          <p className="text-2xl font-semibold tabular-nums text-primary" data-testid="balance-total">
             {formatBRL(d.balance_total_cents)}
           </p>
         </div>
         <div className="grid grid-cols-2 gap-3">
-          <div className="rounded-xl border bg-card p-3">
+          <div className="rounded-xl border border-warning/25 bg-warning/5 p-3">
             <p className="text-xs text-muted-foreground">Faturas em aberto</p>
-            <p className="text-base font-semibold tabular-nums">
+            <p className="text-base font-semibold tabular-nums text-warning">
               {formatBRL(d.cards_used_total_cents)}
             </p>
           </div>
-          <div className="rounded-xl border bg-card p-3">
+          <div className="rounded-xl border border-destructive/25 bg-destructive/5 p-3">
             <p className="text-xs text-muted-foreground">Dívidas ativas</p>
-            <p className="text-base font-semibold tabular-nums">
+            <p className="text-base font-semibold tabular-nums text-destructive">
               {formatBRL(d.debts_active_total_cents)}
             </p>
           </div>

@@ -35,11 +35,11 @@ test("perfil: mostra dados do usuário e troca a senha", async ({ page, request 
   await next.fill("novasenha123");
   await confirm.fill("novasenha123");
   await submit.click();
-  await expect(page.getByText("senha atual inválida")).toBeVisible();
+  await expect(page.getByRole("main").getByText("senha atual inválida")).toBeVisible();
 
   await current.fill("segredo123");
   await submit.click();
-  await expect(page.getByText("Senha alterada com sucesso.")).toBeVisible();
+  await expect(page.getByRole("main").getByText("Senha alterada com sucesso.")).toBeVisible();
   expect((await page.request.get("/api/v1/me")).status()).toBe(200);
 
   const oldLogin = await request.post("/api/v1/auth/login", {
@@ -70,7 +70,7 @@ test("perfil: dono reseta a casa mantendo login e depois exclui a conta", async 
   await page.getByRole("button", { name: "Resetar conta" }).click();
   await expect(page.getByRole("alertdialog")).toContainText("Resetar conta?");
   await page.getByRole("button", { name: "Resetar conta definitivamente" }).click();
-  await expect(page.getByText(/Conta resetada/)).toBeVisible();
+  await expect(page.getByRole("main").getByText(/Conta resetada/)).toBeVisible();
   await expect
     .poll(async () => (await page.request.get("/api/v1/households/export")).status())
     .toBe(200);

@@ -22,13 +22,13 @@ test("PWA: manifest, service worker, cache do shell e fallback offline", async (
   expect(manifest.name).toContain("Finanças");
   expect(manifest.display).toBe("standalone");
   expect(manifest.start_url).toBe("/inicio");
-  expect(manifest.theme_color).toBe("#166534");
+  expect(manifest.theme_color).toBe("#0f766e");
   expect(manifest.icons.some((i) => i.sizes === "192x192")).toBe(true);
   expect(
     manifest.icons.some((i) => i.sizes === "512x512" && (i.purpose ?? "").includes("maskable")),
   ).toBe(true);
   const themeMeta = await page.locator('meta[name="theme-color"]').getAttribute("content");
-  expect(themeMeta).toBe("#166534");
+  expect(themeMeta).toBe("#0f766e");
 
   const offlineRes = await page.request.get("/offline");
   expect(offlineRes.status()).toBe(200);

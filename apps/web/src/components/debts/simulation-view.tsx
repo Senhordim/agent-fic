@@ -102,7 +102,7 @@ export function SimulationView({ debts }: { debts: { id: string; name: string }[
     : [];
 
   return (
-    <div className="space-y-4 px-4 py-5 md:mx-auto md:max-w-4xl md:px-6 md:py-8">
+    <div className="space-y-4 px-4 py-5 md:px-6 md:py-8 lg:px-8">
       <div className="space-y-1">
         <Link
           href="/mais/dividas"

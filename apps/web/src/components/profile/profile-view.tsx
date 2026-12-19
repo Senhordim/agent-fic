@@ -121,7 +121,7 @@ export function ProfileView({
   }
 
   return (
-    <div className="space-y-4 px-4 py-5 md:mx-auto md:grid md:max-w-4xl md:grid-cols-2 md:items-start md:gap-4 md:space-y-0 md:px-6 md:py-8">
+    <div className="space-y-4 px-4 py-5 md:grid md:grid-cols-2 md:items-start md:gap-4 md:space-y-0 md:px-6 md:py-8 lg:px-8">
       <div className="space-y-1 md:col-span-2">
         <h1 className="text-lg font-semibold md:text-2xl">Perfil</h1>
         <p className="text-xs text-muted-foreground">

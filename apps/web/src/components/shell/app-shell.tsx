@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -11,11 +11,47 @@ import {
   Menu,
   UserCircle,
   Wallet,
+  PanelLeftClose,
+  PanelLeftOpen,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { QuickAddSheet } from "@/components/quick-add/quick-add-sheet";
+
+const SIDEBAR_STORAGE_KEY = "fd-sidebar-collapsed";
+const sidebarListeners = new Set<() => void>();
+
+function getSidebarCollapsed(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.localStorage.getItem(SIDEBAR_STORAGE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function subscribeSidebar(callback: () => void): () => void {
+  sidebarListeners.add(callback);
+  if (typeof window !== "undefined") {
+    window.addEventListener("storage", callback);
+  }
+  return () => {
+    sidebarListeners.delete(callback);
+    if (typeof window !== "undefined") {
+      window.removeEventListener("storage", callback);
+    }
+  };
+}
+
+function setSidebarCollapsed(next: boolean) {
+  try {
+    window.localStorage.setItem(SIDEBAR_STORAGE_KEY, next ? "1" : "0");
+  } catch {
+    // localStorage indisponível
+  }
+  for (const listener of sidebarListeners) listener();
+}
 
 function NavLink({
   href,
@@ -34,7 +70,7 @@ function NavLink({
       aria-current={active ? "page" : undefined}
       className={cn(
         "flex h-14 flex-col items-center justify-center gap-1 rounded-lg text-[11px] font-medium transition-colors",
-        active ? "text-foreground" : "text-muted-foreground",
+        active ? "text-primary" : "text-muted-foreground",
       )}
     >
       <Icon className="size-5" aria-hidden="true" />
@@ -48,25 +84,30 @@ function SideNavLink({
   label,
   icon: Icon,
   active,
+  collapsed,
 }: {
   href: string;
   label: string;
   icon: LucideIcon;
   active: boolean;
+  collapsed: boolean;
 }) {
   return (
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
+      aria-label={label}
+      title={collapsed ? label : undefined}
       className={cn(
-        "flex h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors",
+        "flex h-11 items-center gap-3 rounded-lg text-sm font-medium transition-colors",
+        collapsed ? "w-11 justify-center px-0" : "px-3",
         active
-          ? "bg-muted text-foreground"
-          : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
+          ? "bg-secondary text-primary"
+          : "text-muted-foreground hover:bg-muted hover:text-foreground",
       )}
     >
       <Icon className="size-5 shrink-0" aria-hidden="true" />
-      <span>{label}</span>
+      {!collapsed && <span>{label}</span>}
     </Link>
   );
 }
@@ -82,7 +123,18 @@ export function AppShell({
 }) {
   const pathname = usePathname();
   const [quickAddOpen, setQuickAddOpen] = useState(false);
+  const collapsed = useSyncExternalStore(
+    subscribeSidebar,
+    getSidebarCollapsed,
+    () => false,
+  );
+
+  function toggleSidebar() {
+    setSidebarCollapsed(!collapsed);
+  }
+
   const isActive = (href: string) => pathname === href || pathname.startsWith(href + "/");
+  const initials = userName.trim().slice(0, 1).toUpperCase() || "U";
 
   return (
     <div className="min-h-dvh bg-background md:flex">
@@ -95,59 +147,130 @@ export function AppShell({
 
       <aside
         data-testid="desktop-sidebar"
-        className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r bg-card/30 px-4 py-5 md:flex"
+        data-collapsed={collapsed ? "true" : "false"}
+        className={cn(
+          "sticky top-0 hidden h-dvh shrink-0 flex-col border-r bg-card py-5 transition-[width] duration-200 md:flex",
+          collapsed ? "w-20 items-center px-2" : "w-64 px-4",
+        )}
       >
-        <Link
-          href="/inicio"
-          className="flex items-center gap-2 rounded-lg px-2 py-1 text-base font-semibold"
+        <div
+          className={cn(
+            "flex items-center gap-2",
+            collapsed ? "flex-col" : "justify-between",
+          )}
         >
-          <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-            <Wallet className="size-5" aria-hidden="true" />
-          </span>
-          <span>Finanças Domésticas</span>
-        </Link>
+          <Link
+            href="/inicio"
+            aria-label="Finanças Domésticas"
+            className="flex items-center gap-2 rounded-lg p-1 text-base font-semibold"
+          >
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+              <Wallet className="size-5" aria-hidden="true" />
+            </span>
+            {!collapsed && <span>Finanças Domésticas</span>}
+          </Link>
+          <button
+            type="button"
+            data-testid="sidebar-toggle"
+            onClick={toggleSidebar}
+            aria-expanded={!collapsed}
+            aria-label={collapsed ? "Expandir menu lateral" : "Recolher menu lateral"}
+            title={collapsed ? "Expandir menu" : "Recolher menu"}
+            className="flex size-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            {collapsed ? (
+              <PanelLeftOpen className="size-5" aria-hidden="true" />
+            ) : (
+              <PanelLeftClose className="size-5" aria-hidden="true" />
+            )}
+          </button>
+        </div>
 
-        <Button
-          className="mt-5 h-11 w-full justify-start gap-2"
-          onClick={() => setQuickAddOpen(true)}
+        {collapsed ? (
+          <Button
+            type="button"
+            size="icon"
+            className="mt-5 size-11"
+            onClick={() => setQuickAddOpen(true)}
+            aria-label="Novo lançamento"
+            title="Novo lançamento"
+          >
+            <Plus className="size-5" aria-hidden="true" />
+          </Button>
+        ) : (
+          <Button
+            className="mt-5 h-11 w-full justify-start gap-2"
+            onClick={() => setQuickAddOpen(true)}
+          >
+            <Plus className="size-4" aria-hidden="true" />
+            Novo lançamento
+          </Button>
+        )}
+
+        <nav
+          aria-label="Navegação principal"
+          className={cn(
+            "mt-5 flex flex-col gap-1",
+            collapsed ? "items-center" : "w-full",
+          )}
         >
-          <Plus className="size-4" aria-hidden="true" />
-          Novo lançamento
-        </Button>
-
-        <nav aria-label="Navegação principal" className="mt-5 flex flex-col gap-1">
-          <SideNavLink href="/inicio" label="Início" icon={Home} active={isActive("/inicio")} />
+          <SideNavLink
+            href="/inicio"
+            label="Início"
+            icon={Home}
+            active={isActive("/inicio")}
+            collapsed={collapsed}
+          />
           <SideNavLink
             href="/movimentos"
             label="Movimentos"
             icon={List}
             active={isActive("/movimentos")}
+            collapsed={collapsed}
           />
           <SideNavLink
             href="/agente"
             label="Assistente"
             icon={Sparkles}
             active={isActive("/agente")}
+            collapsed={collapsed}
           />
-          <SideNavLink href="/mais" label="Mais" icon={Menu} active={isActive("/mais")} />
+          <SideNavLink
+            href="/mais"
+            label="Mais"
+            icon={Menu}
+            active={isActive("/mais")}
+            collapsed={collapsed}
+          />
         </nav>
 
-        <div className="mt-auto border-t pt-4">
+        <div className={cn("mt-auto border-t pt-4", collapsed ? "w-full" : "w-full")}>
           <Link
             href="/mais/perfil"
-            title={householdName}
-            className="flex items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-muted"
+            aria-label="Perfil"
+            title={collapsed ? userName : householdName}
+            className={cn(
+              "flex items-center rounded-lg transition-colors hover:bg-muted",
+              collapsed ? "justify-center px-0 py-2" : "gap-3 px-2 py-2",
+            )}
           >
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-semibold">
-              {userName.trim().slice(0, 1).toUpperCase() || "U"}
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-secondary text-sm font-semibold text-primary">
+              {initials}
             </span>
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-medium">{userName}</span>
-              <span className="block truncate text-xs text-muted-foreground">
-                Perfil e conta
-              </span>
-            </span>
-            <UserCircle className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+            {!collapsed && (
+              <>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-medium">{userName}</span>
+                  <span className="block truncate text-xs text-muted-foreground">
+                    Perfil e conta
+                  </span>
+                </span>
+                <UserCircle
+                  className="size-4 shrink-0 text-muted-foreground"
+                  aria-hidden="true"
+                />
+              </>
+            )}
           </Link>
         </div>
       </aside>
@@ -165,7 +288,7 @@ export function AppShell({
           tabIndex={-1}
           className="flex-1 pb-24 focus:outline-none md:pb-0"
         >
-          <div className="mx-auto w-full max-w-5xl md:px-2 lg:px-4">{children}</div>
+          <div className="w-full">{children}</div>
         </main>
 
         <nav

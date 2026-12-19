@@ -22,7 +22,7 @@ function monthLabel(month: string): string {
 
 export function UsageView({ summary }: { summary: LLMUsageSummary }) {
   return (
-    <div className="space-y-4 px-4 py-5 md:mx-auto md:max-w-3xl md:px-6 md:py-8" data-testid="usage-view">
+    <div className="space-y-4 px-4 py-5 md:px-6 md:py-8 lg:px-8" data-testid="usage-view">
       <div className="space-y-1">
         <h1 className="text-lg font-semibold md:text-2xl">Uso do assistente</h1>
         <p className="text-xs text-muted-foreground">

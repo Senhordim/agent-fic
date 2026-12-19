@@ -28,7 +28,7 @@ test.describe("autenticação", () => {
     await page.getByLabel("E-mail").fill(email);
     await page.getByLabel("Senha").fill("senhaerrada");
     await page.getByRole("button", { name: "Entrar" }).click();
-    await expect(page.getByText("e-mail ou senha inválidos")).toBeVisible();
+    await expect(page.getByRole("main").getByText("e-mail ou senha inválidos")).toBeVisible();
     await expect(page).toHaveURL(/\/entrar$/);
   });
 

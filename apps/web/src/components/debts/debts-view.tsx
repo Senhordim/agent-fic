@@ -57,7 +57,7 @@ export function DebtsView({ debts }: { debts: Debt[] }) {
   const activeTotal = active.reduce((sum, d) => sum + d.outstanding_balance_cents, 0);
 
   return (
-    <div className="space-y-4 px-4 py-5 md:mx-auto md:max-w-4xl md:px-6 md:py-8">
+    <div className="space-y-4 px-4 py-5 md:px-6 md:py-8 lg:px-8">
       <h1 className="text-lg font-semibold md:text-2xl">Dívidas</h1>
       <div className="grid grid-cols-2 gap-2">
         <Link

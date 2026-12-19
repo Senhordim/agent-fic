@@ -14,6 +14,29 @@ test("desktop: sidebar, conteúdo amplo, dashboard em colunas e hub em grade", a
 
   const mainBox = await page.locator("main#conteudo").boundingBox();
   expect(mainBox?.width ?? 0).toBeGreaterThan(700);
+  const contentBox = await page.locator("main#conteudo > div").boundingBox();
+  expect(Math.abs((contentBox?.width ?? 0) - (mainBox?.width ?? 0))).toBeLessThan(2);
+
+  // Sidebar recolhe/expande, libera espaço e persiste a preferência.
+  const sidebarExpanded = await sidebar.boundingBox();
+  const mainExpanded = await page.locator("main#conteudo").boundingBox();
+  await page.getByTestId("sidebar-toggle").click();
+  await expect(sidebar).toHaveAttribute("data-collapsed", "true");
+  await expect(page.getByTestId("sidebar-toggle")).toHaveAttribute(
+    "aria-label",
+    "Expandir menu lateral",
+  );
+  await expect
+    .poll(async () => (await sidebar.boundingBox())?.width ?? 0)
+    .toBeLessThan(sidebarExpanded?.width ?? 0);
+  await expect
+    .poll(async () => (await page.locator("main#conteudo").boundingBox())?.width ?? 0)
+    .toBeGreaterThan(mainExpanded?.width ?? 0);
+  await page.reload();
+  await page.waitForLoadState("networkidle");
+  await expect(page.getByTestId("desktop-sidebar")).toHaveAttribute("data-collapsed", "true");
+  await page.getByTestId("sidebar-toggle").click();
+  await expect(page.getByTestId("desktop-sidebar")).toHaveAttribute("data-collapsed", "false");
 
   const health = await page.getByTestId("health-score").boundingBox();
   const projection = await page.getByTestId("projection-card").boundingBox();

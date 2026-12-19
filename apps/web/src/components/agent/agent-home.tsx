@@ -29,7 +29,7 @@ export function AgentHome({ threads }: { threads: ChatThread[] }) {
   }
 
   return (
-    <div className="space-y-4 px-4 py-5 md:mx-auto md:max-w-3xl md:px-6 md:py-8">
+    <div className="space-y-4 px-4 py-5 md:px-6 md:py-8 lg:px-8">
       <div className="space-y-1">
         <div className="flex items-center gap-2">
           <Sparkles className="size-5 text-primary" aria-hidden="true" />

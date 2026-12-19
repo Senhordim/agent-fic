@@ -269,8 +269,11 @@ OpenAI-compatible (`scripts/fake-openrouter.mjs`) faz o papel do OpenRouter via
 
 PWA responsivo em `apps/web` (mobile-first, viewport base 390×844; no mobile usa
 navegação inferior fixa Início · Movimentos · ＋ · Assistente · Mais, e em telas
-`md+` troca para sidebar com navegação lateral, botão “Novo lançamento” e conteúdo
-centralizado mais largo; dashboard, movimentos e hub “Mais” reorganizam em colunas/grade):
+`md+` troca para sidebar recolhível/expansível — preferência salva no navegador —
+com navegação lateral, botão “Novo lançamento” e conteúdo ocupando 100% do espaço
+disponível; dashboard, movimentos e hub “Mais” reorganizam em colunas/grade; paleta
+flat em verde-petróleo com acentos de cor, toasts de sucesso/erro nas ações e
+indicador animado “Assistente pensando...” com resposta em streaming no chat):
 
 - **`/inicio`** — dashboard: prompt de instalação do PWA (quando o navegador
   oferece), saúde financeira (score/faixa/componentes), alertas não lidos, saldo
