@@ -46,8 +46,24 @@ fly apps create financas-domestica-web
 
 ```bash
 fly secrets set -a financas-domestica-api 'DATABASE_URL=postgres://USUARIO:SENHA@HOST:5432/BANCO?sslmode=require'
-# fase 4 (agente): fly secrets set -a financas-domestica-web OPENROUTER_API_KEY=... OPENROUTER_MODEL=...
+# assistente (fase 4): obrigatório para o chat responder
+fly secrets set -a financas-domestica-web 'OPENROUTER_API_KEY=sk-or-...'
+# opcionais:
+# OPENROUTER_MODEL=openai/gpt-5-mini            (default)
+# OPENROUTER_MODEL_FALLBACKS=openai/gpt-4.1-mini,openai/gpt-4o-mini
+# CHAT_RATE_LIMIT_PER_HOUR=20                   (limite por usuário/hora)
 ```
+
+Sem `OPENROUTER_API_KEY`, o restante do app continua funcionando e `POST /api/chat`
+responde 503 com `{"error":{"code":"assistant_unavailable",...}}`; a UI mostra um aviso
+amigável. O modelo é chamado via OpenRouter com `provider.data_collection = "deny"` e
+fallback permitido. O custo por chamada vem do OpenRouter e é gravado em `llm_usage`
+(tokens/custo) para o resumo em `/mais/uso`.
+
+Em testes locais/CI, `scripts/e2e.sh` sobe `scripts/fake-openrouter.mjs` na porta 4010 e
+define `OPENROUTER_API_KEY=test-key`, `OPENROUTER_BASE_URL=http://127.0.0.1:4010/v1`,
+`OPENROUTER_MODEL=fake/model` e `CHAT_RATE_LIMIT_PER_HOUR=2` — `OPENROUTER_BASE_URL`
+nunca deve ser configurado em produção.
 
 Segredos nunca vão para o repositório. `COOKIE_NAME=__Host-fd_session`,
 `COOKIE_SECURE=true` e `APP_ENV=production` já estão no `fly.toml` da API.

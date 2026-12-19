@@ -7,6 +7,7 @@ import {
   CreditCard,
   CalendarClock,
   ReceiptText,
+  Sparkles,
   Tags,
   type LucideIcon,
 } from "lucide-react";
@@ -19,6 +20,7 @@ const links: { href: string; label: string; description: string; icon: LucideIco
   { href: "/mais/entradas-futuras", label: "Entradas futuras", description: "Receitas previstas", icon: CalendarClock },
   { href: "/mais/dividas", label: "Dívidas", description: "Saldos e pagamentos", icon: ReceiptText },
   { href: "/mais/categorias", label: "Categorias", description: "Receitas e despesas", icon: Tags },
+  { href: "/mais/uso", label: "Uso do assistente", description: "Chamadas, tokens e custo", icon: Sparkles },
 ];
 
 export default function MaisPage() {

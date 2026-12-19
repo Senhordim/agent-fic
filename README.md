@@ -4,11 +4,12 @@ Sistema financeiro doméstico **mobile-first** (PWA) com um **agente especialist
 analisa os dados reais da casa, monta estratégia de quitação de dívidas e avisa
 quando a saúde financeira pede atenção.
 
-> **Status:** Fases 1–3 concluídas e no ar no Fly.io — fundação (auth, casa,
-> convites, deploy), núcleo financeiro (API + UI mobile) e inteligência
+> **Status:** Fases 1–4 concluídas e no ar no Fly.io — fundação (auth, casa,
+> convites, deploy), núcleo financeiro (API + UI mobile), inteligência
 > determinística (score de saúde, fluxo de caixa, simulação de quitação, alertas
-> com job agendado). Fases 4–5 (agente especialista e polimento) têm plano
-> próprio a partir da spec.
+> com job agendado) e agente especialista no chat (ferramentas somente leitura,
+> cards generativos, histórico e custo por uso). A Fase 5 (polimento, PWA,
+> LGPD) tem plano próprio a partir da spec.
 
 - **Produção:** https://financas-domestica-web.fly.dev
 - **Banco:** Neon Postgres em São Paulo (`sa-east-1`), branch `production`
@@ -32,8 +33,8 @@ quando a saúde financeira pede atenção.
 
 - **`apps/web`** — Next.js (App Router, `output: standalone`) + TypeScript strict +
   Tailwind CSS + shadcn/ui. Faz a UI, o SSR autenticado (repassa o cookie para a
-  API interna) e o proxy same-origin `/api/v1/*`. Receberá o chat (assistant-ui +
-  AI SDK + OpenRouter) na Fase 4.
+  API interna), o proxy same-origin `/api/v1/*` e o chat `POST /api/chat`
+  (assistant-ui + AI SDK v7 + OpenRouter) com ferramentas somente leitura.
 - **`apps/api`** — Go (`net/http`, `pgx/v5`, `goose` embutido, `argon2id`),
   **sem IP público** (só rede privada `financas-domestica-api.internal:8080`).
   Dona do domínio e do banco. `cmd/migrate` roda no `release_command` do deploy.
@@ -49,20 +50,25 @@ quando a saúde financeira pede atenção.
   apenas SHA-256 no banco; TTL 30 dias renovado ao usar.
 - Cookie de sessão `HttpOnly`, `SameSite=Lax`, `Path=/`; em produção `Secure` e
   prefixo `__Host-` (`__Host-fd_session`).
-- Rate limit de login por e-mail (10 falhas / 15 min) e do chat na Fase 4; corpo
-  JSON limitado a 1 MiB; erros sempre no envelope `{"error":{"code","message"}}`.
+- Rate limit de login por e-mail (10 falhas / 15 min) e do chat por usuário/hora
+  (20 por padrão, contado em `llm_usage` no Postgres, funciona com múltiplas
+  máquinas); corpo JSON limitado a 1 MiB; erros sempre no envelope
+  `{"error":{"code","message"}}`.
 - Isolamento por household em todas as consultas; acesso cruzado responde 404/403.
+  Threads e mensagens do agente pertencem ao usuário dentro da casa.
 - API sem IP público; banco acessível só pela rede privada / TLS; segredos só em
   `fly secrets` e GitHub Secrets; logs sem PII nem valores financeiros.
-- Agente (Fase 4) será somente leitura, com números vindos de ferramentas
-  determinísticas; nenhuma escrita sem confirmação do usuário.
+- Agente é somente leitura na v1: todas as ferramentas usam o cookie da sessão e
+  os números vêm de cálculos determinísticos no Go; o LLM só consulta e explica.
+  Texto do modelo e dados de ferramentas são renderizados como texto puro, nunca
+  HTML; o OpenRouter recebe `provider.data_collection: "deny"`.
 
 ## Stack
 
 | Camada | Tecnologia |
 |---|---|
 | Frontend | React 19, Next.js 16 (App Router), TypeScript strict, Tailwind CSS 4, shadcn/ui (Base UI) |
-| Agente (Fase 4) | assistant-ui, Vercel AI SDK v7, `@openrouter/ai-sdk-provider`, OpenRouter |
+| Agente | assistant-ui, Vercel AI SDK v7, `@openrouter/ai-sdk-provider`, OpenRouter |
 | Backend | Go 1.26+, `net/http`, `pgx/v5`, `goose` (migrações embutidas), `argon2id` |
 | Banco | Postgres (Neon em `sa-east-1` em produção; Postgres 17 no Docker local em `55432`) |
 | Testes | `go test -race`, Playwright (viewport mobile 390×844), golangci-lint v2 |
@@ -217,11 +223,21 @@ atualiza os snapshots mensais do score — agende com `fly machine run <imagem> 
 | `GET` | `/v1/spending-by-category?from&to` | gastos por categoria com média dos 3 meses anteriores |
 
 O chat em si é `POST /api/chat` no Next (`apps/web/src/app/api/chat/route.ts`): AI SDK +
-OpenRouter, 10 ferramentas somente leitura chamando `/v1/*` com o cookie do usuário,
-persistência das mensagens/uso no `onFinish`. Requer `OPENROUTER_API_KEY` (e opcionalmente
-`OPENROUTER_MODEL`) em `fly secrets` do app `financas-domestica-web`.
+OpenRouter, 10 ferramentas somente leitura (`obter_panorama`, `listar_lancamentos`,
+`gastos_por_categoria`, `fluxo_de_caixa`, `saude_financeira`, `listar_dividas`,
+`listar_entradas_futuras`, `listar_cartoes`, `listar_alertas`,
+`simular_estrategia_dividas`) chamando `/v1/*` com o cookie do usuário. A rota valida a
+thread no Go, aplica o limite por hora, usa `stopWhen: stepCountIs(8)`, temperatura 0.2
+e `maxOutputTokens` 1200, e persiste mensagens e uso no callback de fim do stream
+(`PUT /v1/chat/threads/{id}/messages` e `POST /v1/llm-usage`), de forma idempotente.
+Requer `OPENROUTER_API_KEY` em `fly secrets` do app `financas-domestica-web`;
+`OPENROUTER_MODEL` (default `openai/gpt-5-mini`), `OPENROUTER_MODEL_FALLBACKS` e
+`CHAT_RATE_LIMIT_PER_HOUR` (default 20) são opcionais. Sem a chave, o chat responde
+503 amigável e o restante do app segue funcionando. Em testes locais/CI, um fake
+OpenAI-compatible (`scripts/fake-openrouter.mjs`) faz o papel do OpenRouter via
+`OPENROUTER_BASE_URL`; ver `docs/deploy.md`.
 
-## Interface (Fase 2)
+## Interface (Fases 2–4)
 
 PWA mobile-first em `apps/web` (viewport base 390×844, navegação inferior fixa:
 Início · Movimentos · ＋ · Assistente · Mais):
@@ -240,9 +256,16 @@ Início · Movimentos · ＋ · Assistente · Mais):
   (detalhe com faturas/itemização e pagamento total ou parcial), Entradas futuras
   (criar, editar, receber, cancelar), Dívidas (criar, pagar, atualizar saldo
   devedor com histórico, quitar, excluir, e **Simular quitação** em
-  `/mais/dividas/simulacao` com comparação avalanche × snowball), Categorias e
-  **Alertas** (`/mais/alertas`: inbox com severidade, marcar como lido/todos).
-- **`/agente`** — placeholder; o assistente especialista chega na Fase 4.
+  `/mais/dividas/simulacao` com comparação avalanche × snowball), Categorias,
+  **Alertas** (`/mais/alertas`: inbox com severidade, marcar como lido/todos) e
+  **Uso do assistente** (`/mais/uso`: chamadas, tokens e custo mensal estimado).
+- **`/agente`** — lista de conversas e criação de nova thread; **`/agente/{id}`** —
+  chat com o agente especialista (assistant-ui + AI SDK), sugestões iniciais,
+  streaming, histórico persistido e cards generativos para saúde financeira,
+  simulação de quitação, fluxo de caixa, gastos por categoria, dívidas, entradas
+  futuras, cartões, alertas, panorama e lançamentos, com links para as telas
+  correspondentes. O agente é somente leitura e erro/timeout do provedor aparece
+  como aviso amigável na conversa.
 
 Formulários usam sheets com validação inline em pt-BR; valores em BRL são
 convertidos para centavos no cliente (`parseBRLToCents`) e toda mutação recarrega
@@ -285,12 +308,13 @@ fly ips list -a financas-domestica-api                           # vazio (sem IP
 | 1. Fundação & deploy | monorepo, auth/casa/convites, Postgres, Docker, Fly, CI/CD | ✅ concluída |
 | 2. Núcleo financeiro | categorias, contas, cartões e faturas, compras parceladas, lançamentos, entradas futuras, dívidas, dashboard — API (2A) + UI mobile (2B) | ✅ concluída |
 | 3. Inteligência determinística | score de saúde, fluxo de caixa, simulação de quitação (avalanche/snowball/custom), alertas + jobs | ✅ concluída |
-| 4. Agente especialista | chat assistant-ui + AI SDK + OpenRouter, ferramentas somente leitura, cards generativos, threads | próximo |
-| 5. Polimento | PWA instalável, UX mobile, a11y, LGPD (exportação/exclusão), avaliação do agente, custos | planejado |
+| 4. Agente especialista | chat assistant-ui + AI SDK + OpenRouter, ferramentas somente leitura, cards generativos, threads, uso/custo e rate limit | ✅ concluída |
+| 5. Polimento | PWA instalável, UX mobile, a11y, LGPD (exportação/exclusão), avaliação do agente, custos | próximo |
 
 ## Documentação
 
 - **Design (spec):** [`docs/superpowers/specs/2026-12-18-financas-domesticas-design.md`](docs/superpowers/specs/2026-12-18-financas-domesticas-design.md)
 - **Plano da Fase 1:** [`docs/superpowers/plans/2026-12-18-fase-1-fundacao-deploy.md`](docs/superpowers/plans/2026-12-18-fase-1-fundacao-deploy.md)
+- **Plano da Fase 4 (agente):** [`docs/superpowers/plans/2026-12-19-fase-4-agente-especialista.md`](docs/superpowers/plans/2026-12-19-fase-4-agente-especialista.md)
 - **Deploy e operação:** [`docs/deploy.md`](docs/deploy.md)
 - **Contrato da API:** [`apps/api/openapi.yaml`](apps/api/openapi.yaml)
