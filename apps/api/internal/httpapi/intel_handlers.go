@@ -161,3 +161,48 @@ func (s *Server) handleReadAllAlerts(w http.ResponseWriter, r *http.Request, ac 
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"updated": n})
 }
+
+func (s *Server) handleSpendingByCategory(w http.ResponseWriter, r *http.Request, ac authCtx) {
+	today := finance.Today(s.now())
+	monthFirst, _ := finance.MonthRange(today)
+	from, to := monthFirst, today
+	if raw := r.URL.Query().Get("from"); raw != "" {
+		d, err := finance.ParseDate(raw)
+		if err != nil {
+			writeError(w, http.StatusBadRequest, codeValidation, "from inválido; use YYYY-MM-DD")
+			return
+		}
+		from = d
+	}
+	if raw := r.URL.Query().Get("to"); raw != "" {
+		d, err := finance.ParseDate(raw)
+		if err != nil {
+			writeError(w, http.StatusBadRequest, codeValidation, "to inválido; use YYYY-MM-DD")
+			return
+		}
+		to = d
+	}
+	if from.After(to) {
+		writeError(w, http.StatusBadRequest, codeValidation, "from deve ser anterior ou igual a to")
+		return
+	}
+	items, total, err := intel.SpendingByCategory(r.Context(), s.pool, *ac.HouseholdID, from, to)
+	if err != nil {
+		s.internalError(w, r, err)
+		return
+	}
+	out := make([]map[string]any, 0, len(items))
+	for _, it := range items {
+		var change any
+		if it.ChangePct != nil {
+			change = *it.ChangePct
+		}
+		out = append(out, map[string]any{
+			"category": categoryToJSON(it.Category), "total_cents": it.TotalCents,
+			"previous_avg_cents": it.PreviousAvgCents, "change_pct": change, "share_pct": it.SharePct,
+		})
+	}
+	writeJSON(w, http.StatusOK, map[string]any{
+		"from": finance.FormatDate(from), "to": finance.FormatDate(to), "total_cents": total, "items": out,
+	})
+}
