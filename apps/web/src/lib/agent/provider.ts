@@ -8,7 +8,7 @@ export class MissingOpenRouterKeyError extends Error {
 }
 
 export function chatModelId(): string {
-  return process.env.OPENROUTER_MODEL?.trim() || "openai/gpt-4o-mini";
+  return process.env.OPENROUTER_MODEL?.trim() || "openai/gpt-5-mini";
 }
 
 function fallbackModels(): string[] {

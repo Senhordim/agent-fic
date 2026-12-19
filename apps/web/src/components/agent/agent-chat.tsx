@@ -13,6 +13,7 @@ import {
   ComposerPrimitive,
   MessagePrimitive,
   ThreadPrimitive,
+  useAuiState,
   type TextMessagePartProps,
 } from "@assistant-ui/react";
 import {
@@ -22,7 +23,7 @@ import {
 import type { UIMessage } from "ai";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/lib/api";
-import { createChatThread } from "@/lib/agent/client";
+import { chatErrorMessage, createChatThread } from "@/lib/agent/client";
 import type { ChatMessage, ChatThread } from "@/lib/types";
 import { agentToolComponents, CompactToolFallback } from "./agent-cards";
 import { AgentThreadsDrawer } from "./agent-threads-drawer";
@@ -45,6 +46,23 @@ const assistantPartComponents = {
   },
 };
 
+function AssistantErrorText() {
+  const error = useAuiState((s) => {
+    const status = s.message.status;
+    if (status?.type !== "incomplete" || status.reason !== "error") return null;
+    return status.error ?? null;
+  });
+  return (
+    <p
+      role="alert"
+      data-testid="agent-error"
+      className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700 dark:bg-red-950/40 dark:text-red-300"
+    >
+      {chatErrorMessage(error)}
+    </p>
+  );
+}
+
 function UserMessage() {
   return (
     <MessagePrimitive.Root className="flex justify-end py-1.5">
@@ -61,9 +79,7 @@ function AssistantMessage() {
       <div className="w-full max-w-[92%] space-y-1 text-sm">
         <MessagePrimitive.Parts components={assistantPartComponents} />
         <MessagePrimitive.Error>
-          <p className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700 dark:bg-red-950/40 dark:text-red-300">
-            O assistente está indisponível no momento. Tente novamente.
-          </p>
+          <AssistantErrorText />
         </MessagePrimitive.Error>
       </div>
     </MessagePrimitive.Root>

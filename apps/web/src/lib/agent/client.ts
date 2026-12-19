@@ -22,3 +22,37 @@ export function formatChatDate(iso: string): string {
   if (Number.isNaN(d.getTime())) return "";
   return dateTimeFormatter.format(d);
 }
+
+/** Extrai a mensagem amigável do envelope de erro (HTTP ou stream) sem expor stack. */
+export function chatErrorMessage(error: unknown): string {
+  const parseRaw = (raw: string): string | null => {
+    try {
+      const data = JSON.parse(raw) as { error?: { message?: unknown } };
+      if (typeof data?.error?.message === "string" && data.error.message.trim()) {
+        return data.error.message;
+      }
+    } catch {
+      // não é JSON
+    }
+    if (raw.trim() && raw.length <= 200 && !raw.trim().startsWith("{")) {
+      return raw;
+    }
+    return null;
+  };
+  if (typeof error === "string") {
+    const fromRaw = parseRaw(error);
+    if (fromRaw) return fromRaw;
+  }
+  if (error && typeof error === "object") {
+    const e = error as { responseBody?: unknown; message?: unknown };
+    if (typeof e.responseBody === "string") {
+      const fromBody = parseRaw(e.responseBody);
+      if (fromBody) return fromBody;
+    }
+    if (typeof e.message === "string") {
+      const fromMessage = parseRaw(e.message);
+      if (fromMessage) return fromMessage;
+    }
+  }
+  return "O assistente está indisponível no momento. Tente novamente.";
+}
