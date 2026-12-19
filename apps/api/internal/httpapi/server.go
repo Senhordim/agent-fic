@@ -40,5 +40,9 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /v1/invites/accept", s.requireAuth(s.handleAcceptInvite))
 	mux.HandleFunc("DELETE /v1/households/members/{userId}", s.requireAuth(s.handleRemoveMember))
 	mux.HandleFunc("DELETE /v1/households", s.requireAuth(s.handleDeleteHousehold))
+	mux.HandleFunc("GET /v1/categories", s.requireAuth(s.requireHousehold(s.handleListCategories)))
+	mux.HandleFunc("POST /v1/categories", s.requireAuth(s.requireHousehold(s.handleCreateCategory)))
+	mux.HandleFunc("PATCH /v1/categories/{id}", s.requireAuth(s.requireHousehold(s.handleUpdateCategory)))
+	mux.HandleFunc("DELETE /v1/categories/{id}", s.requireAuth(s.requireHousehold(s.handleDeleteCategory)))
 	return mux
 }

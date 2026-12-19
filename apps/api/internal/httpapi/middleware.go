@@ -66,6 +66,16 @@ func (s *Server) clearSessionCookie(w http.ResponseWriter) {
 	})
 }
 
+func (s *Server) requireHousehold(next func(http.ResponseWriter, *http.Request, authCtx)) func(http.ResponseWriter, *http.Request, authCtx) {
+	return func(w http.ResponseWriter, r *http.Request, ac authCtx) {
+		if ac.HouseholdID == nil {
+			writeError(w, http.StatusForbidden, codeForbidden, "você ainda não pertence a uma casa")
+			return
+		}
+		next(w, r, ac)
+	}
+}
+
 func (s *Server) requireAuth(next func(http.ResponseWriter, *http.Request, authCtx)) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		token, fromCookie, ok := s.extractToken(r)

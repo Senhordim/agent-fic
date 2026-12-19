@@ -9,6 +9,8 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
+
+	"agentfic/api/internal/finance"
 )
 
 type Household struct {
@@ -46,6 +48,13 @@ func CreateHouseholdWithOwner(ctx context.Context, pool *pgxpool.Pool, userID uu
 			return Household{}, ErrAlreadyInHousehold
 		}
 		return Household{}, err
+	}
+	for _, dc := range finance.DefaultCategories {
+		if _, err := tx.Exec(ctx,
+			`INSERT INTO categories (id, household_id, name, kind, color, icon) VALUES ($1,$2,$3,$4,$5,$6)`,
+			uuid.New(), h.ID, dc.Name, dc.Kind, dc.Color, dc.Icon); err != nil {
+			return Household{}, err
+		}
 	}
 	if err := tx.Commit(ctx); err != nil {
 		return Household{}, err
