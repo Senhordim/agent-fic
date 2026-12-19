@@ -44,6 +44,34 @@ describe("browserApi idempotência", () => {
     expect(headersSeen[2]).not.toBe(headersSeen[0]);
   });
 
+  it("silent suprime toasts de sucesso e erro", async () => {
+    const events: Event[] = [];
+    const listener = (event: Event) => events.push(event);
+    window.addEventListener("app:toast", listener);
+    const mock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ id: "t1" }), {
+          status: 201,
+          headers: { "content-type": "application/json" },
+        }),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ error: { message: "falhou" } }), {
+          status: 500,
+          headers: { "content-type": "application/json" },
+        }),
+      );
+    global.fetch = vi.fn(async () => mock()) as typeof fetch;
+
+    await browserApi("/v1/chat/threads", { method: "POST", body: "{}" }, { silent: true });
+    await expect(
+      browserApi("/v1/chat/threads", { method: "POST", body: "{}" }, { silent: true }),
+    ).rejects.toThrow();
+    window.removeEventListener("app:toast", listener);
+    expect(events).toHaveLength(0);
+  });
+
   it("não envia Idempotency-Key em POST não suportado nem em GET", async () => {
     const seen: (string | null)[] = [];
     global.fetch = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {

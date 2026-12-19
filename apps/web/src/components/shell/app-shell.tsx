@@ -29,6 +29,7 @@ import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/brand/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { QuickAddSheet } from "@/components/quick-add/quick-add-sheet";
+import { FloatingAssistant } from "@/components/agent/floating-assistant";
 
 const SIDEBAR_STORAGE_KEY = "fd-sidebar-collapsed";
 const sidebarListeners = new Set<() => void>();
@@ -464,6 +465,13 @@ export function AppShell({
       </div>
 
       <QuickAddSheet open={quickAddOpen} onOpenChange={setQuickAddOpen} />
+      <FloatingAssistant
+        key={
+          pathname === "/agente" || pathname.startsWith("/agente/")
+            ? "agent-route"
+            : "floating-assistant"
+        }
+      />
     </div>
   );
 }
