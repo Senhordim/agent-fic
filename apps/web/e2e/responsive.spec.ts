@@ -10,7 +10,7 @@ test("desktop: sidebar, conteúdo amplo, dashboard em colunas e hub em grade", a
   const sidebar = page.getByTestId("desktop-sidebar");
   await expect(sidebar).toBeVisible();
   await expect(page.getByTestId("mobile-bottom-nav")).toBeHidden();
-  await expect(page.getByRole("heading", { name: /Boa (tarde|manhã|noite), Ana/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /(Bom dia|Boa tarde|Boa noite), Ana/ })).toBeVisible();
 
   const mainBox = await page.locator("main#conteudo").boundingBox();
   expect(mainBox?.width ?? 0).toBeGreaterThan(700);

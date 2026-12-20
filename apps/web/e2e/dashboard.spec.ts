@@ -53,7 +53,7 @@ test("início: saudação, hero com resumo, alerta crítico em banner, saúde co
   await page.goto("/inicio");
   await page.waitForLoadState("networkidle");
 
-  await expect(page.getByRole("heading", { name: /Boa (tarde|manhã|noite), Ana/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /(Bom dia|Boa tarde|Boa noite), Ana/ })).toBeVisible();
   const hero = page.getByTestId("hero-summary");
   await expect(hero).toContainText("Saldo total");
   await expect(hero).toContainText("Resumo do mês");
